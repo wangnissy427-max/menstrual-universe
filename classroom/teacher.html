@@ -157,6 +157,7 @@
     <label class="free" title="不勾：學生平板只顯示老師發的題目"><input type="checkbox" id="tSync"> 學生同步看教材</label>
     <label class="free hide" id="tFreeL"><input type="checkbox" id="tFree"> 開放自由探索</label>
     <span class="sp"></span><button class="btn sm qbtn" id="tQ">📝 發題<span class="n hide" id="tQn"></span></button><span class="chip" id="tOn">0 人在線</span>
+    <button class="btn sm" id="tFs" title="全螢幕（控制列和發題面板會留著）" aria-label="全螢幕">⛶</button>
     <button class="btn sm danger" id="tStop">暫停上課</button>
   </div>
   <div class="body"><iframe id="tFrame" title="教材畫面" allow="fullscreen"></iframe>
@@ -366,6 +367,28 @@ $('#tSync').onchange = async e => {
   room = data; drawTeach(); toast(e.target.checked ? '學生平板會跟著你的教材畫面' : '學生平板只顯示你發的題目');
 };
 $('#tFree').onchange = e => { writeState({ free_explore: e.target.checked }); toast(e.target.checked ? '已開放學生自由探索' : '學生已回到跟著老師的模式'); };
+
+/* 全螢幕：放大整個老師畫面，不只放大星球那一塊 */
+const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsToggle = () => {
+  const d = document, el = d.documentElement;
+  try {
+    if (fsOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => toast('這台裝置不支援全螢幕')); }
+  } catch (e) { toast('這台裝置不支援全螢幕'); }
+};
+const fsLabel = () => { const b = $('#tFs'), on = !!fsOn(); b.textContent = on ? '✕⛶' : '⛶'; b.title = on ? '離開全螢幕' : '全螢幕（控制列和發題面板會留著）'; };
+$('#tFs').onclick = fsToggle;
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, fsLabel));
+/* 攔下星球畫面裡自己的全螢幕按鈕，改成放大整個老師畫面 */
+$('#tFrame').addEventListener('load', () => {
+  let doc; try { doc = $('#tFrame').contentDocument; } catch (e) { return; }
+  if (!doc) return;
+  doc.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#fs'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation(); fsToggle();
+  }, true);
+});
 addEventListener('message', e => {
   const d = e.data; if (!d || !cs || e.source !== $('#tFrame').contentWindow) return;
   if (d.t === 'menu-close') { writeState({ planet: 'home', station: 0, page: -1 }); loadFrame(); return; }
