@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全班一起・月經平權宇宙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cls.css">
+<style>
+.box{max-width:560px;margin:5vh auto;text-align:center}
+.codein{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+.codein input{-webkit-appearance:none;appearance:none;padding:0;margin:0;width:min(13vw,64px);height:min(16vw,76px);border-radius:14px;border:2.5px solid var(--line);text-align:center;font:900 min(6.4vw,34px)/1 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;background:#fff;color:var(--ink)}
+.codein{gap:min(2vw,8px)}
+.codein input:focus{outline:3px solid var(--lav);border-color:var(--lav)}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.gb{min-height:72px;border-radius:20px;border:3px solid;background:#fff;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;gap:8px}
+.gb.on{color:#fff;transform:scale(1.03);box-shadow:0 10px 20px -12px rgba(62,47,85,.6)}
+.wait img{width:min(230px,60%);height:auto;margin:6px auto 0;display:block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.me{display:inline-flex;flex-direction:column;gap:2px;margin:10px 0;padding:12px 26px;border-radius:22px;background:#fff;border:1.5px solid var(--line)}
+.me b{font-size:clamp(26px,5vw,34px)}
+.gtag{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;font-weight:900;border:2px solid;margin-top:4px}
+.status{margin:14px auto 0;padding:12px 18px;border-radius:18px;background:var(--lavL);color:var(--lav);font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px;max-width:440px}
+.status i{width:12px;height:12px;border-radius:50%;background:var(--lav);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.status.off{background:#fff0f2;color:var(--no)}.status.off i{background:var(--no);animation:none}
+.cls{font-size:clamp(24px,4vw,32px);font-weight:900}
+.small{font-size:15px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="../index.html">← 回到宇宙</a><div><b>全班一起</b> <span>加入教室</span></div></header>
+<main class="wrap">
+  <section id="vLoad" class="card box"><div class="spin"></div><p class="lead">連線中…</p></section>
+
+  <section id="vCode" class="card box hide">
+    <p class="eb">步驟 1</p><h2>輸入教室代碼</h2><p class="lead">看看黑板或螢幕上的 6 個字，也可以掃描 QR Code。</p>
+    <form id="fCode" autocomplete="off"><div class="codein" id="codein"></div>
+      <p class="err" id="eCode"></p><button class="next" id="bCode" disabled>下一步 ▶</button></form>
+  </section>
+
+  <section id="vName" class="card box hide">
+    <p class="eb">步驟 2</p><p class="cls" id="nCls"></p>
+    <form id="fName" autocomplete="off">
+      <label class="field" style="text-align:left"><span id="nLabel">你的暱稱或座號</span><input class="inp" id="nick" maxlength="12" placeholder="例如：15號、小星星"></label>
+      <p class="small" style="text-align:left;margin:-6px 0 12px">不用寫真實姓名，老師看得懂就可以。</p>
+      <div id="gWrap" class="hide" style="text-align:left"><b>選擇你的組別</b><div class="groups" id="gList"></div></div>
+      <p class="err" id="eName"></p>
+      <div class="row" style="justify-content:center"><button type="button" class="btn" id="bBack">← 重新輸入代碼</button><button class="next" id="bJoin">加入教室 ▶</button></div>
+    </form>
+  </section>
+
+  <section id="vWait" class="card box wait hide">
+    <p class="cls" id="wCls"></p>
+    <img src="../myth/cat/act_wave.webp" alt="露娜">
+    <div class="me"><span class="small" id="wWho">我是</span><b id="wNick"></b><span id="wGroup"></span></div>
+    <div class="status" id="wStatus"><i></i><span id="wText">已加入！等待老師開始上課…</span></div>
+    <p style="margin-top:18px"><button class="btn sm" id="bLeave">離開這個教室</button></p>
+  </section>
+
+  <section id="vEnd" class="card box hide">
+    <img src="../myth/cat/act_cheer.webp" alt="" style="width:min(200px,55%);height:auto">
+    <h2 id="endT">課程已結束</h2><p class="lead" id="endP">謝謝你的參與！</p>
+    <div class="row" style="justify-content:center"><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">自己探索星球</a><button class="next lav" id="bAgain">加入其他教室</button></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="mu.js"></script>
+<script>
+(async () => {
+const { $, $$, esc, toast, msg } = MU;
+const sb = MU.client('mu-student');
+const views = ['vLoad', 'vCode', 'vName', 'vWait', 'vEnd'];
+const show = id => views.forEach(v => $('#' + v).classList.toggle('hide', v !== id));
+if (!sb) { $('#vLoad').innerHTML = '<p class="err">無法載入連線工具，請確認網路後重新整理。</p>'; return; }
+const SAVE = 'mu-join';
+const load = () => { try { return JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) { return null; } };
+const save = v => { try { v ? localStorage.setItem(SAVE, JSON.stringify(v)) : localStorage.removeItem(SAVE); } catch (e) {} };
+
+let code = '', info = null, grp = null, me = null, chan = null;
+
+/* 匿名身分：同一台平板重新整理後還是同一個人 */
+async function ensureUser() {
+  const { data } = await sb.auth.getSession();
+  if (data.session) return data.session.user;
+  const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error; return r.data.user;
+}
+
+/* ---------- 代碼 ---------- */
+const boxes = () => $$('#codein input');
+$('#codein').innerHTML = Array.from({ length: 6 }, (_, i) => `<input inputmode="latin" maxlength="1" aria-label="代碼第${i + 1}碼" autocapitalize="characters">`).join('');
+const readCode = () => boxes().map(b => b.value.toUpperCase()).join('');
+const setCode = c => { boxes().forEach((b, i) => b.value = (c[i] || '').toUpperCase()); $('#bCode').disabled = readCode().length < 6; };
+$('#codein').addEventListener('input', e => {
+  const b = e.target, bs = boxes(), i = bs.indexOf(b);
+  const v = b.value.replace(/[^0-9a-z]/gi, '').toUpperCase();
+  if (v.length > 1) { setCode(readCode().slice(0, i) + v); bs[Math.min(5, i + v.length)].focus(); return; }
+  b.value = v; if (v && i < 5) bs[i + 1].focus(); $('#bCode').disabled = readCode().length < 6;
+});
+$('#codein').addEventListener('keydown', e => { const bs = boxes(), i = bs.indexOf(e.target); if (e.key === 'Backspace' && !e.target.value && i > 0) { bs[i - 1].focus(); bs[i - 1].value = ''; $('#bCode').disabled = true; } });
+$('#codein').addEventListener('paste', e => { const t = (e.clipboardData.getData('text') || '').replace(/[^0-9a-z]/gi, ''); if (t) { e.preventDefault(); setCode(t); } });
+$('#fCode').onsubmit = async e => {
+  e.preventDefault(); $('#eCode').textContent = ''; $('#bCode').disabled = true;
+  try { await ensureUser(); const r = await sb.rpc('peek_classroom', { p_code: readCode() }); if (r.error) throw r.error;
+    code = readCode(); info = r.data; openName(); }
+  catch (err) { $('#eCode').textContent = msg(err); }
+  $('#bCode').disabled = readCode().length < 6;
+};
+
+/* ---------- 暱稱與組別 ---------- */
+function openName() {
+  show('vName'); $('#nCls').textContent = info.name; $('#eName').textContent = '';
+  const shared = info.answer_mode === 'shared';
+  $('#nLabel').textContent = shared ? '這台平板的名稱（例如組名或成員座號）' : '你的暱稱或座號';
+  const gs = info.groups || []; $('#gWrap').classList.toggle('hide', !gs.length);
+  $('#gList').innerHTML = gs.map(g => `<button type="button" class="gb${grp === g.id ? ' on' : ''}" data-g="${esc(g.id)}" style="border-color:${esc(g.color)};${grp === g.id ? 'background:' + esc(g.color) : ''}">${esc(g.icon)} ${esc(g.name)}</button>`).join('');
+  if (!$('#nick').value) { const s = load(); if (s && s.nickname) $('#nick').value = s.nickname; }
+  setTimeout(() => $('#nick').focus(), 50);
+}
+$('#gList').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; grp = b.dataset.g; openName(); };
+$('#bBack').onclick = () => { show('vCode'); boxes()[0].focus(); };
+$('#fName').onsubmit = async e => {
+  e.preventDefault(); $('#eName').textContent = '';
+  const nick = $('#nick').value.trim(); if (!nick) { $('#eName').textContent = '請輸入暱稱或座號'; return; }
+  if ((info.groups || []).length && info.group_mode === 'group' && !grp) { $('#eName').textContent = '請選擇你的組別'; return; }
+  $('#bJoin').disabled = true;
+  const r = await sb.rpc('join_classroom', { p_code: code, p_nickname: nick, p_group: grp });
+  $('#bJoin').disabled = false;
+  if (r.error) { $('#eName').textContent = msg(r.error); return; }
+  me = r.data; save({ code, nickname: nick, group: grp }); openWait();
+};
+
+/* ---------- 等待畫面 ---------- */
+async function openWait() {
+  show('vWait'); $('#wCls').textContent = me.name; $('#wNick').textContent = me.nickname;
+  $('#wWho').textContent = me.answer_mode === 'shared' ? '這台平板是' : '我是';
+  await drawGroup(); setStatus(true, '已加入！等待老師開始上課…'); subscribe();
+}
+async function drawGroup() {
+  const { data } = await sb.from('participants').select('group_id, removed').eq('id', me.participant_id).maybeSingle();
+  if (data && data.removed) return ended('你已被移出教室', '如果是不小心的，請舉手告訴老師。');
+  if (data) me.group_id = data.group_id;
+  let g = null; if (me.group_id) { const r = await sb.from('groups').select('*').eq('id', me.group_id).maybeSingle(); g = r.data; }
+  $('#wGroup').innerHTML = g ? `<span class="gtag" style="border-color:${esc(g.color)};background:${esc(g.color)}22">${esc(g.icon)} ${esc(g.name)}</span>` : '';
+}
+const setStatus = (ok, t) => { $('#wStatus').classList.toggle('off', !ok); $('#wText').textContent = t; };
+function subscribe() {
+  unsub();
+  const cid = me.classroom_id;
+  chan = sb.channel('room-' + cid, { config: { presence: { key: me.participant_id } } })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'classrooms', filter: 'id=eq.' + cid }, p => {
+      if (p.new && p.new.status === 'ended') ended('課程已結束', '謝謝你的參與！'); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'participants', filter: 'id=eq.' + me.participant_id }, p => {
+      if (p.new && p.new.removed) ended('你已被移出教室', '如果是不小心的，請舉手告訴老師。'); else drawGroup(); })
+    .subscribe(s => {
+      if (s === 'SUBSCRIBED') { chan.track({ pid: me.participant_id, nickname: me.nickname }); setStatus(true, '已加入！等待老師開始上課…'); }
+      if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') setStatus(false, '連線中斷，正在重新連線…');
+    });
+}
+const unsub = () => { if (chan) { try { sb.removeChannel(chan); } catch (e) {} chan = null; } };
+function ended(t, p) { unsub(); save(null); $('#endT').textContent = t; $('#endP').textContent = p; show('vEnd'); }
+$('#bLeave').onclick = () => { if (!confirm('確定要離開這個教室嗎？')) return; unsub(); save(null); me = null; grp = null; setCode(''); show('vCode'); };
+$('#bAgain').onclick = () => { me = null; grp = null; setCode(''); show('vCode'); };
+
+/* 斷線或重新整理：自動回到原本的教室 */
+async function rejoin(s) {
+  const r = await sb.rpc('join_classroom', { p_code: s.code, p_nickname: s.nickname, p_group: s.group || null });
+  if (r.error) { const m = msg(r.error); if (/結束|移出/.test(m)) return ended(/移出/.test(m) ? '你已被移出教室' : '課程已結束', /移出/.test(m) ? '如果是不小心的，請舉手告訴老師。' : '謝謝你的參與！');
+    save(null); show('vCode'); $('#eCode').textContent = m; return; }
+  code = s.code; me = r.data; openWait();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me) { drawGroup(); if (!chan) subscribe(); } });
+addEventListener('online', () => { if (me) { const s = load(); s && rejoin(s); } });
+
+try {
+  await ensureUser();
+  const q = new URLSearchParams(location.search).get('code'), s = load();
+  if (s && (!q || q.toUpperCase() === s.code)) await rejoin(s);
+  else { show('vCode'); if (q) { setCode(q); $('#fCode').requestSubmit(); } else boxes()[0].focus(); }
+} catch (err) { show('vCode'); $('#eCode').textContent = msg(err); }
+})();
+</script>
+</body>
+</html>
