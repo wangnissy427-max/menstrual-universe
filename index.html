@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月經平權宇宙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 可愛、輕快的太空小宇宙
+IDEA: 地球在中央，六顆可愛小星球繞著它公轉、各自自轉
+PICTURE: 全螢幕 Canvas：卡通地球 + 帶表情的星球 + 軌道 + 星空 + 流星
+COLOUR: 深藍綠太空 + 糖果色星球 + 青綠 UI
+TYPE: Noto Sans TC
+*/
+:root{color-scheme:dark;--ui:rgba(255,255,255,.28);--acc:#fff0f7}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#d6a3cf;font-family:"Noto Sans TC",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;top:14px;left:16px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.hud svg{width:34px;height:34px}
+.hud b{text-shadow:0 2px 8px rgba(120,70,140,.45)!important;display:block;font-size:clamp(20px,2.4vw,28px);font-weight:900;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hud span{font-size:14px;color:#fff;font-weight:700;text-shadow:0 1px 4px rgba(120,70,140,.5)}
+.fs{position:fixed;top:14px;right:14px;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:14px;background:var(--ui);border:1px solid rgba(255,255,255,.55);color:#e8f6f6;font:500 15px "Noto Sans TC",sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.fs svg{width:20px;height:20px}.fs:hover{background:rgba(255,255,255,.45)}
+.credit{position:fixed;right:14px;bottom:10px;font-size:12px;opacity:.75;color:#6b4a7a;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:9%;transform:translate(-50%,10px);padding:10px 20px;border-radius:14px;background:rgba(255,250,252,.85);color:#6b4a7a;border:1px solid rgba(255,255,255,.7);font-size:16px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fade{position:fixed;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fffafc 0%,#ffd9ea 40%,#d6a3cf 90%);opacity:0;pointer-events:none;transition:opacity .5s}
+.fade.on{opacity:1}
+/* 教學內容頁 */
+.view{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 92% 4%,var(--tint) 0,transparent 45%),radial-gradient(ellipse at 0% 100%,#f8e3f0 0,transparent 45%),#FFF8FB;color:#3E2F55;display:flex;flex-direction:column;user-select:text;-webkit-user-select:text;animation:vin .5s ease both}
+@keyframes vin{from{opacity:0;transform:scale(1.02)}}
+.view[hidden]{display:none}
+.view button{font:inherit;color:inherit;cursor:pointer}
+.view :focus-visible{outline:3px solid #8f6fd6;outline-offset:3px}
+.vh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(3vw,14px);border-bottom:1.5px solid rgba(62,47,85,.12)}
+.back{min-height:44px;padding:8px 18px;border-radius:999px;background:#fff;border:1.5px solid rgba(62,47,85,.15);font-weight:700}
+.vt h2{font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.1}
+.vt span{font-size:14px;color:#7A6890}
+.timer{margin-left:auto;display:flex;gap:6px;align-items:center}
+.timer .tm{font:700 22px/1 'Noto Sans TC',sans-serif;font-variant-numeric:tabular-nums;min-width:92px;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid rgba(62,47,85,.15)}
+.timer .tm.run{color:#fff;background:#8f6fd6;border-color:#8f6fd6}
+.timer .tm.done{background:#f0708f;color:#fff}
+.timer .t{min-height:44px;padding:0 12px;border-radius:12px;background:transparent;border:1.5px solid rgba(62,47,85,.15);font-size:15px}
+.track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.scene{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(16px,3vh,40px) max(5vw,18px)}
+.in{max-width:1180px;margin:0 auto}
+.eb{color:#c0507e;font-weight:700;font-size:16px;margin:0 0 6px}
+.scene h3{font-weight:900;font-size:clamp(28px,3.6vw,46px);line-height:1.15;margin:0 0 18px;text-wrap:balance}
+.lead{font-size:clamp(18px,1.7vw,23px);color:#5E4F75;margin:0 0 18px;max-width:46em;line-height:1.6}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.card{background:#fff;border:1.5px solid rgba(62,47,85,.1);border-radius:22px;padding:20px 22px;box-shadow:0 8px 22px -14px rgba(120,70,140,.4);line-height:1.6}
+.card h4{font-size:clamp(20px,2vw,26px);margin:0 0 6px;line-height:1.3}
+.card p{margin:0;color:#5E4F75;font-size:clamp(16px,1.4vw,20px)}
+.card .tg{color:#c0507e;font-weight:700;font-size:15px;margin-bottom:6px}
+.card .big{font-weight:900;font-size:clamp(38px,4.6vw,64px);line-height:1.05;color:#8f6fd6;margin-bottom:8px}
+.n{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffd3e2;font-weight:900;margin-bottom:8px}
+.note{margin-top:20px;padding:14px 22px;border-radius:16px;background:rgba(255,211,226,.5);font-size:clamp(16px,1.4vw,20px);line-height:1.6}
+.rv{margin-top:6px;min-height:48px;padding:10px 22px;border-radius:999px;background:#8f6fd6;color:#fff!important;border:0;font-weight:700;font-size:17px}
+.rvt{font-size:clamp(20px,2vw,27px);margin-top:16px;line-height:1.6}
+.rvt[hidden]{display:none}
+.oxs{display:grid;gap:12px}
+.ox{display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:center;text-align:left;background:#fff;border:1.5px solid rgba(62,47,85,.12);border-radius:20px;padding:16px 24px;width:100%}
+.ox .q{font-size:clamp(19px,1.9vw,25px);font-weight:700}
+.ox .k{font-weight:900;font-size:30px;color:transparent;width:44px;height:44px;border-radius:50%;border:2px dashed rgba(62,47,85,.2);display:grid;place-items:center}
+.ox .a{grid-column:1/-1;color:#5E4F75;display:none;font-size:clamp(16px,1.5vw,20px)}
+.ox.open .a{display:block}.ox.open .k{color:#c0507e;border-color:#ffb3c8;background:#ffe6ee}
+.wall{display:flex;flex-wrap:wrap;gap:12px;min-height:120px;padding:18px;border:2px dashed rgba(62,47,85,.15);border-radius:20px;margin-top:16px;background:rgba(255,255,255,.6)}
+.wall span{font-size:clamp(18px,2vw,26px);padding:8px 18px;border-radius:999px;background:#fff;border:1.5px solid #ffb3c8;rotate:var(--r)}
+.wall:empty::before{content:'寫下的外號會飄到這裡';color:#9a8cb0}
+form.add{display:flex;flex-wrap:wrap;gap:10px}
+form.add input{flex:1 1 220px;min-height:48px;font:inherit;font-size:18px;border-radius:14px;border:1.5px solid rgba(62,47,85,.15);background:#fff;color:#3E2F55;padding:8px 16px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:14px;border:1.5px solid rgba(62,47,85,.15);background:#fff;font-size:17px;font-weight:700;text-decoration:none;color:#3E2F55}
+.btn.pri{background:#8f6fd6;color:#fff;border-color:#8f6fd6}
+.view table{border-collapse:collapse;width:100%;font-size:clamp(15px,1.4vw,19px);background:#fff;border-radius:16px;overflow:hidden}
+.view th{color:#fff;background:#8f6fd6;text-align:left;padding:12px 14px}
+.view td{padding:12px 14px;border-bottom:1px solid rgba(62,47,85,.1);color:#5E4F75;vertical-align:top}
+.view td:first-child{color:#3E2F55;font-weight:700}
+[contenteditable]{border-bottom:2px dashed #f0708f;padding:0 4px}
+.chk label{display:flex;gap:12px;align-items:center;min-height:44px;font-size:clamp(17px,1.6vw,21px)}
+.chk input{width:22px;height:22px;accent-color:#8f6fd6}
+.view a{color:#8f6fd6;font-weight:700}
+.view a.btn.pri{color:#fff}
+.vf{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px;border-top:1.5px solid rgba(62,47,85,.12)}
+.vf .nav{min-width:52px;min-height:52px;border-radius:50%;background:#fff;border:1.5px solid rgba(62,47,85,.15);font-size:22px}
+.dots{display:flex;gap:8px}
+.dots button{width:14px;height:14px;padding:0;border-radius:50%;border:0;background:rgba(62,47,85,.18)}
+.dots button[aria-current=true]{background:#f0708f;width:32px;border-radius:8px}
+@media(max-width:600px){.timer{margin-left:0}.view table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0}}
+@media(prefers-reduced-motion:reduce){.view{animation:none}}
+
+@media(max-width:600px){.hud span{display:none}.fs span{display:none}.fs{padding:0 12px}}
+.pframe{position:fixed;inset:0;z-index:90;width:100%;height:100%;border:0;background:#FFF8FB;animation:vin .5s ease both}
+.pclose{position:fixed;right:12px;bottom:12px;z-index:91;min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid rgba(62,47,85,.15);background:rgba(255,255,255,.92);color:#3E2F55;font:700 14px 'Noto Sans TC',sans-serif;cursor:pointer;opacity:.75}
+.pclose:hover{opacity:1}
+
+/* 模式選擇 */
+.mode{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(120,70,140,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:vin .4s ease both;color:#3E2F55}
+.mode[hidden]{display:none}
+.mbox{width:min(760px,100%);background:#FFF8FB;border-radius:32px;padding:clamp(20px,4vw,36px);text-align:center;box-shadow:0 30px 60px -20px rgba(62,47,85,.55)}
+.mbox h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin-bottom:4px}.mbox>p{color:#6E5F86;margin-bottom:18px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mcard{border:2px solid rgba(62,47,85,.12);border-radius:26px;background:#fff;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:inherit;color:inherit;text-decoration:none;transition:transform .15s,border-color .2s}
+.mcard:hover{transform:translateY(-3px);border-color:#f3a7bd}
+.mcard .mi{font-size:54px;line-height:1.1}.mcard b{font-size:clamp(22px,2.6vw,28px);font-weight:900}.mcard small{color:#6E5F86;font-size:15px;line-height:1.5}
+.mback{margin-top:14px;min-height:44px;padding:4px 18px;border-radius:999px;border:1.5px solid rgba(62,47,85,.15);background:#fff;font:700 15px "Noto Sans TC",sans-serif;color:#3E2F55;cursor:pointer}
+.modeb{position:fixed;top:14px;right:138px;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:14px;background:var(--ui);border:1px solid rgba(255,255,255,.55);color:#fff;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
+@media(max-width:600px){.mgrid{grid-template-columns:minmax(0,1fr)}.modeb{right:72px}.modeb span{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header class="hud">
+ <svg viewBox="0 0 32 32"><path d="M16 2c5 4 7 10 6 17l3 4-1 5-4-3h-8l-4 3-1-5 3-4C9 12 11 6 16 2z" fill="#ffd6ea"/><circle cx="16" cy="13" r="3" fill="#2a1640"/><path d="M13 25h6l-3 6z" fill="#ffb86b"/></svg>
+ <div><b>星際導航</b><span>點選星球，進入頁面</span></div>
+</header>
+<button class="fs" id="fs" aria-label="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="fsI" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsT">全螢幕</span></button>
+
+
+<button class="modeb" id="modeb" aria-label="切換模式">👥<span>全班一起</span></button>
+<section class="mode" id="mode" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+ <div class="mbox" id="m1"><h2 id="mtitle">歡迎來到月經平權宇宙！</h2><p>今天要怎麼探索呢？</p>
+  <div class="mgrid"><button class="mcard" id="mSelf"><span class="mi">🚀</span><b>自己探索</b><small>自由選擇星球，<br>按照自己的步調完成任務</small></button>
+  <button class="mcard" id="mClass"><span class="mi">👥</span><b>全班一起</b><small>加入老師的教室，<br>跟著老師一起上課</small></button></div></div>
+ <div class="mbox" id="m2" hidden><h2>全班一起</h2><p>請選擇你的身分</p>
+  <div class="mgrid"><a class="mcard" href="classroom/join.html"><span class="mi">🙋</span><b>我是學生</b><small>輸入老師給的教室代碼</small></a>
+  <a class="mcard" href="classroom/teacher.html"><span class="mi">🧑‍🏫</span><b>我是老師</b><small>建立教室、帶領全班</small></a></div>
+  <button class="mback" id="mBack">← 返回</button></div>
+</section>
+<div class="toast" id="toast"></div>
+<div class="fade" id="fade"></div>
+<section class="view" id="view" hidden aria-modal="true" role="dialog" aria-labelledby="vname">
+<div class="vh"><button class="back" id="back">← 回到宇宙</button><div class="vt"><h2 id="vname"></h2><span id="vlesson"></span></div>
+</div>
+<div class="track" id="track"></div>
+<div class="vf"><button class="nav" id="prev" aria-label="上一頁">‹</button><div class="dots" id="dots"></div><button class="nav" id="next" aria-label="下一頁">›</button></div>
+</section>
+<script>
+{
+/* ===== 設定：url 之後換成各頁面網址 =====
+   kind: craters 坑洞 / land 陸塊 / bands 條紋；face: smile 微笑 / o 驚訝 / wink 眨眼 / cat 貓嘴；FACES=false 可關掉表情 */
+const FACES=true;
+const EARTH={id:'start',name:'月經平權宇宙',url:''};
+/* props：星球周圍的小道具 [圖示, dx, dy（以星球半徑為單位）, 大小, 旋轉, 是否畫在星球後面] */
+const PLANETS=[
+ {id:'body',name:'身體星',orbit:0,r:1,sub:'認識月經',url:'',kind:'land',base:'#9fdcf2',f1:'#bfeed6',f2:'#d8f4ff',tag:'#5aa9dc',face:'wink',phase:-2.094,spin:.2,
+  props:[['bubble',-.55,-.75,.8,0,1],['calendar',.78,-.78,.5,.15],['drop',-1.02,-.2,.42,0],['uterus',.78,.1,.6,0]]},
+ {id:'supply',name:'補給星',orbit:1,r:1,sub:'用品與照護',url:'',kind:'craters',base:'#ffa3b5',f1:'#ff8aa2',tag:'#f0708f',ring:'#ffd98a',face:'smile',phase:-1.047,spin:.25,
+  props:[['pad',-.55,-.78,.75,-.5],['tampon',.9,-.6,.55,.5],['aid',-1.02,.25,.48,-.1],['cup',1.02,.3,.42,0],['heartY',-1.05,-.45,.25,0],['heartY',.95,-1.05,.25,.2]]},
+ {id:'relief',name:'舒緩星',orbit:2,r:1,sub:'不適與情緒',url:'',kind:'craters',base:'#ffb48a',f1:'#ff9a6b',tag:'#ee7d4a',face:'sleepy',phase:0,spin:.15,
+  props:[['cloud',.18,-.8,.7,0],['tea',-1.0,-.12,.45,0],['bottle',-.5,.32,.5,-.15],['phones',1.02,.12,.5,.1],['heartY',.95,-.55,.28,.2]]},
+ {id:'action',name:'行動星',orbit:0,r:1,sub:'我可以怎麼做',url:'',kind:'land',base:'#a6e8c4',f1:'#d8f6c0',f2:'#c6f0dc',tag:'#4fb889',ring:'#b6f0d2',face:'grin',phase:1.047,spin:.22,
+  props:[['sprout',0,-1.08,.42,0],['heartBubble',.72,-.85,.42,0],['mega',-.82,.05,.55,-.2],['board',.66,.28,.55,.1],['flag',1.02,-.22,.5,0]]},
+ {id:'equity',name:'平權星',orbit:1,r:1,sub:'月經貧窮與制度',url:'',kind:'craters',base:'#ffd77e',f1:'#ffc75a',tag:'#f09a3e',ring:'#ffe9a8',face:'smile',phase:2.094,spin:.18,
+  props:[['scales',.08,-1.05,.7,0],['school',-.72,.32,.6,0],['box',.82,.3,.55,.1]]},
+ {id:'myth',name:'迷霧星',orbit:2,r:1,sub:'迷思與汙名',url:'',kind:'craters',base:'#b9a0ea',f1:'#a389e0',tag:'#8f6fd6',face:'o',phase:3.142,spin:.17,
+  props:[['fog',0,-.15,1.5,0,1],['qbubble',.6,-.92,.45,0],['xcard',-.98,.02,.4,-.25],['magnifier',.62,.08,.62,0],['fog',-.1,.85,1.3,0]]}
+];
+const ORBITS=[{k:.78,sp:.08},{k:.89,sp:.08},{k:1,sp:.08}];/* 同角速度、相隔 60°，星球永不重疊 */
+const TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const DARK=[58,40,100];
+
+/* 柔光貼圖：高斯衰減 + 抖色，避免光暈出現色階顆粒 */
+const glowCache={};
+function glowSprite(rgb,k=4.5){const key=rgb+'|'+k;if(glowCache[key])return glowCache[key];const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),im=x.createImageData(S,S),d=im.data;
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const dx=(i+.5)/S*2-1,dy=(j+.5)/S*2-1,r2=dx*dx+dy*dy,o=(j*S+i)*4;
+  let a=r2>=1?0:Math.exp(-r2*k)*(1-r2*r2);a=a*255+(Math.random()-.5)*2;d[o]=rgb[0];d[o+1]=rgb[1];d[o+2]=rgb[2];d[o+3]=Math.max(0,Math.min(255,a));}
+ x.putImageData(im,0,0);return glowCache[key]=c;}
+
+/* ---------- 水彩工具：不規則多邊形反覆變形、低透明度層層疊色 ---------- */
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v);};
+function wpoly(cx,cy,r,n){const p=[];for(let i=0;i<n;i++){const a=i/n*TAU;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r,rand(.6,1.4)]);}return p;}
+function deform(pts,depth,v){for(let d=0;d<depth;d++){const o=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=rand(0,TAU),k=gauss()*v*len*a[2]*.5;
+ o.push(a,[(a[0]+b[0])/2+Math.cos(ang)*k,(a[1]+b[1])/2+Math.sin(ang)*k,a[2]*rand(.8,1.2)]);}pts=o;}return pts;}
+function wash(c,cx,cy,r,rgb,layers,al,v=.4,bv=.6){const base=deform(wpoly(cx,cy,r,10),2,bv),edge=mixc(rgb,[110,60,120],.35);
+ for(let i=0;i<layers;i++){const p=deform(base,3,v);c.fillStyle=rgba(rgb,al);c.beginPath();c.moveTo(p[0][0],p[0][1]);for(const q of p)c.lineTo(q[0],q[1]);c.closePath();c.fill();
+  if(i%7===0){c.strokeStyle=rgba(edge,al*1.5);c.lineWidth=1;c.stroke();}}}
+function planetWash(rgb){const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+ x.fillStyle=rgba(mixc(rgb,[255,255,255],.3),.85);x.beginPath();x.arc(128,128,99,0,TAU);x.fill();
+ wash(x,128,128,101,rgb,34,.06,.12,.12);
+ wash(x,146,150,62,mixc(rgb,[130,80,150],.3),12,.05,.25,.3);
+ wash(x,108,104,40,mixc(rgb,[255,255,255],.5),8,.06,.25,.3);
+ for(let i=0;i<1100;i++){const a=rand(0,TAU),r=Math.sqrt(Math.random())*100;x.fillStyle=rgba(mixc(rgb,[90,50,110],.45),rand(.03,.12));x.fillRect(128+Math.cos(a)*r,128+Math.sin(a)*r,rand(.6,1.8),rand(.6,1.8));}
+ return c;}
+const GRAIN=(()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),im=x.createImageData(S,S),d=im.data;
+ for(let i=0;i<S*S;i++){const v=205+Math.random()*50;d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255;}x.putImageData(im,0,0);
+ x.globalAlpha=.07;for(let i=0;i<140;i++){x.strokeStyle=Math.random()<.5?'#000':'#fff';x.beginPath();const a=rand(0,S),b=rand(0,S);x.moveTo(a,b);x.quadraticCurveTo(a+rand(-20,20),b+rand(-20,20),a+rand(-30,30),b+rand(-30,30));x.stroke();}return c;})();
+
+/* ---------- 星球的表面花紋（經緯度，會跟著自轉） ---------- */
+function blobs(n,sz){const a=[];for(let i=0;i<n;i++){const lon=rand(0,TAU),lat=rand(-.9,.9),parts=[];const m=3+Math.floor(Math.random()*3);
+ for(let j=0;j<m;j++)parts.push({lon:lon+rand(-.35,.35),lat:Math.max(-1.2,Math.min(1.2,lat+rand(-.25,.25))),r:rand(sz*.6,sz)});a.push(parts);}return a;}
+for(const p of PLANETS){
+ p.cb=hex(p.base);p.c1=hex(p.f1);p.c2=p.f2?hex(p.f2):null;p.line=rgba(mixc(p.cb,DARK,.55),1);p.shadow=rgba(mixc(p.cb,DARK,.45),.42);
+ p.rot=rand(0,TAU);p.blink=rand(0,4);p.ang=p.phase;
+ if(p.kind==='craters')p.feat=Array.from({length:9},()=>({lon:rand(0,TAU),lat:rand(-1,1),r:rand(.1,.22)}));
+ if(p.kind==='land')p.feat=blobs(5,.26);
+ if(p.kind==='bands')p.feat=[{lat:-.55,w:.13,c:p.c1},{lat:-.15,w:.09,c:p.c2},{lat:.25,w:.15,c:p.c1},{lat:.62,w:.08,c:p.c2}].map(b=>({...b,ph:rand(0,TAU)}));
+ p.glowS=glowSprite(mixc(p.cb,[255,255,255],.5),1.8);p.wash=planetWash(p.cb);
+}
+const E={rot:0,crot:0,land:blobs(6,.3),clouds:blobs(3,.13),blink:1.3,face:'smile'};
+const EGLOW=glowSprite([255,240,250],1.8);E.wash=planetWash([120,190,240]);
+
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let GPAT,W,H,DPR,U,RE,CX,CY,RX,BG,stars=[],sparks=[],shoots=[],neb=[];
+let SH={x:null,y:null,vx:0,vy:0,tx:0,ty:0,ox:0,oy:0,k:4,wait:1},EHg=300,trip=null,trail=[],parts=[],lastRk=[0,0,0];
+let mx=0,my=0,tx=0,ty=0,px=-999,py=-999,hovered=null,speedK=1,shootT=2,T=0,last=performance.now();
+function makeBG(){const w=Math.ceil(W/2),h=Math.ceil(H/2),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,w*.3,h);g.addColorStop(0,'#9f8fd4');g.addColorStop(.5,'#d6a3cf');g.addColorStop(1,'#f2c2cc');x.fillStyle=g;x.fillRect(0,0,w,h);
+ const cols=[[255,190,215],[196,178,240],[168,196,242],[255,214,196],[236,168,214],[160,150,225]],D=Math.max(w,h);
+ for(let i=0;i<16;i++)wash(x,rand(-.1,1.1)*w,rand(-.1,1.1)*h,rand(.12,.3)*D,pick(cols),20,.035,.28,.4);
+ for(let i=0;i<4;i++)wash(x,rand(0,w),rand(-.1,.3)*h,rand(.15,.3)*D,[120,100,190],16,.03,.28,.4);
+ for(let i=0;i<5;i++)wash(x,rand(0,w),rand(.4,1)*h,rand(.08,.16)*D,[255,240,245],14,.035,.28,.4);
+ const c2=document.createElement('canvas');c2.width=w;c2.height=h;const x2=c2.getContext('2d');x2.filter='blur(5px)';x2.drawImage(c,0,0);x2.filter='none';BG=c2;}
+function resize(){
+ DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+ U=Math.max(.55,Math.min(W/1250,H/720));RX=W<H?Math.min(W*.41,H*.78):Math.min(W*.43,H*.75);RE=Math.min(W*.11,H*.135);makeBG();
+ stars=[];const n=Math.round(W*H/1400);
+ for(let i=0;i<n;i++){const b=Math.pow(Math.random(),3);stars.push({x:rand(-40,W+40),y:rand(-40,H+40),z:rand(.15,1),r:.5+b*1.6,a:.45+.55*b,ph:rand(0,TAU),sp:rand(1,4),c:pick([[255,255,255],[255,220,238],[255,200,225],[235,215,255]])});}
+ sparks=[];for(let i=0;i<16;i++)sparks.push({x:rand(0,W),y:rand(0,H),z:rand(.3,.8),s:rand(4,9),ph:rand(0,TAU),sp:rand(.6,1.6),c:pick(['#ffb3d6','#ffffff','#ffe1f0','#e4d0ff','#ffe9b8'])});
+ neb=[];if(0)neb.push({x:rand(0,W),y:rand(0,H),r:rand(.3,.55)*Math.max(W,H),s:glowSprite(pick([[230,110,170],[170,90,210],[255,150,190],[130,90,210],[255,180,210]]),3)});
+}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,120);});resize();
+
+function sparkle(x,y,s,col,a){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=s*1.4;const k=s*.13;ctx.beginPath();ctx.moveTo(x,y-s);
+ ctx.quadraticCurveTo(x+k,y-k,x+s,y);ctx.quadraticCurveTo(x+k,y+k,x,y+s);ctx.quadraticCurveTo(x-k,y+k,x-s,y);ctx.quadraticCurveTo(x-k,y-k,x,y-s);ctx.fill();ctx.restore();}
+/* 把經緯度上的圓投影到球面（自轉時會滑過去、在邊緣變扁） */
+function spot(x,y,R,lon,lat,r,rot){const l=lon+rot,z=Math.cos(l)*Math.cos(lat);if(z<-.05)return false;
+ const sx=x+Math.sin(l)*Math.cos(lat)*R,sy=y-Math.sin(lat)*R,ax=r*R*Math.max(.18,Math.cos(l));ctx.moveTo(sx+ax,sy);ctx.ellipse(sx,sy,ax,r*R*Math.max(.35,Math.cos(lat)),0,0,TAU);return true;}
+function blobLayer(x,y,R,list,rot,col,grow){ctx.fillStyle=col;ctx.beginPath();for(const b of list)for(const q of b){const l=q.lon+rot;if(Math.cos(l)*Math.cos(q.lat)<-.05)continue;spot(x,y,R,q.lon,q.lat,q.r*grow,rot);}ctx.fill();}
+function face(x,y,R,kind,blinkT,t,lx=0,ly=0){
+ if(!FACES)return;
+ x+=lx*R*.12;y+=ly*R*.08;
+ const ey=y+R*.02,ex=R*.3,er=R*.085,blink=((t+blinkT)%4.2)<.13;
+ for(const s of [-1,1]){const bx=x+s*R*.5,by=y+R*.22,g=ctx.createRadialGradient(bx,by,0,bx,by,R*.15);g.addColorStop(0,'rgba(255,120,160,.55)');g.addColorStop(1,'rgba(255,120,160,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(bx,by,R*.16,R*.1,0,0,TAU);ctx.fill();}
+ ctx.fillStyle='#5b3c66';ctx.strokeStyle='#5b3c66';ctx.lineCap='round';ctx.lineWidth=Math.max(1.5,R*.045);
+ for(const s of [-1,1]){
+  if(kind==='sleepy'){ctx.beginPath();ctx.arc(x+s*ex,ey-er*.2,er*.9,.15*Math.PI,.85*Math.PI);ctx.stroke();continue;}
+  if(kind==='grin'&&s===1){ctx.beginPath();ctx.moveTo(x+ex+er*.7,ey-er*.6);ctx.lineTo(x+ex-er*.5,ey);ctx.lineTo(x+ex+er*.7,ey+er*.6);ctx.stroke();continue;}
+  if(blink||(kind==='wink'&&s===1)){ctx.beginPath();ctx.arc(x+s*ex,ey+er*.3,er*.9,Math.PI*1.15,Math.PI*1.85);ctx.stroke();continue;}
+  ctx.beginPath();ctx.ellipse(x+s*ex+lx*er*.25,ey+ly*er*.25,er*.85,er*1.15,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+s*ex-er*.28,ey-er*.4,er*.36,0,TAU);ctx.fill();ctx.fillStyle='#5b3c66';
+ }
+ const my=y+R*.24;ctx.lineWidth=Math.max(1.3,R*.035);ctx.beginPath();
+ if(kind==='o'){ctx.ellipse(x,my+R*.03,R*.06,R*.075,0,0,TAU);ctx.fill();}
+ else if(kind==='cat'){ctx.arc(x-R*.055,my,R*.055,.1*Math.PI,.9*Math.PI);ctx.moveTo(x+R*.11,my);ctx.arc(x+R*.055,my,R*.055,.1*Math.PI,.9*Math.PI);ctx.stroke();}
+ else if(kind==='grin'){ctx.arc(x,my-R*.04,R*.1,0,Math.PI);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8fa8';ctx.beginPath();ctx.arc(x,my+R*.03,R*.045,0,Math.PI);ctx.fill();}
+ else{ctx.arc(x,my-R*.03,R*.09,.15*Math.PI,.85*Math.PI);ctx.stroke();}
+}
+function ring(x,y,R,col,back){ctx.save();ctx.translate(x,y);ctx.rotate(-.28);const s0=back?Math.PI:0,s1=back?TAU:Math.PI,c=hex(col);ctx.lineCap='round';
+ for(const [k,w,a] of [[1.62,.3,.3],[1.7,.2,.42],[1.55,.12,.32],[1.84,.08,.28]]){ctx.beginPath();ctx.ellipse(0,0,R*k,R*k*.25,0,s0,s1);ctx.lineWidth=R*w;ctx.strokeStyle=rgba(c,a);ctx.stroke();}
+ ctx.beginPath();ctx.ellipse(0,0,R*1.88,R*1.88*.25,0,s0,s1);ctx.lineWidth=Math.max(1,R*.02);ctx.strokeStyle=rgba(mixc(c,[130,80,130],.5),.35);ctx.stroke();ctx.restore();}
+function shade(x,y,R){ctx.save();ctx.globalCompositeOperation='multiply';let g=ctx.createRadialGradient(x-R*.35,y-R*.4,R*.15,x,y,R*1.05);
+ g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(175,125,185,.5)');ctx.fillStyle=g;ctx.fillRect(x-R,y-R,R*2,R*2);ctx.restore();
+ g=ctx.createRadialGradient(x-R*.4,y-R*.45,0,x-R*.4,y-R*.45,R*.5);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(x-R,y-R,R*2,R*2);}
+function label(name,x,y,R,a,big){const fs=big?Math.max(16,R*.2):Math.max(13,R*.36);ctx.save();ctx.globalAlpha=a;ctx.font=`900 ${fs}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';
+ ctx.lineWidth=4;ctx.strokeStyle='rgba(130,80,140,.55)';ctx.lineJoin='round';const ty=y+R*1.15+fs;ctx.strokeText(name,x,ty);ctx.fillStyle='#fffafc';ctx.fillText(name,x,ty);ctx.restore();}
+/* ---------- 星球周圍的可愛小道具（向量繪製，白色貼紙邊） ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);}
+function stk(lw){ctx.lineWidth=lw;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.stroke();}
+function heartP(cx,cy,s){ctx.beginPath();ctx.moveTo(cx,cy+s*.38);ctx.bezierCurveTo(cx-s*.62,cy-s*.02,cx-s*.36,cy-s*.58,cx,cy-s*.2);ctx.bezierCurveTo(cx+s*.36,cy-s*.58,cx+s*.62,cy-s*.02,cx,cy+s*.38);ctx.closePath();}
+function puff(s,col,a=1){ctx.globalAlpha*=a;ctx.fillStyle=col;ctx.beginPath();for(const [x,y,r] of [[-.32,.05,.22],[-.1,-.1,.28],[.18,-.06,.25],[.36,.08,.18],[0,.1,.25]]){ctx.moveTo(x*s+r*s,y*s);ctx.arc(x*s,y*s,r*s,0,TAU);}ctx.fill();}
+const ICON={
+ heart(s,c='#ff8fb0'){heartP(0,0,s);ctx.fillStyle=c;ctx.fill();stk(s*.09);},
+ heartY(s){ICON.heart(s,'#ffd36b');},
+ bubble(s){ctx.beginPath();ctx.arc(0,0,s*.5,0,TAU);const g=ctx.createRadialGradient(-s*.15,-s*.15,0,0,0,s*.5);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(.8,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,.45)');ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=s*.03;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.stroke();ctx.beginPath();ctx.arc(0,0,s*.38,Math.PI*1.08,Math.PI*1.42);ctx.lineWidth=s*.06;ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();},
+ drop(s){ICON.bubble(s);ctx.beginPath();ctx.moveTo(0,-s*.24);ctx.bezierCurveTo(s*.2,-s*.02,s*.17,s*.2,0,s*.2);ctx.bezierCurveTo(-s*.17,s*.2,-s*.2,-s*.02,0,-s*.24);ctx.fillStyle='#ef6f93';ctx.fill();},
+ calendar(s){rr(-s*.45,-s*.38,s*.9,s*.82,s*.14);ctx.fillStyle='#fff';ctx.fill();stk(s*.07);ctx.save();rr(-s*.45,-s*.38,s*.9,s*.82,s*.14);ctx.clip();ctx.fillStyle='#b58be6';ctx.fillRect(-s*.45,-s*.38,s*.9,s*.22);ctx.restore();
+  ctx.fillStyle='#e9758f';for(const x of[-.22,.22]){rr(x*s-s*.045,-s*.5,s*.09,s*.2,s*.045);ctx.fill();}
+  for(let r=0;r<2;r++)for(let c=0;c<3;c++){ctx.fillStyle=(r===1&&c===1)?'#ef6f93':'#cdb6f0';rr(-s*.31+c*s*.22,-s*.05+r*s*.21,s*.16,s*.14,s*.035);ctx.fill();}},
+ uterus(s){ICON.bubble(s*1.2);ctx.lineCap='round';ctx.strokeStyle='#ff9fb4';ctx.lineWidth=s*.07;
+  ctx.beginPath();ctx.moveTo(-s*.14,-s*.12);ctx.quadraticCurveTo(-s*.3,-s*.27,-s*.38,-s*.1);ctx.moveTo(s*.14,-s*.12);ctx.quadraticCurveTo(s*.3,-s*.27,s*.38,-s*.1);ctx.stroke();
+  ctx.fillStyle='#ffb8c8';ctx.beginPath();ctx.arc(-s*.39,-s*.02,s*.07,0,TAU);ctx.moveTo(s*.46,-s*.02);ctx.arc(s*.39,-s*.02,s*.07,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-s*.18,-s*.15);ctx.quadraticCurveTo(0,-s*.21,s*.18,-s*.15);ctx.quadraticCurveTo(s*.13,s*.1,s*.05,s*.12);ctx.lineTo(s*.045,s*.26);ctx.lineTo(-s*.045,s*.26);ctx.lineTo(-s*.05,s*.12);ctx.quadraticCurveTo(-s*.13,s*.1,-s*.18,-s*.15);ctx.fillStyle='#ff8fa8';ctx.fill();},
+ pad(s){rr(-s*.5,-s*.2,s,s*.4,s*.2);ctx.fillStyle='#fff';ctx.fill();stk(s*.06);ctx.strokeStyle='#ffc6d4';ctx.lineWidth=s*.035;rr(-s*.4,-s*.12,s*.8,s*.24,s*.12);ctx.stroke();heartP(0,0,s*.2);ctx.fillStyle='#ff8fb0';ctx.fill();},
+ cup(s){ctx.beginPath();ctx.moveTo(-s*.28,-s*.3);ctx.lineTo(s*.28,-s*.3);ctx.bezierCurveTo(s*.28,s*.05,s*.1,s*.22,0,s*.24);ctx.bezierCurveTo(-s*.1,s*.22,-s*.28,s*.05,-s*.28,-s*.3);ctx.fillStyle='rgba(255,200,218,.9)';ctx.fill();stk(s*.06);
+  ctx.strokeStyle='#ff9fb8';ctx.lineWidth=s*.05;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,s*.25);ctx.lineTo(0,s*.42);ctx.stroke();ctx.beginPath();ctx.ellipse(0,-s*.3,s*.28,s*.05,0,0,TAU);ctx.stroke();},
+ tampon(s){rr(-s*.1,-s*.42,s*.2,s*.62,s*.1);ctx.fillStyle='#fff';ctx.fill();stk(s*.05);ctx.strokeStyle='#ffb3c6';ctx.lineWidth=s*.03;ctx.stroke();ctx.lineCap='round';ctx.lineWidth=s*.035;ctx.beginPath();ctx.moveTo(0,s*.2);ctx.quadraticCurveTo(s*.08,s*.35,0,s*.5);ctx.stroke();},
+ aid(s){ctx.strokeStyle='#ff8f9f';ctx.lineWidth=s*.07;ctx.beginPath();ctx.arc(0,-s*.3,s*.14,Math.PI,TAU);ctx.stroke();rr(-s*.45,-s*.3,s*.9,s*.62,s*.15);ctx.fillStyle='#ff8f9f';ctx.fill();stk(s*.06);ctx.fillStyle='#fff';ctx.fillRect(-s*.06,-s*.18,s*.12,s*.38);ctx.fillRect(-s*.19,-s*.05,s*.38,s*.12);},
+ cloud(s){puff(s,'#efe4ff');ctx.globalAlpha=1;ctx.strokeStyle='#8a6aa8';ctx.lineWidth=s*.035;ctx.lineCap='round';ctx.beginPath();ctx.arc(-s*.12,-s*.02,s*.05,.15*Math.PI,.85*Math.PI);ctx.moveTo(s*.17,-s*.02);ctx.arc(s*.12,-s*.02,s*.05,.15*Math.PI,.85*Math.PI);ctx.moveTo(s*.05,s*.07);ctx.arc(0,s*.06,s*.05,.15*Math.PI,.85*Math.PI);ctx.stroke();
+  ctx.fillStyle='rgba(255,140,170,.5)';ctx.beginPath();ctx.arc(-s*.24,s*.06,s*.05,0,TAU);ctx.moveTo(s*.29,s*.06);ctx.arc(s*.24,s*.06,s*.05,0,TAU);ctx.fill();},
+ fog(s){const a=ctx.globalAlpha;puff(s,'#e3d6fb',.8);ctx.globalAlpha=a;ctx.translate(s*.35,s*.05);puff(s*.7,'#d9c9f8',.7);ctx.globalAlpha=a;},
+ tea(s){ctx.beginPath();ctx.moveTo(-s*.32,-s*.15);ctx.lineTo(s*.28,-s*.15);ctx.quadraticCurveTo(s*.26,s*.3,0,s*.3);ctx.quadraticCurveTo(-s*.3,s*.3,-s*.32,-s*.15);ctx.fillStyle='#ffe3ec';ctx.fill();stk(s*.06);
+  ctx.strokeStyle='#ffc0d3';ctx.lineWidth=s*.06;ctx.beginPath();ctx.arc(s*.32,s*.02,s*.1,-Math.PI/2,Math.PI/2);ctx.stroke();heartP(-s*.02,s*.08,s*.2);ctx.fillStyle='#ff8fb0';ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=s*.035;ctx.lineCap='round';for(const x of[-.12,.08]){ctx.beginPath();ctx.moveTo(x*s,-s*.22);ctx.bezierCurveTo(x*s+s*.08,-s*.32,x*s-s*.08,-s*.4,x*s,-s*.5);ctx.stroke();}},
+ bottle(s){rr(-s*.1,-s*.46,s*.2,s*.16,s*.04);ctx.fillStyle='#ff9b9b';ctx.fill();rr(-s*.34,-s*.32,s*.68,s*.7,s*.24);ctx.fillStyle='#ff8a8a';ctx.fill();stk(s*.06);heartP(0,s*.04,s*.3);ctx.fillStyle='#fff';ctx.fill();},
+ phones(s){ctx.strokeStyle='#ff9fb8';ctx.lineWidth=s*.08;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,s*.05,s*.38,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+  for(const x of[-1,1]){rr(x*s*.38-s*.13,-s*.02,s*.26,s*.34,s*.12);ctx.fillStyle='#ff9fb8';ctx.fill();stk(s*.05);heartP(x*s*.38,s*.15,s*.15);ctx.fillStyle='#fff';ctx.fill();}},
+ mega(s){ctx.beginPath();ctx.moveTo(-s*.3,-s*.1);ctx.lineTo(s*.22,-s*.32);ctx.lineTo(s*.22,s*.32);ctx.lineTo(-s*.3,s*.1);ctx.closePath();ctx.fillStyle='#ffcf5c';ctx.fill();stk(s*.06);
+  rr(-s*.42,-s*.12,s*.14,s*.24,s*.05);ctx.fillStyle='#ffb84d';ctx.fill();rr(-s*.18,s*.08,s*.1,s*.24,s*.04);ctx.fill();
+  ctx.strokeStyle='#ffb84d';ctx.lineWidth=s*.05;ctx.lineCap='round';for(const [a,b] of[[.32,-.3],[.4,0],[.32,.3]]){ctx.beginPath();ctx.moveTo(a*s,b*s*.8);ctx.lineTo((a+.12)*s,b*s*1.2);ctx.stroke();}},
+ sprout(s){ctx.strokeStyle='#6cc160';ctx.lineWidth=s*.08;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,s*.4);ctx.lineTo(0,-s*.02);ctx.stroke();ctx.fillStyle='#8fdc7a';
+  for(const d of[-1,1]){ctx.save();ctx.translate(d*s*.16,-s*.08);ctx.rotate(d*.6);ctx.beginPath();ctx.ellipse(0,0,s*.2,s*.11,0,0,TAU);ctx.fill();ctx.restore();}},
+ board(s){rr(-s*.34,-s*.42,s*.68,s*.86,s*.08);ctx.fillStyle='#bfe3f7';ctx.fill();stk(s*.06);rr(-s*.27,-s*.3,s*.54,s*.66,s*.05);ctx.fillStyle='#fff';ctx.fill();rr(-s*.12,-s*.48,s*.24,s*.12,s*.04);ctx.fillStyle='#7fb8e0';ctx.fill();
+  ctx.lineCap='round';for(let i=0;i<3;i++){const y=-s*.15+i*s*.17;ctx.strokeStyle='#62c47a';ctx.lineWidth=s*.05;ctx.beginPath();ctx.moveTo(-s*.2,y);ctx.lineTo(-s*.15,y+s*.05);ctx.lineTo(-s*.07,y-s*.05);ctx.stroke();ctx.strokeStyle='#a9cfe8';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(s*.18,y);ctx.stroke();}},
+ flag(s){ctx.strokeStyle='#9aa3b5';ctx.lineWidth=s*.06;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-s*.2,s*.45);ctx.lineTo(-s*.2,-s*.42);ctx.stroke();ctx.beginPath();ctx.moveTo(-s*.18,-s*.42);ctx.lineTo(s*.32,-s*.25);ctx.lineTo(-s*.18,-s*.08);ctx.closePath();ctx.fillStyle='#ff6f86';ctx.fill();stk(s*.05);},
+ heartBubble(s){ctx.beginPath();ctx.arc(0,0,s*.42,0,TAU);ctx.moveTo(-s*.25,s*.32);ctx.lineTo(-s*.38,s*.5);ctx.lineTo(-s*.08,s*.4);ctx.fillStyle='#fff';ctx.fill();stk(s*.04);heartP(0,s*.02,s*.42);ctx.fillStyle='#ff7f9f';ctx.fill();},
+ scales(s){const c='#eeb14a';ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=s*.06;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-s*.38);ctx.lineTo(0,s*.32);ctx.moveTo(-s*.4,-s*.22);ctx.lineTo(s*.4,-s*.22);ctx.stroke();
+  rr(-s*.2,s*.28,s*.4,s*.1,s*.04);ctx.fill();ctx.beginPath();ctx.arc(0,-s*.4,s*.06,0,TAU);ctx.fill();ctx.lineWidth=s*.025;
+  for(const x of[-.4,.4]){ctx.beginPath();ctx.moveTo(x*s,-s*.22);ctx.lineTo(x*s-s*.13,s*.05);ctx.moveTo(x*s,-s*.22);ctx.lineTo(x*s+s*.13,s*.05);ctx.stroke();ctx.beginPath();ctx.arc(x*s,s*.05,s*.15,0,Math.PI);ctx.closePath();ctx.fill();}},
+ school(s){ctx.fillStyle='#fff0e2';rr(-s*.45,-s*.05,s*.9,s*.42,s*.04);ctx.fill();stk(s*.05);ctx.fillStyle='#ff9a8f';ctx.beginPath();ctx.moveTo(-s*.5,-s*.03);ctx.lineTo(-s*.25,-s*.22);ctx.lineTo(s*.25,-s*.22);ctx.lineTo(s*.5,-s*.03);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff0e2';rr(-s*.15,-s*.3,s*.3,s*.67,s*.03);ctx.fill();ctx.fillStyle='#ff8a7f';ctx.beginPath();ctx.moveTo(-s*.2,-s*.27);ctx.lineTo(0,-s*.42);ctx.lineTo(s*.2,-s*.27);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#8fc6f0';for(const x of[-.36,-.22,.16,.3])ctx.fillRect(x*s,s*.06,s*.08,s*.1);ctx.fillStyle='#d59a74';rr(-s*.07,s*.15,s*.14,s*.22,s*.06);ctx.fill();
+  ctx.strokeStyle='#a9a9b8';ctx.lineWidth=s*.025;ctx.beginPath();ctx.moveTo(0,-s*.42);ctx.lineTo(0,-s*.6);ctx.stroke();ctx.fillStyle='#ff6f86';ctx.beginPath();ctx.moveTo(0,-s*.6);ctx.lineTo(s*.14,-s*.54);ctx.lineTo(0,-s*.48);ctx.fill();},
+ box(s){rr(-s*.38,-s*.3,s*.76,s*.68,s*.08);ctx.fillStyle='#ffb8cc';ctx.fill();stk(s*.06);ctx.fillStyle='#ff93b0';rr(-s*.38,-s*.3,s*.76,s*.14,s*.06);ctx.fill();ctx.fillStyle='#e0779a';rr(-s*.18,-s*.26,s*.36,s*.05,s*.025);ctx.fill();
+  ctx.save();ctx.translate(0,s*.12);ctx.rotate(-.5);rr(-s*.2,-s*.08,s*.4,s*.16,s*.08);ctx.fillStyle='#fff';ctx.fill();heartP(0,0,s*.1);ctx.fillStyle='#ff8fb0';ctx.fill();ctx.restore();},
+ qbubble(s){rr(-s*.4,-s*.36,s*.8,s*.64,s*.3);ctx.moveTo(-s*.2,s*.24);ctx.lineTo(-s*.32,s*.45);ctx.lineTo(0,s*.26);ctx.fillStyle='#ffd3e6';ctx.fill();stk(s*.05);
+  ctx.fillStyle='#e2588a';ctx.font=`900 ${s*.55}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',0,-s*.02);},
+ xcard(s){rr(-s*.38,-s*.38,s*.76,s*.76,s*.14);ctx.fillStyle='#ffc8d6';ctx.fill();stk(s*.06);ctx.strokeStyle='#ef5a7a';ctx.lineWidth=s*.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-s*.16,-s*.16);ctx.lineTo(s*.16,s*.16);ctx.moveTo(s*.16,-s*.16);ctx.lineTo(-s*.16,s*.16);ctx.stroke();},
+ magnifier(s){ctx.strokeStyle='#9b7ce0';ctx.lineCap='round';ctx.lineWidth=s*.13;ctx.beginPath();ctx.moveTo(s*.18,s*.18);ctx.lineTo(s*.42,s*.42);ctx.stroke();
+  ctx.beginPath();ctx.arc(-s*.05,-s*.05,s*.3,0,TAU);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fill();ctx.lineWidth=s*.08;ctx.stroke();
+  ctx.strokeStyle='#5cc98a';ctx.lineWidth=s*.08;ctx.beginPath();ctx.moveTo(-s*.18,-s*.05);ctx.lineTo(-s*.07,s*.06);ctx.lineTo(s*.12,-s*.15);ctx.stroke();}
+};
+function drawProps(p,R,t,back){p.props.forEach((q,i)=>{if(!!q[5]!==back)return;const [name,dx,dy,sz,rot]=q;
+ ctx.save();ctx.translate(p.x+dx*R,p.y+dy*R+Math.sin(t*2+i*1.7+p.phase)*R*.04);ctx.rotate(rot+Math.sin(t*1.4+i)*.07);ctx.globalAlpha=1;ICON[name](sz*R);ctx.restore();});}
+function pill(x,y,text,fs,bg,fg){ctx.font=`900 ${fs}px "Noto Sans TC",sans-serif`;const w=ctx.measureText(text).width+fs*1.3,h=fs*1.55;
+ rr(x-w/2,y-h/2,w,h,h/2);ctx.fillStyle=bg;ctx.shadowColor='rgba(120,70,140,.25)';ctx.shadowBlur=fs*.5;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=Math.max(2,fs*.13);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.stroke();
+ ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y+fs*.05);ctx.textBaseline='alphabetic';}
+function badge(p,a){const R=p.R,fs=Math.max(11,R*.26);ctx.save();ctx.globalAlpha=a;const y=p.y+R*.62;
+ pill(p.x,y,p.name,fs,p.tag,'#fff');pill(p.x,y+fs*1.68,p.sub,Math.max(10,fs*.68),'rgba(255,250,253,.95)','#6b4a7a');ctx.restore();}
+function ribbon(x,y,R,text){const fs=Math.max(16,R*.2),w=Math.max(R*2,fs*text.length*1.15+fs*2.4),h=fs*1.9;ctx.save();
+ ctx.fillStyle='#e69ccb';for(const d of[-1,1]){ctx.beginPath();const ex=x+d*w/2;ctx.moveTo(ex-d*fs*.6,y-h*.3);ctx.lineTo(ex+d*fs*1.1,y-h*.3);ctx.lineTo(ex+d*fs*.6,y+h*.1);ctx.lineTo(ex+d*fs*1.1,y+h*.5);ctx.lineTo(ex-d*fs*.6,y+h*.5);ctx.closePath();ctx.fill();stk(fs*.1);}
+ const g=ctx.createLinearGradient(0,y-h/2,0,y+h/2);g.addColorStop(0,'#fbc6e2');g.addColorStop(1,'#eea6d2');
+ ctx.beginPath();ctx.moveTo(x-w/2,y-h/2);ctx.quadraticCurveTo(x,y-h/2-fs*.5,x+w/2,y-h/2);ctx.lineTo(x+w/2,y+h/2);ctx.quadraticCurveTo(x,y+h/2-fs*.5,x-w/2,y+h/2);ctx.closePath();ctx.fillStyle=g;ctx.shadowColor='rgba(150,80,150,.3)';ctx.shadowBlur=fs*.6;ctx.fill();ctx.shadowBlur=0;stk(fs*.13);
+ ctx.font=`900 ${fs}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=fs*.22;ctx.strokeStyle='#b0679f';ctx.lineJoin='round';ctx.strokeText(text,x,y-fs*.2);ctx.fillStyle='#fff';ctx.fillText(text,x,y-fs*.2);
+ for(const d of[-1,1]){heartP(x+d*(w/2-fs*.75),y-fs*.15,fs*.7);ctx.fillStyle='#ffe08a';ctx.fill();}ctx.restore();ctx.textBaseline='alphabetic';}
+
+function drawPlanet(p,t){
+ const {x,y,R}=p,h=p.hov;
+ ctx.globalAlpha=.25+.25*h;ctx.drawImage(p.glowS,x-R*3.2,y-R*3.2,R*6.4,R*6.4);ctx.globalAlpha=1;
+ // 環繞的小星光（前後層次）
+ const orb=k=>{const a=t*2.2+p.phase*3+k*Math.PI,sx=x+Math.cos(a)*R*1.55,sy=y+Math.sin(a)*R*.45-R*.1;return [sx,sy,Math.sin(a)];};
+ for(let k=0;k<2;k++){const [sx,sy,d]=orb(k);if(d<0)sparkle(sx,sy,R*.09,'#fffbe8',.75);}
+ drawProps(p,R,t,true);
+ ctx.save();ctx.translate(x,y);ctx.rotate(p.wob||0);ctx.translate(-x,-y);
+ if(p.ring)ring(x,y,R,p.ring,true);
+ ctx.save();ctx.translate(x,y);ctx.rotate(p.rot*.6);ctx.drawImage(p.wash,-R*1.28,-R*1.28,R*2.56,R*2.56);ctx.restore();
+ ctx.save();ctx.beginPath();ctx.arc(x,y,R*.98,0,TAU);ctx.clip();
+ if(p.kind==='craters'){ctx.globalAlpha=.45;for(const c of p.feat){ctx.beginPath();if(spot(x,y,R,c.lon,c.lat,c.r,p.rot)){ctx.fillStyle=p.f1;ctx.fill();}}
+  ctx.globalAlpha=.3;for(const c of p.feat){ctx.beginPath();if(spot(x,y,R,c.lon+.03,c.lat-.03,c.r*.7,p.rot)){ctx.fillStyle=p.f1;ctx.fill();}}}
+ if(p.kind==='land'){ctx.globalAlpha=.35;blobLayer(x,y,R,p.feat,p.rot,p.f2,1.18);ctx.globalAlpha=.6;blobLayer(x,y,R,p.feat,p.rot,p.f1,1);ctx.globalAlpha=.35;blobLayer(x,y,R,p.feat,p.rot,p.f1,.75);}
+ if(p.kind==='bands'){ctx.globalAlpha=.5;for(const b of p.feat){ctx.fillStyle=rgba(b.c,1);ctx.beginPath();const yy=y-b.lat*R;ctx.moveTo(x-R,yy);
+   for(let i=0;i<=24;i++){const xx=x-R+i*R/12;ctx.lineTo(xx,yy-b.w*R+Math.sin(i*.9+p.rot*6+b.ph+t*1.5)*R*.06);}
+   for(let i=24;i>=0;i--){const xx=x-R+i*R/12;ctx.lineTo(xx,yy+b.w*R+Math.sin(i*.9+p.rot*6+b.ph+1+t*1.5)*R*.06);}ctx.fill();}}
+ ctx.globalAlpha=1;shade(x,y,R);ctx.restore();
+ let lx=-Math.sin(p.ang),ly=Math.cos(p.ang)*.4;if(px>-900){const dx=px-x,dy=py-y,dd=Math.hypot(dx,dy)||1;lx=dx/dd*Math.min(1,dd/250);ly=dy/dd*Math.min(1,dd/250);}
+ face(x,y,R,p.face,p.blink,t,lx,ly);
+ if(p.ring)ring(x,y,R,p.ring,false);
+ ctx.restore();
+ for(let k=0;k<2;k++){const [sx,sy,d]=orb(k);if(d>=0)sparkle(sx,sy,R*.11,'#fffbe8',.9);}
+ // 光澤高光
+ ctx.save();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=R*.05;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,R*.86,Math.PI*1.08,Math.PI*1.4);ctx.stroke();ctx.restore();
+ drawProps(p,R,t,false);
+ badge(p,.85+.15*p.light);
+}
+/* 中央主視覺：月經平權宇宙（去背圖），輕輕漂浮、呼吸、搖擺 */
+const EMB=new Image();EMB.src='emblem.webp';
+function drawEmblem(t,x,y,EH,h){
+ ctx.globalAlpha=.35+.2*h;ctx.drawImage(EGLOW,x-EH*1.1,y-EH*1.0,EH*2.2,EH*2.0);ctx.globalAlpha=1;
+ if(!EMB.complete||!EMB.naturalWidth){drawEarth(t,x,y,EH*.36,h);ribbon(x,y+EH*.5,EH*.42,'月經平權宇宙');return;}
+ const sc=(1+.018*Math.sin(t*2)+.05*h)*(1+.15*Math.sin((E.bump||0)*14)*(E.bump||0)),hh=EH*sc,ww=hh*EMB.naturalWidth/EMB.naturalHeight;
+ ctx.save();ctx.translate(x,y+Math.sin(t*1.2)*EH*.015);ctx.rotate(Math.sin(t*.9)*.025);ctx.drawImage(EMB,-ww/2,-hh*.58,ww,hh);ctx.restore();}
+function drawEarth(t,x,y,R,h){
+ ctx.globalAlpha=.3+.2*h;ctx.drawImage(EGLOW,x-R*2.8,y-R*2.8,R*5.6,R*5.6);ctx.globalAlpha=1;
+ ctx.save();ctx.translate(x,y);ctx.rotate(E.wob||0);ctx.translate(-x,-y);
+ // 圓潤的流動水邊：多層平滑波浪輪廓
+ const wave=(k,amp,ph)=>{ctx.beginPath();for(let i=0;i<=144;i++){const a=i/144*TAU,r=R*(k+amp*(Math.sin(a*5+t*1.6+ph)*.6+Math.sin(a*8-t*2.3+ph*2)*.4));const X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.closePath();};
+ wave(1.06,.028,0);ctx.fillStyle='rgba(170,215,248,.3)';ctx.fill();
+ wave(1.03,.02,2);ctx.fillStyle='rgba(135,195,242,.5)';ctx.fill();
+ wave(1.005,.012,4);ctx.fillStyle='#86c2ee';ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(x,y,R*.99,0,TAU);ctx.clip();ctx.translate(x,y);ctx.rotate(E.rot*.4);ctx.drawImage(E.wash,-R*1.45,-R*1.45,R*2.9,R*2.9);ctx.restore();
+ wave(1.005,.012,4);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(1.2,R*.018);ctx.stroke();
+ wave(1.045,.024,1);ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=Math.max(1,R*.012);ctx.stroke();
+ ctx.save();ctx.beginPath();ctx.arc(x,y,R*.98,0,TAU);ctx.clip();
+ ctx.globalAlpha=.5;blobLayer(x,y,R,E.land,E.rot,'#f7e3ad',1.16);ctx.globalAlpha=.7;blobLayer(x,y,R,E.land,E.rot,'#a8dc8e',1);ctx.globalAlpha=.35;blobLayer(x,y,R,E.land,E.rot,'#78bf68',.6);
+ ctx.globalAlpha=.7;blobLayer(x,y,R,E.clouds,E.crot,'#ffffff',1);
+ ctx.globalAlpha=.65;ctx.fillStyle='#ffffff';for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(x,y+s*R*.97,R*.45,R*.12,0,0,TAU);ctx.fill();}
+ ctx.globalAlpha=1;shade(x,y,R);ctx.restore();
+ let lx=0,ly=0;if(px>-900){const dx=px-x,dy=py-y,dd=Math.hypot(dx,dy)||1;lx=dx/dd*Math.min(1,dd/300);ly=dy/dd*Math.min(1,dd/300);}
+ face(x,y,R,'smile',E.blink,t,lx,ly);
+ ctx.restore();
+
+}
+/* 太空船（去背圖）：依飛行方向微微傾斜、上下輕晃 */
+const SHIP=new Image();SHIP.src='ship.webp';
+function rocket(x,y,ang,s){if(!SHIP.complete||!SHIP.naturalWidth){ctx.save();ctx.translate(x,y+Math.sin(T*1.7)*s*.15);ctx.rotate(Math.sin(ang)*.35);const k=s*.9;
+ ctx.fillStyle='#ffb86b';ctx.beginPath();ctx.moveTo(-k*.35,k*1.1);ctx.quadraticCurveTo(0,k*(2+Math.sin(T*20)*.25),k*.35,k*1.1);ctx.fill();
+ ctx.fillStyle='#f0708f';ctx.beginPath();ctx.moveTo(-k*.6,k*.4);ctx.lineTo(-k*1.05,k*1.25);ctx.lineTo(-k*.4,k*1.05);ctx.closePath();ctx.moveTo(k*.6,k*.4);ctx.lineTo(k*1.05,k*1.25);ctx.lineTo(k*.4,k*1.05);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#fffafc';ctx.beginPath();ctx.ellipse(0,0,k*.62,k*1.3,0,0,TAU);ctx.fill();ctx.lineWidth=k*.12;ctx.strokeStyle='#e69ccb';ctx.stroke();
+ ctx.fillStyle='#f0708f';ctx.beginPath();ctx.ellipse(0,-k*.9,k*.42,k*.45,0,Math.PI,TAU);ctx.fill();
+ ctx.fillStyle='#9fdcf2';ctx.beginPath();ctx.arc(0,-k*.1,k*.28,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=k*.1;ctx.stroke();ctx.restore();return;}const h=s*6.2,w=h*SHIP.naturalWidth/SHIP.naturalHeight;
+ ctx.save();ctx.translate(x,y+(Math.sin(T*1.7)*.02+Math.sin(T*3.3)*.007)*h);ctx.rotate(Math.sin(ang)*.35);ctx.drawImage(SHIP,-w/2,-h/2,w,h);ctx.restore();}
+
+function frame(now){
+ if(!view.hidden){last=now;requestAnimationFrame(frame);return;}
+ const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;const t=T;
+ if(!trip){tx+=((mx+Math.sin(t*.13)*.25)-tx)*.04;ty+=((my+Math.cos(t*.11)*.2)-ty)*.04;}
+ ctx.drawImage(BG,0,0,W,H);
+ // 鏡頭：火箭抵達後往星球放大
+ let Z=1,fx=W/2,fy=H/2;
+ if(trip&&trip.z>0){const q=trip.target,e=trip.z,Zm=Math.max(1.5,Math.min(W,H)*.3/(q.R||40));Z=1+(Zm-1)*e;fx=W/2+(q.x-W/2)*e;fy=H/2+(q.y+(q.R||40)*.55-H/2)*e;}
+ ctx.setTransform(DPR*Z,0,0,DPR*Z,DPR*(W/2-fx*Z),DPR*(H/2-fy*Z));
+ for(const n of neb){ctx.globalAlpha=.4;ctx.drawImage(n.s,n.x-n.r-tx*10,n.y-n.r-ty*6,n.r*2,n.r*2);}ctx.globalAlpha=1;
+ for(const s of stars){const tw=.65+.35*Math.sin(t*s.sp+s.ph);ctx.fillStyle=rgba(s.c,s.a*tw);ctx.beginPath();ctx.arc(s.x-tx*16*s.z,s.y-ty*10*s.z,s.r,0,TAU);ctx.fill();}
+ for(const s of sparks){const tw=Math.max(0,Math.sin(t*s.sp+s.ph));sparkle(s.x-tx*24*s.z,s.y-ty*14*s.z,s.s*(.4+.6*tw),s.c,.2+.75*tw);}
+ // 流星
+ shootT-=dt;if(shootT<=0){shootT=rand(2,5);const a=rand(.42,.65),sp=rand(650,1000)*U;shoots.push({x:rand(W*.3,W*1.05),y:rand(-40,H*.3),vx:-Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,max:rand(.7,1.1),len:rand(110,200)*U});}
+ for(let i=shoots.length-1;i>=0;i--){const s=shoots[i];s.life+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.life>s.max){shoots.splice(i,1);continue;}
+  const a=Math.sin(Math.PI*s.life/s.max),v=Math.hypot(s.vx,s.vy),ex=s.x-s.vx/v*s.len,ey=s.y-s.vy/v*s.len,g=ctx.createLinearGradient(s.x,s.y,ex,ey);
+  g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,180,220,0)');ctx.strokeStyle=g;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(ex,ey);ctx.stroke();sparkle(s.x,s.y,5,'#fff',a);}
+ // 軌道
+ CX=W*.5-tx*22;CY=H*(W<H?.47:.5)-ty*14;const tilt=H*(W<H?.39:.29)/RX;
+ speedK+=((trip?0:hovered?.1:1)-speedK)*(trip?.12:.06);
+ ctx.save();ctx.setLineDash([2,9]);ctx.lineCap='round';ctx.lineWidth=2;
+ for(const o of ORBITS){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(CX,CY,o.k*RX,o.k*RX*tilt,0,0,TAU);ctx.stroke();}ctx.restore();
+ for(const p of PLANETS){const o=ORBITS[p.orbit];p.ang+=dt*o.sp*speedK;p.rot+=dt*p.spin*2.4;const rx=o.k*RX,dep=Math.sin(p.ang);
+  p.dep=dep;p.light=(dep+1)/2;p.x=CX+Math.cos(p.ang)*rx;p.y=CY+dep*rx*tilt+Math.sin(T*1.7+p.phase*2)*Math.min(W,H)*.012;p.wob=Math.sin(T*1.3+p.phase)*.14;p.hov=(p.hov||0)+((hovered===p?1:0)-(p.hov||0))*.15;
+  p.bump=Math.max(0,(p.bump||0)-dt*1.6);
+  p.R=Math.min(W,H)*(W<H?.1:.08)*(.5+.6*p.light)*(1+p.hov*.12)*(1+.18*Math.sin(p.bump*14)*p.bump)*(1+.05*Math.sin(T*2.6+p.phase*3));}
+ E.bump=Math.max(0,(E.bump||0)-dt*1.6);E.rot+=dt*.38;E.crot+=dt*.55;E.wob=Math.sin(T*1.1)*.06;E.hov=(E.hov||0)+((hovered===E?1:0)-(E.hov||0))*.15;
+ const EH=W<H?Math.min(H*.37,W*.42/1.25):Math.min(H*.33,W*.42/1.25);EHg=EH;const RE2=RE*(1+E.hov*.05);E.x=CX;E.y=CY;E.R=EH*.42;
+ const sorted=[...PLANETS].sort((a,b)=>a.dep-b.dep);
+ // 繞地球的小火箭
+ // 太空船在主視覺右上方附近巡航：停一下 → 有時慢慢漂、有時快速衝到下一點，帶一點回彈
+ {const ax=CX+EH*.66,ay=CY-EH*.3;if(SH.x===null){SH.x=ax;SH.y=ay;SH.tx=ax;SH.ty=ay;}
+  if(!trip){
+   const d=Math.hypot(SH.tx-SH.x,SH.ty-SH.y),sp=Math.hypot(SH.vx,SH.vy);
+   if(SH.wait>0)SH.wait-=dt;
+   else if(d<2&&sp<8){SH.wait=rand(.6,2.6);const big=Math.random()<.35;SH.k=big?rand(14,22):rand(2.5,5);
+    const rx=EH*(big?.16:.08),ry=EH*(big?.1:.05);SH.ox=rand(-rx,rx);SH.oy=rand(-ry,ry);}
+   SH.tx=ax+SH.ox;SH.ty=ay+SH.oy;const k=SH.k,c=2*Math.sqrt(k)*.75;
+   SH.vx+=((SH.tx-SH.x)*k-SH.vx*c)*dt;SH.vy+=((SH.ty-SH.y)*k-SH.vy*c)*dt;SH.x+=SH.vx*dt;SH.y+=SH.vy*dt;
+  }}
+ const rkx=SH.x,rky=SH.y,rDep=1,rAng=Math.asin(Math.max(-1,Math.min(1,SH.vx/(EHg*1.4))));
+ for(const p of sorted)if(p.dep<0)drawPlanet(p,t);
+ lastRk=[rkx,rky,rAng];
+
+ drawEmblem(t,CX,CY,EH,E.hov);
+ if(!trip)rocket(rkx,rky,rAng,Math.max(11,EH*.042));
+ for(const p of sorted)if(p.dep>=0)drawPlanet(p,t);
+ updateTrip(dt,t);
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ if(!GPAT)GPAT=ctx.createPattern(GRAIN,'repeat');ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.16;ctx.fillStyle=GPAT;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ hovered=null;if(trip){cv.style.cursor='default';requestAnimationFrame(frame);return;}
+ for(const p of [...sorted].reverse()){if(p.dep>=0&&Math.hypot(px-p.x,py-p.y)<p.R*1.2){hovered=p;break;}}
+ if(!hovered&&Math.hypot(px-CX,py-CY)<E.R)hovered=E;
+ if(!hovered)for(const p of [...sorted].reverse()){if(p.dep<0&&Math.hypot(px-p.x,py-p.y)<p.R*1.2){hovered=p;break;}}
+ cv.style.cursor=hovered?'pointer':'default';
+ requestAnimationFrame(frame);
+}
+
+const toast=document.getElementById('toast'),fade=document.getElementById('fade');let tt;
+function say(s){toast.textContent=s;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2000);}
+const easeBack=k=>{const c=1.1*1.525;return k<.5?(Math.pow(2*k,2)*((c+1)*2*k-c))/2:(Math.pow(2*k-2,2)*((c+1)*(k*2-2)+c)+2)/2;};
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+function burst(x,y,col){for(let i=0;i<26;i++){const a=rand(0,TAU),v=rand(60,220)*U;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:rand(.5,.9),s:rand(3,7)*U,c:pick([col,'#ffffff','#ffe38f','#8ff0e4'])});}}
+/* 點星球：小火箭從地球軌道出發 → 弧線飛過去 → 鏡頭放大 */
+function enter(item){if(trip)return;
+ if(item===E){trip={target:E,ph:'zoom',t:0,z:0};E.bump=1;return;}
+ const [sx,sy,sa]=lastRk,dx=item.x-sx,dy=item.y-sy,d=Math.hypot(dx,dy)||1,side=dx>0?-1:1;
+ trip={target:item,ph:'fly',t:0,z:0,sx,sy,rx:sx,ry:sy,ang:sa,dur:Math.min(2.2,Math.max(1.3,d/(520*U))),nx:-dy/d*d*.35*side,ny:dx/d*d*.35*side-d*.15};}
+function updateTrip(dt,t){
+ for(let i=trail.length-1;i>=0;i--){const q=trail[i];q.life-=dt*1.6;if(q.life<=0){trail.splice(i,1);continue;}
+  ctx.globalAlpha=q.life*.8;ctx.fillStyle=i%3?'#ffc2e2':'#fff1c9';ctx.beginPath();ctx.arc(q.x,q.y,q.s*q.life,0,TAU);ctx.fill();}
+ ctx.globalAlpha=1;
+ for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life+=dt;if(q.life>q.max){parts.splice(i,1);continue;}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95;
+  sparkle(q.x,q.y,q.s*(1-q.life/q.max),q.c,1-q.life/q.max);}
+ if(!trip)return;trip.t+=dt;const q=trip.target;
+ if(trip.ph==='fly'){
+  const k=Math.min(1,trip.t/trip.dur),e=easeBack(k),u=1-e,c1x=(trip.sx+q.x)/2+trip.nx,c1y=(trip.sy+q.y)/2+trip.ny;
+  const bx=u*u*trip.sx+2*u*e*c1x+e*e*q.x,by=u*u*trip.sy+2*u*e*c1y+e*e*q.y;
+  if(Math.hypot(bx-trip.rx,by-trip.ry)>.5)trip.ang=Math.atan2(by-trip.ry,bx-trip.rx)+Math.PI/2;
+  trip.rx=bx;trip.ry=by;trail.push({x:bx,y:by,life:1,s:Math.max(3,RE*.035)});
+  const sc=Math.max(11,EHg*.042)*(1-.5*Math.max(0,(k-.8)/.2));
+  if(k<1)rocket(bx,by,trip.ang,sc);
+  if(k>=1){trip.ph='zoom';trip.t=0;q.bump=1;burst(q.x,q.y,q.base||'#8ff0e4');}
+ }else if(trip.ph==='zoom'){
+  const k=Math.min(1,trip.t/1);trip.z=ease(k);
+  if(k>=1){const info=q===E?EARTH:q;
+   trip.ph='inview';openView(info.id);}
+ }else if(trip.ph==='hold'){if(trip.t>2.2){trip.ph='back';trip.t=0;}}
+ else if(trip.ph==='back'){const k=Math.min(1,trip.t/.9);trip.z=1-ease(k);if(k>=1)trip=null;}
+}
+cv.addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2;});
+cv.addEventListener('pointerleave',()=>{px=py=-999;});
+cv.addEventListener('pointerup',e=>{if(trip){if(trip.ph==='hold'){trip.ph='back';trip.t=0;}return;}px=e.clientX;py=e.clientY;
+ const order=[...PLANETS.filter(p=>p.dep>=0).sort((a,b)=>b.dep-a.dep),E,...PLANETS.filter(p=>p.dep<0).sort((a,b)=>b.dep-a.dep)];
+ for(const it of order){if(Math.hypot(px-it.x,py-it.y)<it.R*(it===E?1:1.2)){enter(it);return;}}});
+const fsB=document.getElementById('fs'),fsT=document.getElementById('fsT'),fsI=document.getElementById('fsI'),de=document.documentElement;
+fsB.onclick=async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+ else{const r=de.requestFullscreen||de.webkitRequestFullscreen;if(!r)throw 0;await r.call(de);}}catch(e){say('這個瀏覽器不支援全螢幕，可用電腦開啟或按 F11');}};
+const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);fsT.textContent=on?'離開全螢幕':'全螢幕';fsI.setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');};
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+/* ===== 教學內容：點星球後打開的頁面 ===== */
+const GAME_URL='https://wangnissy427-max.github.io/menstrual-rpgg/';
+const UNIVERSE_URL='https://withred.org/universe';
+const CONTENT={
+start:{name:'月經平權宇宙',sub:'課程主題',tint:'#f6c7e0',scenes:[
+{e:'任務通知',t:'月經宇宙，被迷霧籠罩了！',h:`<p class="lead">月經宇宙本來溫暖又明亮。但最近，一團「汙名迷霧」飄了過來……</p><div class="g3"><div class="card"><h4>不敢說</h4><p>大家用外號代替「月經」，好像它很丟臉。</p></div><div class="card"><h4>不敢拿</h4><p>需要衛生棉的人，怕被看到就忍著不去拿。</p></div><div class="card"><h4>被嘲笑</h4><p>來月經的人被笑、被躲開，覺得很孤單。</p></div></div><p class="note">救援隊員們，準備出發吧！</p>`},
+{e:'出發前',t:'救援隊員守則',h:`<div class="g3"><div class="card"><span class="n">1</span><h4>不笑、不起鬨</h4><p>好奇很正常，但不拿別人的身體開玩笑。</p></div><div class="card"><span class="n">2</span><h4>可以問任何問題</h4><p>沒有蠢問題；不敢舉手，就寫紙條投進匿名問題箱。</p></div><div class="card"><span class="n">3</span><h4>不追問別人</h4><p>不問「你來了沒？」每個人的身體都是自己的事。</p></div></div><p class="note">這三節課男生女生一起上：月經是每個人都需要懂的生活知識。</p>`},
+{e:'航線圖',t:'六顆星的探索軌跡',h:`<div class="card" style="text-align:center"><p style="font-size:clamp(20px,2.2vw,28px);font-weight:900;line-height:2"><a href="#body">身體星</a> → <a href="#supply">補給星</a> → <a href="#relief">舒緩星</a> → <a href="#myth">迷霧星</a> → <a href="#equity">平權星</a> → <a href="#action">行動星</a> → 遊戲「初經來的那一天」</p></div><p class="note">不一定要按照順序，可以找自己有興趣的星球探索。</p>`}]},
+body:{name:'身體星',sub:'認識月經・第一節',tint:'#bfe6f6',scenes:[
+{e:'認識月經',t:'月經是什麼？',h:`<div class="g3"><div class="card"><div class="tg">1</div><h4>子宮做準備</h4><p>每個月，子宮內膜會慢慢變厚，像鋪一張軟軟的床。</p></div><div class="card"><div class="tg">2</div><h4>沒有用到</h4><p>如果沒有懷孕，這張「床」就不需要了。</p></div><div class="card"><div class="tg">3</div><h4>排出身體</h4><p>內膜剝落，和血一起從陰道流出來，這就是月經。</p></div></div><p class="note">月經是身體健康長大的正常現象，不是生病，也不髒。</p>`},
+{e:'認識月經',t:'月經的三個數字',h:`<div class="g3"><div class="card"><div class="tg">多久來一次？</div><div class="big">21–35 天</div><p>大約一個月一次；剛開始一兩年不規律也很常見。</p></div><div class="card"><div class="tg">每次幾天？</div><div class="big">3–7 天</div><p>前幾天量比較多，後面慢慢變少。</p></div><div class="card"><div class="tg">幾歲開始？</div><div class="big">10–15 歲</div><p>每個人不一樣，早一點、晚一點都正常。</p></div></div>`},
+{e:'認識月經',t:'經血長什麼樣子？',h:`<div class="g3"><div class="card"><h4>顏色會變</h4><p>鮮紅、暗紅、咖啡色都可能，都是正常的。</p></div><div class="card"><h4>量不多</h4><p>整個經期流的血，加起來大約只有幾湯匙。</p></div><div class="card"><h4>不是藍色</h4><p>廣告裡的藍色水只是代替品，真的經血是紅色的。</p></div></div>`}]},
+supply:{name:'補給星',sub:'用品與照護・第一節',tint:'#ffc4cf',scenes:[
+{e:'生理用品',t:'有哪些生理用品？',h:`<div class="g3"><div class="card"><h4>衛生棉</h4><p>最常見、剛開始最好上手。分護墊、日用、夜用。</p></div><div class="card"><h4>棉條</h4><p>放進身體裡吸收經血，游泳時也能用。</p></div><div class="card"><h4>月亮杯</h4><p>矽膠小杯子，洗乾淨可重複使用好幾年。</p></div><div class="card"><h4>月經褲</h4><p>褲子本身能吸收經血，洗一洗就能再穿。</p></div></div><p class="note">選自己舒服的就好。剛開始可以先從衛生棉學起，熟悉身體後再認識其他用品。</p>`},
+{e:'實作教學',t:'衛生棉怎麼用？五個步驟',h:`<div class="g3"><div class="card"><span class="n">1</span><h4>洗手</h4><p>換之前先洗手。</p></div><div class="card"><span class="n">2</span><h4>拆開</h4><p>撕開包裝，包裝先留著。</p></div><div class="card"><span class="n">3</span><h4>貼好</h4><p>撕下背膠貼在內褲正中間，翅膀往外包住。</p></div><div class="card"><span class="n">4</span><h4>包好丟掉</h4><p>換下來的捲起來包好，丟垃圾桶。</p></div><div class="card"><span class="n">5</span><h4>再洗手</h4><p>換完再洗一次手。</p></div></div><p class="note">不要丟馬桶！衛生棉會吸水膨脹，把馬桶塞住。</p>`},
+{e:'照顧自己',t:'多久換？怎麼保持乾爽？',h:`<div class="g3"><div class="card"><div class="big">2–4 小時</div><p>白天大約 2–4 小時換一次，量多時更常換。</p></div><div class="card"><h4>保持乾爽</h4><p>穿透氣的棉質內褲，每天換洗；洗完澡把身體擦乾。</p></div><div class="card"><h4>沾到了怎麼洗？</h4><p>用<b>冷水</b>搓洗！熱水會讓血漬卡進布料裡。</p></div></div>`},
+{e:'動手做・10 分鐘',t:'衛生棉實驗室',h:`<div class="g3"><div class="card"><div class="tg">任務 1</div><h4>貼貼看</h4><p>每人輪流把日用型貼到紙內褲上，翅膀包好。</p></div><div class="card"><div class="tg">任務 2</div><h4>滴滴看</h4><p>用滴管滴紅色水，觀察吸收多快、表面還濕不濕。</p></div><div class="card"><div class="tg">任務 3</div><h4>洗洗看</h4><p>布上滴一點紅色水，比較冷水和溫水搓洗的差別。</p></div></div><div class="card chk" style="margin-top:16px"><div class="tg">每組材料確認</div><label><input type="checkbox">護墊、日用、夜用各 1 片</label><label><input type="checkbox">紙內褲、小塊布</label><label><input type="checkbox">紅色水和滴管</label><label><input type="checkbox">冷水、溫水各一杯、垃圾袋</label></div>`},
+{e:'小組產出',t:'設計「我的月經小包包」',h:`<p class="lead">各組討論：上學時，月經小包包裡要放哪些東西？每樣東西有什麼用途？</p><div class="g3"><div class="card"><h4>必備</h4><p>2–3 片衛生棉、備用內褲、濕紙巾、小塑膠袋。</p></div><div class="card"><h4>加分</h4><p>暖暖包、小外套、一張寫著「健康中心在哪」的小卡。</p></div><div class="card"><h4>發表</h4><p>每組 30 秒介紹，並說出「最重要的一樣」是什麼。</p></div></div>`}]},
+relief:{name:'舒緩星',sub:'不適與情緒・第二節',tint:'#ffd5bd',scenes:[
+{e:'身體的感覺',t:'為什麼有人會經痛？',h:`<div class="g3"><div class="card"><h4>子宮在用力</h4><p>月經來時，子宮會收縮，把內膜推出去，所以肚子或腰可能會痠痛。</p></div><div class="card"><h4>每個人不一樣</h4><p>有人完全不痛，有人很痛；痛的人不是在「裝」。</p></div><div class="card"><h4>其他感覺</h4><p>可能會累、脹氣、頭痛或長痘痘，這些都可能發生。</p></div></div>`},
+{e:'舒緩小撇步',t:'不舒服的時候，可以怎麼做？',h:`<div class="g3"><div class="card"><h4>熱敷</h4><p>暖暖包、熱水袋放在肚子或腰上。</p></div><div class="card"><h4>喝溫水</h4><p>溫熱的飲料讓身體放鬆。</p></div><div class="card"><h4>休息或伸展</h4><p>躺一下，或做輕鬆的伸展。</p></div><div class="card"><h4>說出來</h4><p>告訴老師或家人，不需要硬撐。</p></div></div>`},
+{e:'心情也會變',t:'經前的心情起伏',h:`<p class="lead">月經來之前幾天，有些人會比較煩躁、想哭、容易累或特別想吃東西，這叫做「經前症候群」。</p><div class="g3"><div class="card"><div class="tg">照顧自己</div><p>說出感受、早點睡、做喜歡的事。</p></div><div class="card"><div class="tg">身邊的人可以</div><p>多一點體諒，不說「你是不是那個來了才這麼兇」。</p></div></div>`},
+{e:'重要提醒',t:'這些時候，要告訴大人',h:`<div class="g3"><div class="card"><h4>超過 7 天還沒停</h4><p>告訴家人，必要時看醫生。</p></div><div class="card"><h4>量多到一兩個小時就濕透</h4><p>這不是「忍一下」的事。</p></div><div class="card"><h4>痛到沒辦法上課</h4><p>去健康中心找護理師。</p></div></div>`},
+{e:'小組產出',t:'我的舒緩急救包',h:`<p class="lead">每組寫下：3 個舒緩方法＋1 句可以對經痛同學說的支持的話。</p><div class="card"><p>例：「要不要我陪你去健康中心？」「先休息，我幫你跟老師說。」</p></div>`}]},
+myth:{name:'迷霧星',sub:'迷思與汙名・第二節',tint:'#d4c6f6',scenes:[
+{e:'暖身・3 分鐘',t:'你聽過月經有哪些「外號」？',h:`<p class="lead">匿名說說看你聽過的說法（也可以用 Slido 或便利貼收集）。</p><form class="add" id="nkf"><input id="nki" maxlength="20" placeholder="例如：大姨媽" aria-label="輸入月經的外號"><button class="btn pri">放上星空</button><button class="btn" type="button" id="nkx">常見說法</button><button class="btn" type="button" id="nkc">清空</button></form><div class="wall" id="wall"></div>`},
+{e:'想一想',t:'為什麼大家不直接說「月經」？',h:`<p class="lead">怕被笑？不好意思？覺得髒？</p><button class="rv" data-rv>揭曉想法</button><p class="rvt" hidden>當一件事總是要「換個名字」才敢講，它就慢慢變成一件「丟臉的事」。<br>今天，我們就大方地說：<b>月經</b>。</p>`},
+{e:'快問快答',t:'月經迷思 O 還是 X？',h:`<p class="lead">全班先比出 O 或 X，再點卡片揭曉。</p><div class="oxs">${[['來月經不能洗頭、洗澡','X','可以！保持乾淨更舒服，記得吹乾、別著涼。'],['經血是「髒血」','X','經血是血液和子宮內膜，一點都不髒。'],['男生不需要知道月經的事','X','身邊的家人、同學都可能需要你的理解和幫忙。'],['來月經也可以運動','O','適度運動可以舒緩不適；真的很痛就先休息。']].map(([q,k,a])=>`<button class="ox"><span class="q">${q}</span><span class="k">${k}</span><span class="a">${a}</span></button>`).join('')}</div>`},
+{e:'媒體識讀',t:'衛生棉廣告裡，為什麼倒的都是「藍色的水」？',h:`<p class="lead">怕噁心？怕觀眾不舒服？</p><button class="rv" data-rv>揭曉想法</button><p class="rvt" hidden>如果連廣告都不敢讓月經「長得像月經」，我們是不是也在偷偷覺得它很髒、很丟臉？</p><div class="g3" style="margin-top:18px"><div class="card"><span class="n">1</span><h4>找迷霧</h4><p>看廣告標語：哪裡在「躲」月經？</p></div><div class="card"><span class="n">2</span><h4>改一改</h4><p>改成大方、不丟臉的說法。</p></div><div class="card"><span class="n">3</span><h4>說出來</h4><p>每組 30 秒分享改了什麼。</p></div></div>`},
+{e:'小組討論',t:'世界月經地圖',h:`<p class="lead">各組讀一張卡，討論：這樣的規矩，當事人會有什麼感受？它背後的原因可能是什麼？</p><div class="g3"><div class="card"><div class="tg">尼泊爾</div><p>一些偏遠地方過去要求月經期間搬到屋外小屋住；後來用法律禁止了。</p></div><div class="card"><div class="tg">印度的部分地區</div><p>有些家庭認為月經期間不能進廚房、不能碰某些食物。</p></div><div class="card"><div class="tg">台灣的部分家庭</div><p>有些長輩說月經來不能拜拜、不能進廟；每個家庭和宮廟的想法不太一樣。</p></div></div><p class="note">討論時用「理解處境」的角度，不批評任何文化或家人。</p>`}]},
+equity:{name:'平權星',sub:'月經貧窮與制度・第二節',tint:'#ffe1a6',scenes:[
+{e:'看看別人的故事・5 分鐘內',t:'走進月經宇宙',h:`<div class="g3"><div class="card"><div class="big">8 億</div><p>全世界此刻正在經歷月經的人，超過 8 億。</p></div><div class="card"><div class="big">5 億</div><p>約 5 億人面臨買不起、拿不到生理用品的「月經貧窮」。</p></div><div class="card"><h4>點一顆星球</h4><p>每顆星球都是一個真實的月經故事。</p><p style="margin-top:8px"><a href="${UNIVERSE_URL}">打開小紅帽「月經宇宙」</a></p></div></div><p class="note">網站故事是開放投稿：請課前先挑好適合高年級的故事。資料來源：小紅帽 With Red。</p>`},
+{e:'想一想',t:'什麼是「月經貧窮」？',h:`<div class="g3"><div class="card"><h4>買不起</h4><p>家裡經濟困難，只好用衛生紙代替，或一片用很久。</p></div><div class="card"><h4>不敢拿</h4><p>怕被同學看到、被笑，寧願忍著。</p></div><div class="card"><h4>不知道</h4><p>沒人教過怎麼用、去哪裡拿、可以找誰。</p></div></div><p class="note">月經平權：每個人都能安心、有尊嚴地度過月經，不因為錢、害羞或不知道而受苦。</p>`},
+{e:'學校的支持',t:'學校就有免費生理用品',h:`<div class="g3"><div class="card"><div class="tg">政府的行動</div><h4>2023 年 8 月起</h4><p>教育部推動「友善提供多元生理用品計畫」，在學校設置免費取用點。</p></div><div class="card"><div class="tg">我們學校的取用點（點一下可修改）</div><h4 contenteditable="true" id="spot" spellcheck="false">健康中心</h4><p>需要就去拿，不需要說理由，也不用不好意思。</p></div></div><p class="note">有政策還不夠：如果大家會笑、會指指點點，需要的人還是不敢拿。</p>`},
+{e:'小組寫一寫',t:'讀完故事，我的感受是……',h:`<p class="lead">在護照寫下一句感受，以及月經貧窮的三種情況。</p><div class="card"><p>想一想：如果班上有同學沒錢買衛生棉，你可以怎麼讓她比較安心？</p></div>`}]},
+action:{name:'行動星',sub:'我可以怎麼做・第三節',tint:'#bdeed4',scenes:[
+{e:'情境挑戰',t:'遇到這些情況，你可以怎麼做？',h:`<p class="lead">各組先討論，再點卡片看看參考做法。</p><div class="oxs">${[['同學的褲子後面沾到經血','小聲告訴他，借外套綁腰上，陪他去健康中心。'],['有人在旁邊起鬨、嘲笑','說一句「這沒什麼好笑的」，或告訴老師。'],['好朋友說她沒錢買衛生棉','悄悄告訴她學校有免費取用點，或請老師私下幫忙。'],['自己第一次在學校來月經','先別慌：去健康中心，或告訴信任的老師和朋友。']].map(([q,a])=>`<button class="ox"><span class="q">${q}</span><span class="k">?</span><span class="a">${a}</span></button>`).join('')}</div>`},
+{e:'需要幫忙的時候',t:'你可以找誰？',h:`<div class="g3"><div class="card"><h4>健康中心</h4><p>肚子痛、沾到褲子、需要衛生棉。</p></div><div class="card"><h4>導師</h4><p>上課中不舒服，可以說要去健康中心。</p></div><div class="card"><h4>輔導室</h4><p>被嘲笑、心裡不舒服、說不出口的困難。</p></div><div class="card"><h4>家人</h4><p>第一次來月經，記得跟信任的大人說。</p></div></div>`},
+{e:'統整遊戲・約 20 分鐘',t:'初經來的那一天',h:`<p class="lead">陪小安度過她第一次在學校來月經的一天，也會變成坐在她隔壁的阿哲。你的每個選擇，都會改變心情、知識、支持。</p><div class="card"><p>一人一台平板。玩完記得把<b>成績碼</b>抄在星際護照上。</p><p style="margin-top:12px"><a class="btn pri" href="${GAME_URL}">開始遊戲</a></p></div>`},
+{e:'小組任務・12 分鐘',t:'月光行動提案',h:`<p class="lead">選一個題目，提出小組的行動，寫在護照提案卡上。</p><div class="g3"><div class="card"><div class="tg">題目 A</div><h4>取用點改造</h4><p>怎麼讓學校的免費取用點，大家更「敢拿」？</p></div><div class="card"><div class="tg">題目 B</div><h4>友善標語</h4><p>設計一句貼在廁所或教室的月經友善標語。</p></div><div class="card"><div class="tg">題目 C</div><h4>我們的約定</h4><p>訂出班上「不嘲笑月經」的三條約定。</p></div></div>`},
+{e:'星際護照自評',t:'我有幾顆星？',h:`<div style="overflow-x:auto"><table class="stack"><thead><tr><th>向度</th><th>★ 起步</th><th>★★ 做到</th><th>★★★ 超越</th></tr></thead><tbody><tr><td>知識・認識月經</td><td>知道月經是正常現象</td><td>能說出成因與三個數字</td><td>能糾正別人的月經迷思</td></tr><tr><td>技能・照顧自己</td><td>認得不同生理用品</td><td>能正確完成衛生棉五步驟</td><td>能教別人使用、知道去哪求助</td></tr><tr><td>態度與行動・友善他人</td><td>不嘲笑月經</td><td>能指出汙名並提出更好的說法</td><td>提出並實踐一個友善行動</td></tr></tbody></table></div>`},
+{e:'救援任務完成',t:'月經，來就來，沒什麼好躲。',h:`<p class="lead">懂月經、會照顧自己、也願意幫身邊的人。這就是月經平權。</p>`}]}
+};
+const NICKS=['大姨媽','好朋友','那個來了','生理期','MC','紅色炸彈'];
+let store={};try{store=JSON.parse(localStorage.getItem('mu6')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('mu6',JSON.stringify(store))}catch(e){}};store.nick=store.nick||[];
+const $=s=>document.querySelector(s);
+const view=$('#view'),track=$('#track');let cur=null,idx=0;
+/* 獨立互動星球頁：點星球時用全畫面框架開啟 */
+const FRAMES={body:'body/index.html',supply:'supply/index.html',relief:'relief/index.html',myth:'myth/index.html',equity:'equity/index.html',action:'action/index.html'};let pframe=null,pbtn=null;
+const closeFrame=()=>{if(!pframe)return;pframe.remove();pbtn.remove();pframe=pbtn=null;if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(trip&&trip.ph==='inview'){trip.ph='back';trip.t=0}};
+const openFrame=id=>{if(pframe)return;pframe=document.createElement('iframe');pframe.className='pframe';pframe.src=FRAMES[id];pframe.allow='fullscreen';pframe.setAttribute('allowfullscreen','');pframe.title=(CONTENT[id]&&CONTENT[id].name)||'';
+ pbtn=document.createElement('button');pbtn.className='pclose';pbtn.textContent='✕ 回到宇宙';pbtn.onclick=closeFrame;document.body.append(pframe,pbtn);
+ if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);setTimeout(()=>{try{pframe.focus()}catch(e){}},300)};
+addEventListener('message',e=>{if(!e.data)return;if(e.data.t==='menu-close')closeFrame();if(e.data.t==='menu-ready'&&pbtn)pbtn.hidden=true});
+const openView=id=>{if(FRAMES[id])return openFrame(id);const p=CONTENT[id];if(!p)return;cur=p;idx=0;view.style.setProperty('--tint',p.tint);
+ $('#vname').textContent=p.name;$('#vlesson').textContent=p.sub;
+ track.innerHTML=p.scenes.map(s=>`<div class="scene"><div class="in"><p class="eb">${s.e}</p><h3>${s.t}</h3>${s.h}</div></div>`).join('');
+ $('#dots').innerHTML=p.scenes.map((s,i)=>`<button aria-label="第 ${i+1} 頁" data-dot="${i}"></button>`).join('');
+ view.hidden=false;track.scrollLeft=0;setDots();if(id==='myth')renderNick();if(id==='equity'&&store.spot)$('#spot').textContent=store.spot;
+ if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);$('#back').focus()};
+const closeView=()=>{view.hidden=true;cur=null;if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(trip&&trip.ph==='inview'){trip.ph='back';trip.t=0}};
+const go=i=>{if(!cur)return;idx=Math.max(0,Math.min(cur.scenes.length-1,i));track.children[idx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});setDots()};
+const setDots=()=>{document.querySelectorAll('#dots button').forEach((d,i)=>d.setAttribute('aria-current',i===idx))};
+track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(i!==idx){idx=i;setDots()}},{passive:true});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&CONTENT[h])openView(h)});
+const renderNick=()=>{const w=$('#wall');if(!w)return;w.innerHTML=store.nick.map(()=>`<span style="--r:${(Math.random()*8-4).toFixed(1)}deg"></span>`).join('');w.querySelectorAll('span').forEach((s,i)=>s.textContent=store.nick[i])};
+view.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.hasAttribute('data-rv')){const r=t.nextElementSibling;r.hidden=!r.hidden;return}
+ if(t.classList.contains('ox')){t.classList.toggle('open');return}
+ if(t.dataset.dot){go(+t.dataset.dot);return}
+ if(t.id==='nkx'){NICKS.forEach(n=>{if(!store.nick.includes(n))store.nick.push(n)});save();renderNick();return}
+ if(t.id==='nkc'){store.nick=[];save();renderNick();return}});
+view.addEventListener('submit',e=>{if(e.target.id!=='nkf')return;e.preventDefault();const i=$('#nki');const v=i.value.trim();if(v){store.nick.push(v);save();renderNick()}i.value='';i.focus()});
+view.addEventListener('input',e=>{if(e.target.id==='spot'){store.spot=e.target.textContent;save()}});
+$('#back').addEventListener('click',closeView);$('#prev').addEventListener('click',()=>go(idx-1));$('#next').addEventListener('click',()=>go(idx+1));
+document.addEventListener('keydown',e=>{if(view.hidden)return;if(e.target.matches('input,[contenteditable]'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(idx+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(idx-1)}else if(e.key==='Escape')closeView()});
+{const h=location.hash.slice(1);if(h&&CONTENT[h])openView(h)}
+
+requestAnimationFrame(frame);
+}
+</script>
+
+<script>
+(() => {
+  const m = document.getElementById('mode'), a = document.getElementById('m1'), b = document.getElementById('m2');
+  let seen = false; try { seen = sessionStorage.getItem('mu-mode') === 'self'; } catch (e) {}
+  const open = () => { a.hidden = false; b.hidden = true; m.hidden = false; };
+  if (seen || location.hash) m.hidden = true; else open();
+  document.getElementById('mSelf').onclick = () => { m.hidden = true; try { sessionStorage.setItem('mu-mode', 'self'); } catch (e) {} };
+  document.getElementById('mClass').onclick = () => { a.hidden = true; b.hidden = false; };
+  document.getElementById('mBack').onclick = open;
+  document.getElementById('modeb').onclick = open;
+  m.addEventListener('click', e => { if (e.target === m && seen) m.hidden = true; });
+})();
+</script>
+</body>
+</html>
