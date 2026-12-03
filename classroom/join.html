@@ -27,6 +27,7 @@
 .status.off{background:#fff0f2;color:var(--no)}.status.off i{background:var(--no);animation:none}
 .cls{font-size:clamp(24px,4vw,32px);font-weight:900}
 .small{font-size:15px;color:var(--soft)}
+.wscore{margin:14px 0 0;font-weight:900;color:var(--soft);font-size:18px}.wscore b{font-size:28px;color:var(--pinkD)}
 .qcard{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:14px;background:rgba(62,47,85,.35);backdrop-filter:blur(3px)}
 .qbox{width:min(720px,100%);max-height:100%;overflow:auto;background:#FFF8FB;border-radius:28px;padding:clamp(16px,3vw,28px);box-shadow:0 30px 60px -20px rgba(62,47,85,.6);animation:qin .35s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes qin{from{transform:scale(.9);opacity:0}}
@@ -82,6 +83,7 @@
     <img src="../myth/cat/act_wave.webp" alt="露娜">
     <div class="me"><span class="small" id="wWho">我是</span><b id="wNick"></b><span id="wGroup"></span></div>
     <div class="status" id="wStatus"><i></i><span id="wText">已加入！等待老師開始上課…</span></div>
+    <p class="wscore hide" id="wScore"></p>
     <p style="margin-top:18px"><button class="btn sm" id="bLeave">離開這個教室</button></p>
   </section>
 
@@ -170,9 +172,9 @@ $('#fName').onsubmit = async e => {
 
 /* ---------- 等待畫面 ---------- */
 async function openWait() {
-  show('vWait'); $('#wCls').textContent = me.name; $('#wNick').textContent = me.nickname;
+  show('vWait'); $('.top .home').classList.add('hide'); $('#wCls').textContent = me.name; $('#wNick').textContent = me.nickname;
   $('#wWho').textContent = me.answer_mode === 'shared' ? '這台平板是' : '我是';
-  await drawGroup(); setStatus(true, '已加入！等待老師開始上課…'); subscribe(); await fetchState();
+  await drawGroup(); setStatus(true, '已加入！等待老師開始上課…'); await fetchRoomSet(); subscribe(); await fetchState();
   clearInterval(spoll); spoll = setInterval(fetchState, 10000);
 }
 async function drawGroup() {
@@ -188,7 +190,8 @@ function subscribe() {
   const cid = me.classroom_id;
   chan = sb.channel('room-' + cid, { config: { presence: { key: me.participant_id } } })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'classrooms', filter: 'id=eq.' + cid }, p => {
-      if (p.new && p.new.status === 'ended') ended('課程已結束', '謝謝你的參與！'); })
+      if (p.new && p.new.status === 'ended') return ended('課程已結束', '謝謝你的參與！');
+      if (p.new && p.new.settings) { const was = roomSet.student_view; roomSet = p.new.settings; if (was !== roomSet.student_view && cs) applyState(cs); } })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'class_state', filter: 'classroom_id=eq.' + cid }, p => { if (p.new) applyState(p.new); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'activities', filter: 'classroom_id=eq.' + cid }, p => { if (p.new && p.new.id && (!qa || p.new.id === qa.id || new Date(p.new.opened_at) >= new Date(qa.opened_at))) applyAct(p.new); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'participants', filter: 'id=eq.' + me.participant_id }, p => {
@@ -199,8 +202,8 @@ function subscribe() {
     });
 }
 const unsub = () => { if (chan) { try { sb.removeChannel(chan); } catch (e) {} chan = null; } };
-function ended(t, p) { clearInterval(spoll); hideClass(); $('#qCard').classList.add('hide'); qa = null; unsub(); save(null); $('#endT').textContent = t; $('#endP').textContent = p; show('vEnd'); }
-$('#bLeave').onclick = () => { if (!confirm('確定要離開這個教室嗎？')) return; clearInterval(spoll); unsub(); save(null); me = null; grp = null; setCode(''); show('vCode'); };
+function ended(t, p) { $('.top .home').classList.remove('hide'); clearInterval(spoll); hideClass(); $('#qCard').classList.add('hide'); qa = null; unsub(); save(null); $('#endT').textContent = t; $('#endP').textContent = p; show('vEnd'); }
+$('#bLeave').onclick = () => { if (!confirm('確定要離開這個教室嗎？')) return; $('.top .home').classList.remove('hide'); clearInterval(spoll); unsub(); save(null); me = null; grp = null; setCode(''); show('vCode'); };
 $('#bAgain').onclick = () => { me = null; grp = null; setCode(''); show('vCode'); };
 
 /* ---------- 跟著老師上課 ---------- */
@@ -214,8 +217,13 @@ async function fetchState() {
 const toFrame = m => { const w = $('#cFrame').contentWindow; if (w) w.postMessage(Object.assign({ src: 'mu-cls' }, m), '*'); };
 function hideClass() { $('#vClass').classList.add('hide'); }
 function loadPlanet(pl) { framePlanet = pl; $('#cFrame').src = pl === 'home' ? '../index.html?cls=student' : `../${pl}/index.html?cls=student`; $('#cPick').classList.add('hide'); }
+let roomSet = {};
+async function fetchRoomSet() { const { data } = await sb.from('classrooms').select('settings').eq('id', me.classroom_id).maybeSingle(); if (data) roomSet = data.settings || {}; }
 function applyState(s) {
   const prev = cs; cs = s; if (!me) return;
+  if (roomSet.student_view !== 'sync') {   /* 只作答模式：學生畫面不顯示教材 */
+    hideClass(); framePlanet = null; if ($('#cFrame').src !== 'about:blank') $('#cFrame').src = 'about:blank';
+    setStatus(true, s.started ? '上課中！請看老師的螢幕，老師發題時這裡會出現題目。' : (prev && prev.started ? '老師暫停上課了，請稍等…' : '已加入！等待老師開始上課…')); return; }
   if (!s.started) { hideClass(); framePlanet = null; $('#cFrame').src = 'about:blank';
     if (prev && prev.started) setStatus(true, '老師暫停上課了，請稍等…'); return; }
   $('#vClass').classList.remove('hide');
@@ -250,9 +258,10 @@ async function applyAct(a) {
   if (changed) { qsel = new Set(); qres = null; }
   const prevStatus = qa && qa.status; qa = a;
   if (!a || a.status === 'hidden') { $('#qCard').classList.add('hide'); return; }
-  if (changed || prevStatus !== a.status || !qres) { const { data } = await sb.rpc('my_result', { p_act: a.id }); qres = data; }
+  if (changed || prevStatus !== a.status || !qres) { const { data } = await sb.rpc('my_result', { p_act: a.id }); qres = data; showScore(); }
   drawCard(); if (changed && a.status === 'open') { try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
 }
+function showScore() { if (!qres) return; $('#wScore').innerHTML = `我的分數 <b>${qres.score}</b>${me && me.group_id ? `　小組分數 <b>${qres.group_score}</b>` : ''}`; $('#wScore').classList.remove('hide'); }
 function drawCard() {
   const a = qa, q = BANK.find(x => x.key === a.qkey); if (!q) { $('#qCard').classList.add('hide'); return; }
   $('#qCard').classList.remove('hide');

@@ -154,7 +154,8 @@
     <div class="planets" id="tPlanets"></div>
     <div class="tnav"><button class="btn sm" id="tPrev">◀ 上一站</button><select id="tSt" aria-label="站點"></select><button class="btn sm" id="tNext">下一站 ▶</button></div>
     <div class="tnav" id="tPgNav"><button class="btn sm" id="tPgPrev">‹ 上一頁</button><span id="tPg"></span><button class="btn sm" id="tPgNext">下一頁 ›</button></div>
-    <label class="free"><input type="checkbox" id="tFree"> 開放自由探索</label>
+    <label class="free" title="不勾：學生平板只顯示老師發的題目"><input type="checkbox" id="tSync"> 學生同步看教材</label>
+    <label class="free hide" id="tFreeL"><input type="checkbox" id="tFree"> 開放自由探索</label>
     <span class="sp"></span><button class="btn sm qbtn" id="tQ">📝 發題<span class="n hide" id="tQn"></span></button><span class="chip" id="tOn">0 人在線</span>
     <button class="btn sm danger" id="tStop">暫停上課</button>
   </div>
@@ -343,6 +344,7 @@ function drawTeach() {
   const nt = tmeta.tabs.length; $('#tPgNav').classList.toggle('hide', !nt || cs.planet === 'home');
   $('#tPg').textContent = nt ? `第 ${cs.page + 1}／${nt} 頁` : ''; $('#tPgPrev').disabled = cs.page <= 0; $('#tPgNext').disabled = cs.page >= nt - 1;
   $('#tFree').checked = !!cs.free_explore;
+  const sync = (room.settings || {}).student_view === 'sync'; $('#tSync').checked = sync; $('#tFreeL').classList.toggle('hide', !sync);
   drawTeachBadge(); drawQ();
 }
 $('#bTeach').onclick = async () => {
@@ -358,6 +360,11 @@ $('#tPrev').onclick = () => toFrame({ t: 'goto', station: Math.max(0, cs.station
 $('#tNext').onclick = () => toFrame({ t: 'goto', station: cs.station + 1, tab: -1 });
 $('#tPgPrev').onclick = () => toFrame({ t: 'goto', station: cs.station, tab: Math.max(0, cs.page - 1) });
 $('#tPgNext').onclick = () => toFrame({ t: 'goto', station: cs.station, tab: cs.page + 1 });
+$('#tSync').onchange = async e => {
+  const settings = Object.assign({}, room.settings || {}, { student_view: e.target.checked ? 'sync' : 'quiz' });
+  const { data, error } = await sb.from('classrooms').update({ settings }).eq('id', room.id).select().single(); if (error) { toast(msg(error)); e.target.checked = !e.target.checked; return; }
+  room = data; drawTeach(); toast(e.target.checked ? '學生平板會跟著你的教材畫面' : '學生平板只顯示你發的題目');
+};
 $('#tFree').onchange = e => { writeState({ free_explore: e.target.checked }); toast(e.target.checked ? '已開放學生自由探索' : '學生已回到跟著老師的模式'); };
 addEventListener('message', e => {
   const d = e.data; if (!d || !cs || e.source !== $('#tFrame').contentWindow) return;
