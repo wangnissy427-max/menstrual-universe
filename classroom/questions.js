@@ -10,7 +10,8 @@ window.MU_BANK = [
 "排卵後如果沒有懷孕，原本增厚的子宮內膜會剝落，和血液一起排出，形成月經。",
 "身體每個月會把沒有著床的受精卵排出體外。"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "body.tf1",
@@ -21,7 +22,8 @@ window.MU_BANK = [
 "正確",
 "錯誤"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "body.tf2",
@@ -32,7 +34,8 @@ window.MU_BANK = [
 "正確",
 "錯誤"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "body.tf3",
@@ -43,7 +46,8 @@ window.MU_BANK = [
 "正確",
 "錯誤"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "supply.qz1",
@@ -54,7 +58,8 @@ window.MU_BANK = [
 "可以",
 "不可以"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "supply.qz2",
@@ -65,7 +70,8 @@ window.MU_BANK = [
 "需要",
 "不需要"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "supply.qz3",
@@ -76,7 +82,8 @@ window.MU_BANK = [
 "可以",
 "不可以"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "relief.scn1",
@@ -88,7 +95,8 @@ window.MU_BANK = [
 "先讓自己休息一下，整理心情。",
 "把脾氣全部發在朋友身上。"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "relief.scn2",
@@ -100,7 +108,8 @@ window.MU_BANK = [
 "不要理她。",
 "關心她是否需要幫忙，也尊重她的感受。"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "relief.help",
@@ -112,7 +121,8 @@ window.MU_BANK = [
 "不告訴任何人，等它自己好。",
 "告訴老師或家長，尋求協助，必要時就醫。"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "relief.qz1",
@@ -123,7 +133,8 @@ window.MU_BANK = [
 "會",
 "不會"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "relief.qz2",
@@ -134,7 +145,8 @@ window.MU_BANK = [
 "可以",
 "不可以"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "relief.qz3",
@@ -146,7 +158,8 @@ window.MU_BANK = [
 "告訴信任的大人，必要時就醫",
 "不告訴任何人"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.alias",
@@ -157,7 +170,8 @@ window.MU_BANK = [
 "是，應該完全不能使用代稱。",
 "不一定，重點是我們為什麼使用它。"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.m1",
@@ -168,7 +182,8 @@ window.MU_BANK = [
 "真相",
 "迷思"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.m2",
@@ -179,7 +194,8 @@ window.MU_BANK = [
 "真相",
 "迷思"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.m3",
@@ -190,7 +206,8 @@ window.MU_BANK = [
 "真相",
 "迷思"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.m4",
@@ -201,7 +218,8 @@ window.MU_BANK = [
 "真相",
 "迷思"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.m5",
@@ -212,7 +230,8 @@ window.MU_BANK = [
 "真相",
 "迷思"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.m6",
@@ -223,7 +242,8 @@ window.MU_BANK = [
 "真相",
 "迷思"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.ideas",
@@ -239,7 +259,8 @@ window.MU_BANK = [
 "只有女生需要知道月經。",
 "月經可以被自然地討論與呈現。"
 ],
-"multi": true
+"multi": true,
+"kind": "choice"
 },
 {
 "key": "myth.nepal",
@@ -252,7 +273,8 @@ window.MU_BANK = [
 "可能無法正常參與家庭生活。",
 "以上皆可能。"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.india",
@@ -265,7 +287,8 @@ window.MU_BANK = [
 "參與學校活動的機會。",
 "以上皆可能。"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.qz1",
@@ -276,7 +299,8 @@ window.MU_BANK = [
 "一定是錯的",
 "不一定，重點是使用的原因與背後的觀念"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.qz2",
@@ -287,7 +311,8 @@ window.MU_BANK = [
 "是",
 "不是"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "myth.qz3",
@@ -298,7 +323,8 @@ window.MU_BANK = [
 "是",
 "不是"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "equity.j1",
@@ -309,7 +335,8 @@ window.MU_BANK = [
 "友善",
 "不友善"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "equity.j2",
@@ -320,7 +347,8 @@ window.MU_BANK = [
 "友善",
 "不友善"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "equity.j3",
@@ -331,7 +359,8 @@ window.MU_BANK = [
 "友善",
 "不友善"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "equity.j4",
@@ -342,7 +371,8 @@ window.MU_BANK = [
 "友善",
 "不友善"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "equity.qz1",
@@ -353,7 +383,8 @@ window.MU_BANK = [
 "是",
 "不是"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "equity.qz2",
@@ -364,7 +395,8 @@ window.MU_BANK = [
 "可以",
 "不可以"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "equity.qz3",
@@ -375,7 +407,8 @@ window.MU_BANK = [
 "是",
 "不是"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "action.r1",
@@ -387,7 +420,8 @@ window.MU_BANK = [
 "「了解月經可以幫助我們尊重和支持別人。」",
 "「不要問這種問題。」"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "action.r2",
@@ -399,7 +433,8 @@ window.MU_BANK = [
 "大聲告訴全班發生什麼事。",
 "私下提醒同學，並協助他尋找需要的物品。"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "action.r3",
@@ -411,7 +446,8 @@ window.MU_BANK = [
 "笑他怎麼沒有自己準備。",
 "假裝沒看到。"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "action.r4",
@@ -423,7 +459,8 @@ window.MU_BANK = [
 "「月經是自然的生理現象，不需要因此感到羞恥。」",
 "「你不要再說話了。」"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "action.r5",
@@ -435,7 +472,8 @@ window.MU_BANK = [
 "「你是不是太誇張了？」",
 "「如果不舒服，可以告訴老師或尋求協助。」"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "action.qz1",
@@ -447,7 +485,8 @@ window.MU_BANK = [
 "尊重他，需要時協助他找老師或用品",
 "假裝沒看到"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "action.qz2",
@@ -458,7 +497,8 @@ window.MU_BANK = [
 "不需要，跟男生無關",
 "需要，了解才能尊重和支持身邊的人"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
 },
 {
 "key": "action.qz3",
@@ -469,6 +509,39 @@ window.MU_BANK = [
 "需要",
 "不需要"
 ],
-"multi": false
+"multi": false,
+"kind": "choice"
+},
+{
+"key": "body.match",
+"planet": "body",
+"station": 5,
+"q": "看圖配對：圖上 1～5 號分別是哪一個器官？",
+"o": [
+"卵巢",
+"輸卵管",
+"子宮",
+"子宮頸",
+"陰道"
+],
+"multi": false,
+"kind": "match",
+"img": "organs.webp",
+"slots": 5
+},
+{
+"key": "supply.order",
+"planet": "supply",
+"station": 3,
+"q": "排序挑戰：把處理用過衛生棉的步驟，依照正確順序點一點。",
+"o": [
+"用包裝紙包好",
+"將經血面向內捲起",
+"取下衛生棉",
+"洗手",
+"丟入垃圾桶"
+],
+"multi": false,
+"kind": "order"
 }
 ];

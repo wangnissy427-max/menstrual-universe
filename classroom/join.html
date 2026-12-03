@@ -44,6 +44,23 @@
 .qmsg.ok{background:#e6f7ee;color:var(--ok)}.qmsg.ng{background:#fff6e8;color:#b7791f}
 .qexp{margin-top:10px;padding:10px 14px;border-radius:16px;background:#fff;border:1.5px solid var(--line);font-size:18px}
 .qsc{margin-top:10px;text-align:center;font-weight:700;color:var(--soft)}.qsc b{font-size:24px;color:var(--pinkD)}
+.qitem{padding:4px 0 14px;border-bottom:1.5px dashed var(--line);margin-bottom:10px;position:relative}.qitem:last-of-type{border-bottom:0}
+.qn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;font-weight:900;margin-top:10px}
+.vd{margin-left:8px;font-size:16px;padding:2px 10px;border-radius:999px;background:#eee;vertical-align:4px}.vd.ok{background:#e6f7ee;color:var(--ok)}.vd.ng{background:#fff0f2;color:var(--no)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot{min-height:84px;border-radius:16px;border:2.5px dashed #cdb9f2;background:#faf7ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;font-weight:900;font-size:16px;line-height:1.3}
+.slot b{width:28px;height:28px;border-radius:50%;background:var(--lavL);color:var(--lav);display:grid;place-items:center}
+.slot.fill{border-style:solid;border-color:var(--lav);background:#fff}.slot.right{border-color:var(--ok);background:#effaf4}.slot.wrong{border-color:var(--no);background:#fff0f2}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.ch{min-height:56px;padding:6px 16px;border-radius:16px;border:2.5px solid #f3a7bd;background:#fff;font-weight:900;font-size:18px}
+.hint{display:block;color:var(--soft);font-size:14px;margin-top:6px;text-align:center}
+.qimg{display:block;width:min(360px,80%);margin:0 auto 8px;border-radius:18px;border:1.5px solid var(--line)}
+.mts{display:grid;gap:8px}.mt{display:flex;align-items:center;gap:8px}
+.mn{flex:none;width:38px;height:38px;border-radius:50%;background:var(--lav);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center}
+.mopts{display:flex;flex-wrap:wrap;gap:6px}
+.mo{min-height:46px;padding:4px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:16px}
+.mo.sel{border-color:var(--lav);background:var(--lavL);color:var(--lav)}.mo.right{border-color:var(--ok);background:#effaf4;color:var(--ok)}.mo.wrong{border-color:var(--no);background:#fff0f2;color:var(--no)}.mo.dim{opacity:.45}
+@media(max-width:600px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cls-view{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg)}
 .cbar{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#fff;border-bottom:1.5px solid var(--line);font-weight:900;font-size:15px;flex-wrap:wrap}
 .cbar .who{display:flex;align-items:center;gap:6px}.cbar .sp{margin-left:auto}
@@ -193,7 +210,7 @@ function subscribe() {
       if (p.new && p.new.status === 'ended') return ended('課程已結束', '謝謝你的參與！');
       if (p.new && p.new.settings) { const was = roomSet.student_view; roomSet = p.new.settings; if (was !== roomSet.student_view && cs) applyState(cs); } })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'class_state', filter: 'classroom_id=eq.' + cid }, p => { if (p.new) applyState(p.new); })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'activities', filter: 'classroom_id=eq.' + cid }, p => { if (p.new && p.new.id && (!qa || p.new.id === qa.id || new Date(p.new.opened_at) >= new Date(qa.opened_at))) applyAct(p.new); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'activities', filter: 'classroom_id=eq.' + cid }, refetchAct)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'participants', filter: 'id=eq.' + me.participant_id }, p => {
       if (p.new && p.new.removed) ended('你已被移出教室', '如果是不小心的，請舉手告訴老師。'); else drawGroup(); })
     .subscribe(s => {
@@ -202,7 +219,7 @@ function subscribe() {
     });
 }
 const unsub = () => { if (chan) { try { sb.removeChannel(chan); } catch (e) {} chan = null; } };
-function ended(t, p) { $('.top .home').classList.remove('hide'); clearInterval(spoll); hideClass(); $('#qCard').classList.add('hide'); qa = null; unsub(); save(null); $('#endT').textContent = t; $('#endP').textContent = p; show('vEnd'); }
+function ended(t, p) { $('.top .home').classList.remove('hide'); clearInterval(spoll); hideClass(); $('#qCard').classList.add('hide'); qas = []; unsub(); save(null); $('#endT').textContent = t; $('#endP').textContent = p; show('vEnd'); }
 $('#bLeave').onclick = () => { if (!confirm('確定要離開這個教室嗎？')) return; $('.top .home').classList.remove('hide'); clearInterval(spoll); unsub(); save(null); me = null; grp = null; setCode(''); show('vCode'); };
 $('#bAgain').onclick = () => { me = null; grp = null; setCode(''); show('vCode'); };
 
@@ -244,63 +261,94 @@ addEventListener('message', e => {
 });
 $('#cPickG').onclick = e => { const b = e.target.closest('[data-pl]'); if (b) loadPlanet(b.dataset.pl); };
 
-/* ---------- 作答卡 ---------- */
+/* ---------- 作答卡（可以一次好幾題） ---------- */
 const BANK = window.MU_BANK || [];
-let qa = null, qsel = new Set(), qres = null, qTimer = 0, qBusy = false;
+let qas = [], ans = {}, res = {}, qBusy = false, actT = 0;
+const qOf = k => BANK.find(x => x.key === k);
 async function fetchAct() {
   if (!me) return;
-  const { data } = await sb.from('activities').select('*').eq('classroom_id', me.classroom_id).order('opened_at', { ascending: false }).limit(1);
-  applyAct((data || [])[0] || null);
+  const { data } = await sb.from('activities').select('*').eq('classroom_id', me.classroom_id).order('opened_at', { ascending: false }).limit(12);
+  const list = data || [], top = list[0];
+  let cur = !top || top.status === 'hidden' ? [] : top.batch ? list.filter(a => a.batch === top.batch) : [top];
+  cur = cur.sort((a, b) => (a.opened_at < b.opened_at ? -1 : 1));
+  const sig = a => a.map(x => x.id + x.status).join();
+  if (sig(cur) === sig(qas)) return;
+  const same = cur.length && qas.length && cur[0].id === qas[0].id;
+  if (!same) { ans = {}; res = {}; }
+  qas = cur;
+  if (!qas.length) { $('#qCard').classList.add('hide'); return; }
+  await Promise.all(qas.map(async a => { const { data } = await sb.rpc('my_result', { p_act: a.id }); res[a.id] = data; }));
+  const last = res[qas[qas.length - 1].id]; if (last) showScore(last);
+  drawCard(); if (!same && qas[0].status === 'open') { try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
 }
-async function applyAct(a) {
-  if (a && a.classroom_id !== me.classroom_id) return;
-  const changed = !qa || !a || qa.id !== a.id;
-  if (changed) { qsel = new Set(); qres = null; }
-  const prevStatus = qa && qa.status; qa = a;
-  if (!a || a.status === 'hidden') { $('#qCard').classList.add('hide'); return; }
-  if (changed || prevStatus !== a.status || !qres) { const { data } = await sb.rpc('my_result', { p_act: a.id }); qres = data; showScore(); }
-  drawCard(); if (changed && a.status === 'open') { try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
-}
-function showScore() { if (!qres) return; $('#wScore').innerHTML = `我的分數 <b>${qres.score}</b>${me && me.group_id ? `　小組分數 <b>${qres.group_score}</b>` : ''}`; $('#wScore').classList.remove('hide'); }
-function drawCard() {
-  const a = qa, q = BANK.find(x => x.key === a.qkey); if (!q) { $('#qCard').classList.add('hide'); return; }
-  $('#qCard').classList.remove('hide');
-  const answered = qres && qres.answered, mine = new Set((qres && qres.answer) || []), corr = new Set(a.correct || []);
-  const open = a.status === 'open' && !answered && !(qres && qres.group_done), rev = a.status === 'revealed';
-  const left = a.duration_sec ? Math.max(0, Math.ceil((new Date(a.opened_at).getTime() + a.duration_sec * 1000 - Date.now()) / 1000)) : null;
-  let foot = '';
-  if (open) foot = `<button class="next" id="qSend" ${qsel.size ? '' : 'disabled'}>送出答案 ▶</button>`;
-  else if (!rev && answered) foot = '<div class="qmsg ok">✓ 已成功送出，請等待老師公布答案。</div>';
-  else if (!rev && qres && qres.group_done) foot = '<div class="qmsg">你們組已經有平板送出答案了，請等待老師公布答案。</div>';
-  else if (!rev) foot = '<div class="qmsg">作答時間結束，請等待老師公布答案。</div>';
-  else {
-    const ok = qres && qres.is_correct;
-    foot = `<div class="qmsg ${ok ? 'ok' : answered ? 'ng' : ''}">${ok ? `🎉 答對了！${qres.gained ? '+' + qres.gained + ' 分' : ''}` : answered ? '沒關係，看看正確答案和解析！' : '這題你沒有作答，看看正確答案吧！'}</div>
-      ${a.explain ? `<div class="qexp"><b>解析：</b>${esc(a.explain)}</div>` : ''}
-      ${qres ? `<div class="qsc">我的分數 <b>${qres.score}</b>${me.group_id ? `　小組分數 <b>${qres.group_score}</b>` : ''}</div>` : ''}`;
+const refetchAct = () => { clearTimeout(actT); actT = setTimeout(fetchAct, 200); };
+const status = () => (qas[0] || {}).status;
+const answered = a => res[a.id] && res[a.id].answered;
+const groupDone = a => res[a.id] && res[a.id].group_done;
+const complete = (a, q) => { const v = ans[a.id]; if (!v) return false; if (q.kind === 'choice') return v.length > 0; const n = q.kind === 'match' ? (q.slots || q.o.length) : q.o.length; return v.length === n && v.every(x => x !== null && x !== undefined); };
+function showScore(r) { if (!r) return; $('#wScore').innerHTML = `我的分數 <b>${r.score}</b>${me && me.group_id ? `　小組分數 <b>${r.group_score}</b>` : ''}`; $('#wScore').classList.remove('hide'); }
+function itemHTML(a, idx) {
+  const q = qOf(a.qkey); if (!q) return '';
+  const st = a.status, done = answered(a) || groupDone(a), open = st === 'open' && !done, rev = st === 'revealed';
+  const mine = (res[a.id] && res[a.id].answer) || ans[a.id] || [], corr = a.correct || [];
+  const num = qas.length > 1 ? `<span class="qn">${idx + 1}</span>` : '';
+  let body = '', verdict = '';
+  if (rev && res[a.id]) verdict = res[a.id].is_correct ? '<span class="vd ok">✓ 答對</span>' : res[a.id].answered ? '<span class="vd ng">✕ 再想想</span>' : '<span class="vd">未作答</span>';
+  if (q.kind === 'choice') {
+    const sel = new Set(open ? (ans[a.id] || []) : mine), cs = new Set(corr);
+    body = `<div class="qos">${q.o.map((t, i) => { const c = rev ? (cs.has(i) ? ' right' : sel.has(i) ? ' wrong' : ' dim') : (sel.has(i) ? ' sel' : open ? '' : ' dim');
+      return `<button class="qo${c}" data-a="${a.id}" data-qo="${i}" ${open ? '' : 'disabled'}><span class="k">${'ABCDEFGHIJ'[i]}</span><span>${esc(t)}</span></button>`; }).join('')}</div>`;
+  } else if (q.kind === 'order') {
+    const seq = open ? (ans[a.id] || []) : mine;
+    body = `<div class="slots">${q.o.map((_, i) => { const v = seq[i]; const ok = rev && corr[i] === v;
+      return `<button class="slot${v != null ? ' fill' : ''}${rev ? (ok ? ' right' : ' wrong') : ''}" data-a="${a.id}" data-slot="${i}" ${open ? '' : 'disabled'}><b>${i + 1}</b><span>${v != null ? esc(q.o[v]) : ''}</span></button>`; }).join('')}</div>
+      ${open ? `<div class="chips2">${q.o.map((t, i) => seq.includes(i) ? '' : `<button class="ch" data-a="${a.id}" data-ord="${i}">${esc(t)}</button>`).join('')}</div><small class="hint">依照順序點選步驟卡；點上面的格子可以拿回來。</small>` : ''}
+      ${rev ? `<div class="qexp" style="margin-top:8px"><b>正確順序：</b>${corr.map(i => esc(q.o[i])).join(' → ')}</div>` : ''}`;
+  } else if (q.kind === 'match') {
+    const n = q.slots || q.o.length, m = open ? (ans[a.id] || []) : mine;
+    body = `${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="題目圖片">` : ''}<div class="mts">${Array.from({ length: n }, (_, s) => `<div class="mt"><span class="mn">${s + 1}</span><div class="mopts">${q.o.map((t, i) => {
+      const on = m[s] === i, c = rev ? (corr[s] === i ? ' right' : on ? ' wrong' : ' dim') : (on ? ' sel' : open ? '' : ' dim');
+      return `<button class="mo${c}" data-a="${a.id}" data-ms="${s}" data-mi="${i}" ${open ? '' : 'disabled'}>${esc(t)}</button>`; }).join('')}</div></div>`).join('')}</div>`;
   }
-  $('#qInner').innerHTML = `<div class="qtop"><span class="chip">${open ? '請作答' : rev ? '公布答案' : '等待公布'}</span>${q.multi ? '<span class="chip" style="background:#fff1c9;color:#b7791f">複選</span>' : ''}${left !== null && a.status === 'open' && !answered ? `<span class="qtm" id="qTm">${left} 秒</span>` : ''}</div>
-    <p class="qq">${esc(q.q)}</p>
-    <div class="qos">${q.o.map((t, i) => { const c = rev ? (corr.has(i) ? ' right' : mine.has(i) ? ' wrong' : ' dim') : (open ? (qsel.has(i) ? ' sel' : '') : (mine.has(i) ? ' sel' : ' dim'));
-      return `<button class="qo${c}" data-qo="${i}" ${open ? '' : 'disabled'}><span class="k">${'ABCDEFGHIJ'[i]}</span><span>${esc(t)}</span></button>`; }).join('')}</div>${foot}`;
+  return `<div class="qitem">${num}<p class="qq">${esc(q.q)}${q.multi ? ' <span class="chip" style="background:#fff1c9;color:#b7791f">複選</span>' : ''}${verdict}</p>${body}${rev && a.explain && q.kind === 'choice' ? `<div class="qexp"><b>解析：</b>${esc(a.explain)}</div>` : ''}</div>`;
+}
+function drawCard() {
+  if (!qas.length) return; $('#qCard').classList.remove('hide');
+  const st = status(), a0 = qas[0], allDone = qas.every(a => answered(a) || groupDone(a)), open = st === 'open' && !allDone, rev = st === 'revealed';
+  const left = a0.duration_sec ? Math.max(0, Math.ceil((new Date(a0.opened_at).getTime() + a0.duration_sec * 1000 - Date.now()) / 1000)) : null;
+  const ready = qas.every(a => answered(a) || groupDone(a) || complete(a, qOf(a.qkey)));
+  let foot = '';
+  if (open) foot = `<button class="next" id="qSend" ${ready ? '' : 'disabled'}>送出答案 ▶</button>${qas.length > 1 && !ready ? '<p class="hint" style="text-align:center">每一題都作答後才能送出</p>' : ''}`;
+  else if (!rev && qas.some(groupDone) && !qas.some(answered)) foot = '<div class="qmsg">你們組已經有平板送出答案了，請等待老師公布答案。</div>';
+  else if (!rev && allDone) foot = '<div class="qmsg ok">✓ 已成功送出，請等待老師公布答案。</div>';
+  else if (!rev) foot = '<div class="qmsg">作答時間結束，請等待老師公布答案。</div>';
+  else { const n = qas.filter(a => res[a.id] && res[a.id].is_correct).length, g = qas.reduce((s, a) => s + ((res[a.id] && res[a.id].gained) || 0), 0), last = res[qas[qas.length - 1].id];
+    foot = `<div class="qmsg ${n ? 'ok' : 'ng'}">${qas.length > 1 ? `答對 ${n}／${qas.length} 題` : n ? '🎉 答對了！' : '沒關係，看看正確答案！'}${g ? `　+${g} 分` : ''}</div>${last ? `<div class="qsc">我的分數 <b>${last.score}</b>${me.group_id ? `　小組分數 <b>${last.group_score}</b>` : ''}</div>` : ''}`; }
+  const y = $('#qCard .qbox') ? $('#qCard .qbox').scrollTop : 0;
+  $('#qInner').innerHTML = `<div class="qtop"><span class="chip">${open ? '請作答' : rev ? '公布答案' : '等待公布'}</span>${qas.length > 1 ? `<span class="chip" style="background:#e6f7ee;color:var(--ok)">共 ${qas.length} 題</span>` : ''}${left !== null && st === 'open' && !allDone ? `<span class="qtm" id="qTm">${left} 秒</span>` : ''}</div>
+    ${qas.map(itemHTML).join('')}${foot}`;
+  $('#qCard .qbox').scrollTop = y;
 }
 $('#qInner').addEventListener('click', async e => {
-  const o = e.target.closest('[data-qo]');
-  if (o && qa && qa.status === 'open') { const i = +o.dataset.qo; const q = BANK.find(x => x.key === qa.qkey);
-    if (q.multi) qsel.has(i) ? qsel.delete(i) : qsel.add(i); else { qsel.clear(); qsel.add(i); } drawCard(); return; }
-  if (e.target.id === 'qSend' && !qBusy && qsel.size) {
-    qBusy = true; e.target.disabled = true;
-    const { data, error } = await sb.rpc('submit_answer', { p_act: qa.id, p_answer: [...qsel] });
-    qBusy = false;
-    if (error) { toast(msg(error)); const r = await sb.rpc('my_result', { p_act: qa.id }); qres = r.data; drawCard(); return; }
-    if (data.status === 'group_done') qres = Object.assign({}, qres, { group_done: true });
-    else qres = Object.assign({}, qres, { answered: true, answer: data.answer });
-    drawCard();
+  const b = e.target.closest('[data-a]');
+  if (b && status() === 'open') { const id = b.dataset.a, a = qas.find(x => x.id === id), q = qOf(a.qkey); if (answered(a)) return;
+    if (b.dataset.qo !== undefined) { const i = +b.dataset.qo, v = new Set(ans[id] || []); if (q.multi) v.has(i) ? v.delete(i) : v.add(i); else { v.clear(); v.add(i); } ans[id] = [...v]; }
+    if (b.dataset.ord !== undefined) { const v = ans[id] || []; if (v.length < q.o.length) ans[id] = v.concat(+b.dataset.ord); }
+    if (b.dataset.slot !== undefined) { const v = (ans[id] || []).slice(); v.splice(+b.dataset.slot, 1); ans[id] = v; }
+    if (b.dataset.ms !== undefined) { const v = (ans[id] || []).slice(); v[+b.dataset.ms] = +b.dataset.mi; ans[id] = v; }
+    drawCard(); return; }
+  if (e.target.id === 'qSend' && !qBusy) {
+    qBusy = true; e.target.disabled = true; let err = null;
+    for (const a of qas) { if (answered(a) || groupDone(a)) continue;
+      const { data, error } = await sb.rpc('submit_answer', { p_act: a.id, p_answer: ans[a.id] || [] });
+      if (error) { err = error; break; }
+      res[a.id] = Object.assign({}, res[a.id], data.status === 'group_done' ? { group_done: true } : { answered: true, answer: data.answer }); }
+    qBusy = false; if (err) toast(msg(err)); drawCard();
   }
 });
-setInterval(() => { if (!qa || qa.status !== 'open' || !qa.duration_sec) return; const el = $('#qTm'); if (!el) return;
-  const left = Math.max(0, Math.ceil((new Date(qa.opened_at).getTime() + qa.duration_sec * 1000 - Date.now()) / 1000)); el.textContent = left + ' 秒';
-  if (left <= 0 && !(qres && qres.answered)) { qa = Object.assign({}, qa, { status: 'closed' }); drawCard(); } }, 500);
+setInterval(() => { const a = qas[0]; if (!a || a.status !== 'open' || !a.duration_sec) return; const el = $('#qTm'); if (!el) return;
+  const left = Math.max(0, Math.ceil((new Date(a.opened_at).getTime() + a.duration_sec * 1000 - Date.now()) / 1000)); el.textContent = left + ' 秒';
+  if (left <= 0) { qas = qas.map(x => Object.assign({}, x, { status: x.status === 'open' ? 'closed' : x.status })); drawCard(); } }, 500);
 
 /* 斷線或重新整理：自動回到原本的教室 */
 async function rejoin(s) {

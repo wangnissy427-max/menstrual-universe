@@ -316,7 +316,7 @@ function subscribe() {
       Object.values(st).flat().forEach(m => m && m.pid && online.add(m.pid)); drawPeople(); })
     .subscribe(s => { if (s === 'SUBSCRIBED') chan.track({ role: 'teacher' }); });
 }
-async function leaveRoom() { clearInterval(poll); $('#tFrame').src = 'about:blank'; cs = null; act = null; resp = []; lb = null; $('#qp').classList.add('hide'); if (chan) { try { await sb.removeChannel(chan); } catch (e) {} chan = null; } room = null; online = new Set(); }
+async function leaveRoom() { clearInterval(poll); $('#tFrame').src = 'about:blank'; cs = null; acts = []; resp = []; lb = null; $('#qp').classList.add('hide'); if (chan) { try { await sb.removeChannel(chan); } catch (e) {} chan = null; } room = null; online = new Set(); }
 
 /* ---------- 上課畫面：老師換到哪，學生跟到哪 ---------- */
 const PLANETS = [['home', '🌌 宇宙'], ['body', '身體星'], ['supply', '補給星'], ['relief', '舒緩星'], ['myth', '迷霧星'], ['equity', '平權星'], ['action', '行動星']];
@@ -378,65 +378,78 @@ addEventListener('message', e => {
 
 /* ---------- 發題、作答統計、排行榜 ---------- */
 const BANK = window.MU_BANK || [];
-let qTab = 'q', act = null, resp = [], keys = {}, allQ = false, tmr = 0, qRefT = 0, lb = null, usedQ = new Set(), qDur = '';
+let qTab = 'q', acts = [], resp = [], keys = {}, allQ = false, qRefT = 0, lb = null, usedQ = new Set(), qDur = '';
 const qOf = k => BANK.find(q => q.key === k);
 const stationQs = () => BANK.filter(q => q.planet === cs.planet && (allQ || q.station === cs.station));
 const activeP = () => parts.filter(p => !p.removed);
+const curStatus = () => (acts[0] || {}).status;
 async function loadKeys() { if (Object.keys(keys).length) return; const { data } = await sb.from('answer_keys').select('*'); (data || []).forEach(k => keys[k.qkey] = k); }
 async function loadAct() {
-  const { data } = await sb.from('activities').select('*').eq('classroom_id', room.id).order('opened_at', { ascending: false }).limit(30);
-  const list = data || []; usedQ = new Set(list.map(a => a.qkey));
-  act = list.find(a => a.status !== 'hidden') || null;
-  if (act) { const r = await sb.from('responses').select('*').eq('activity_id', act.id); resp = r.data || []; } else resp = [];
+  const { data } = await sb.from('activities').select('*').eq('classroom_id', room.id).order('opened_at', { ascending: false }).limit(60);
+  const list = data || []; usedQ = new Set(list.map(a => a.qkey)); const top = list[0];
+  acts = !top || top.status === 'hidden' ? [] : (top.batch ? list.filter(a => a.batch === top.batch) : [top]).sort((a, b) => (a.opened_at < b.opened_at ? -1 : 1));
+  if (acts.length) { const r = await sb.from('responses').select('*').in('activity_id', acts.map(a => a.id)); resp = r.data || []; } else resp = [];
 }
 const refreshQ = () => { clearTimeout(qRefT); qRefT = setTimeout(async () => { if (!room) return; await loadAct(); drawQ(); drawTeachBadge(); }, 250); };
 function drawTeachBadge() { if (!cs) return; const n = BANK.filter(q => q.planet === cs.planet && q.station === cs.station).length; $('#tQn').textContent = n; $('#tQn').classList.toggle('hide', !n); }
+function actBlock(a, idx) {
+  const q = qOf(a.qkey) || { q: a.qkey, o: [], kind: 'choice' }, k = keys[a.qkey] || { correct: [] }, rs = resp.filter(r => r.activity_id === a.id), tot = Math.max(1, rs.length);
+  const head = `<p class="lq">${acts.length > 1 ? `<span class="chip">${idx + 1}</span> ` : ''}${esc(q.q)}${a.multi ? '<small>（複選）</small>' : ''}</p>`;
+  if (q.kind === 'choice') {
+    const cnt = q.o.map((_, i) => rs.filter(r => (r.answer || []).includes(i)).length);
+    return head + q.o.map((t, i) => `<div class="bar${k.correct.includes(i) ? ' ok' : ''}"><i style="width:${Math.round(cnt[i] / tot * 100)}%"></i><span>${k.correct.includes(i) ? '✓ ' : ''}${esc(t)}</span><span class="c">${cnt[i]} 人・${Math.round(cnt[i] / tot * 100)}%</span></div>`).join('');
+  }
+  const okN = rs.filter(r => r.is_correct).length, ans = q.kind === 'order' ? k.correct.map(i => q.o[i]).join(' → ') : k.correct.map((i, s) => `${s + 1}.${q.o[i]}`).join('　');
+  return head + `<div class="bar ok"><span>✓ ${esc(ans)}</span></div><div class="bar"><i style="width:${a.status === 'open' ? 0 : Math.round(okN / tot * 100)}%"></i><span>${a.status === 'open' ? `已作答 ${rs.length} 人（截止後顯示全對人數）` : `全對 ${okN} 人`}</span><span class="c">${a.status === 'open' ? '' : Math.round(okN / tot * 100) + '%'}</span></div>`;
+}
 function liveCard() {
-  if (!act) return '';
-  const q = qOf(act.qkey) || { q: act.qkey, o: Array.from({ length: act.n_options }, (_, i) => '選項 ' + (i + 1)) };
-  const k = keys[act.qkey], ok = k ? k.correct : [];
-  const shared = room.answer_mode === 'shared' && room.group_mode === 'group';
-  const ap = activeP(), byP = new Set(resp.map(r => r.participant_id)), byG = new Set(resp.map(r => r.group_id).filter(Boolean));
-  const need = shared ? groups.filter(g => ap.some(p => p.group_id === g.id)).length : ap.length;
-  const done = shared ? byG.size : resp.length;
-  const missing = shared ? groups.filter(g => ap.some(p => p.group_id === g.id) && !byG.has(g.id)).map(g => g.icon + ' ' + g.name) : ap.filter(p => !byP.has(p.id)).map(p => p.nickname);
-  const cnt = q.o.map((_, i) => resp.filter(r => (r.answer || []).includes(i)).length), tot = Math.max(1, resp.length);
-  const left = act.duration_sec ? Math.max(0, Math.ceil((new Date(act.opened_at).getTime() + act.duration_sec * 1000 - Date.now()) / 1000)) : null;
-  const st = { open: '作答中', closed: '已截止（尚未公布）', revealed: '已公布答案' }[act.status];
+  if (!acts.length) return '';
+  const a0 = acts[0], st = curStatus();
+  const shared = room.answer_mode === 'shared' && room.group_mode === 'group', ap = activeP();
+  const doneP = p => acts.every(a => resp.some(r => r.activity_id === a.id && r.participant_id === p.id));
+  const doneG = g => acts.every(a => resp.some(r => r.activity_id === a.id && r.group_id === g.id));
+  const gs0 = groups.filter(g => ap.some(p => p.group_id === g.id));
+  const need = shared ? gs0.length : ap.length, done = shared ? gs0.filter(doneG).length : ap.filter(doneP).length;
+  const missing = shared ? gs0.filter(g => !doneG(g)).map(g => g.icon + ' ' + g.name) : ap.filter(p => !doneP(p)).map(p => p.nickname);
+  const left = a0.duration_sec ? Math.max(0, Math.ceil((new Date(a0.opened_at).getTime() + a0.duration_sec * 1000 - Date.now()) / 1000)) : null;
+  const stt = { open: '作答中', closed: '已截止（尚未公布）', revealed: '已公布答案' }[st];
   let gs = '';
-  if (room.group_mode === 'group' && act.status !== 'open') gs = '<div class="gst">' + groups.map(g => { const rs = resp.filter(r => r.group_id === g.id); return `<div><span>${esc(g.icon)} ${esc(g.name)}</span><span>作答 ${rs.length}・答對 ${rs.filter(r => r.is_correct).length}</span></div>`; }).join('') + '</div>';
-  return `<div class="live"><div class="row"><span class="chip">${st}</span>${left !== null && act.status === 'open' ? `<span class="tm" id="qTm">${left}</span><small>秒</small>` : ''}</div>
-    <p class="lq">${esc(q.q)}${act.multi ? '<small>（複選）</small>' : ''}</p>
-    ${q.o.map((t, i) => `<div class="bar${ok.includes(i) ? ' ok' : ''}"><i style="width:${Math.round(cnt[i] / tot * 100)}%"></i><span>${ok.includes(i) ? '✓ ' : ''}${esc(t)}</span><span class="c">${cnt[i]} 人・${Math.round(cnt[i] / tot * 100)}%</span></div>`).join('')}
-    <div class="cnt2"><span>已作答 <b>${done}</b> / ${need}</span></div>
-    ${missing.length && act.status === 'open' ? `<small>還沒作答：</small><div class="who">${missing.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
-    ${gs}${act.status === 'revealed' && k ? `<div class="expl"><b>解析：</b>${esc(k.explain)}</div>` : ''}
-    <div class="row" style="margin-top:10px">${act.status === 'open' ? '<button class="next" data-qa="close">截止作答</button>'
-      : act.status === 'closed' ? '<button class="next lav" data-qa="reveal">公布答案</button><small style="color:var(--soft)">可以先讓大家討論，再公布</small>'
-      : '<button class="next" data-qa="next">下一題 ▶</button>'}<button class="btn sm" data-qa="hide">收起作答卡</button></div></div>`;
+  if (room.group_mode === 'group' && st !== 'open') gs = '<div class="gst">' + groups.map(g => { const rs = resp.filter(r => r.group_id === g.id); return `<div><span>${esc(g.icon)} ${esc(g.name)}</span><span>作答 ${rs.length}・答對 ${rs.filter(r => r.is_correct).length}</span></div>`; }).join('') + '</div>';
+  const ex = st === 'revealed' ? acts.map((a, i) => keys[a.qkey] && keys[a.qkey].explain ? `<div class="expl"><b>${acts.length > 1 ? i + 1 + '. ' : ''}解析：</b>${esc(keys[a.qkey].explain)}</div>` : '').join('') : '';
+  return `<div class="live"><div class="row"><span class="chip">${stt}</span>${acts.length > 1 ? `<span class="chip">題組・${acts.length} 題</span>` : ''}${left !== null && st === 'open' ? `<span class="tm" id="qTm">${left}</span><small>秒</small>` : ''}</div>
+    ${acts.map(actBlock).join('<hr style="border:0;border-top:1.5px dashed var(--line);margin:10px 0">')}
+    <div class="cnt2"><span>${acts.length > 1 ? '全部作答完' : '已作答'} <b>${done}</b> / ${need}</span></div>
+    ${missing.length && st === 'open' ? `<small>還沒作答：</small><div class="who">${missing.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+    ${gs}${ex}
+    <div class="row" style="margin-top:10px">${st === 'open' ? '<button class="next" data-qa="close">截止作答</button>'
+      : st === 'closed' ? '<button class="next lav" data-qa="reveal">公布答案</button><small style="color:var(--soft)">可以先讓大家討論，再公布</small>'
+      : (acts.length === 1 ? '<button class="next" data-qa="next">下一題 ▶</button>' : '')}<button class="btn sm" data-qa="hide">收起作答卡</button></div></div>`;
 }
 function drawQ() {
   if (!$('#qp') || $('#qp').classList.contains('hide') || !cs) return;
   $$('#qp .qtabs button').forEach(b => b.classList.toggle('on', b.dataset.qt === qTab));
   if (qTab === 'b') return drawBoard();
   const list = stationQs(), pn = (PLANETS.find(p => p[0] === cs.planet) || [, ''])[1];
+  const st = BANK.filter(q => q.planet === cs.planet && q.station === cs.station);
+  const kindTag = q => q.kind === 'order' ? '排序題・' : q.kind === 'match' ? '看圖配對・' : q.multi ? '複選・' : '';
   $('#qBody').innerHTML = liveCard() + `<div class="qhead"><h3>${allQ ? esc(pn) + '的全部題目' : '這一站的題目'}</h3><label style="font-size:14px;font-weight:700"><input type="checkbox" id="qAll" ${allQ ? 'checked' : ''}> 顯示整顆星球</label>
-    <select class="tsel" id="qDur" aria-label="作答時間"><option value="">不限時</option>${[20, 30, 45, 60, 90].map(v => `<option value="${v}" ${qDur == v ? 'selected' : ''}>限時 ${v} 秒</option>`).join('')}</select></div>
-    <div class="qlist">${list.length ? list.map(q => `<div class="qi${usedQ.has(q.key) ? ' done' : ''}"><div><p>${esc(q.q)}</p><small>${q.multi ? '複選・' : ''}${q.o.length} 個選項${usedQ.has(q.key) ? '・已發過' : ''}</small></div><button class="btn sm" data-open-q="${esc(q.key)}">發題</button></div>`).join('')
+    <select class="tsel" id="qDur" aria-label="作答時間"><option value="">不限時</option>${[20, 30, 45, 60, 90, 120].map(v => `<option value="${v}" ${qDur == v ? 'selected' : ''}>限時 ${v} 秒</option>`).join('')}</select></div>
+    ${st.length > 1 ? `<button class="next" style="width:100%;margin-bottom:10px" data-batch="1">📦 這一站 ${st.length} 題一起發</button>` : ''}
+    <div class="qlist">${list.length ? list.map(q => `<div class="qi${usedQ.has(q.key) ? ' done' : ''}"><div><p>${esc(q.q)}</p><small>${kindTag(q)}${q.o.length} 個選項${usedQ.has(q.key) ? '・已發過' : ''}</small></div><button class="btn sm" data-open-q="${esc(q.key)}">發題</button></div>`).join('')
       : `<div class="empty">${cs.planet === 'home' ? '先選一顆星球' : '這一站沒有可以發的題目。<br>勾選「顯示整顆星球」可以看其他題目。'}</div>`}</div>`;
 }
-async function openQ(key) {
-  const q = qOf(key); if (!q) return;
-  const { error } = await sb.rpc('open_activity', { p_room: room.id, p_qkey: key, p_n: q.o.length, p_multi: !!q.multi, p_duration: qDur ? +qDur : null });
-  if (error) return toast(msg(error)); toast('已發題！學生平板會出現作答卡'); refreshQ();
+async function openQ(list) {
+  const items = list.map(qOf).filter(Boolean).map(q => ({ qkey: q.key, n: q.o.length, multi: !!q.multi }));
+  if (!items.length) return;
+  const { error } = await sb.rpc('open_batch', { p_room: room.id, p_items: items, p_duration: qDur ? +qDur : null });
+  if (error) return toast(msg(error)); toast(items.length > 1 ? `已發出 ${items.length} 題！` : '已發題！學生平板會出現作答卡'); refreshQ();
 }
 async function qAction(a) {
-  if (!act) return; let r;
-  if (a === 'close') r = await sb.rpc('close_activity', { p_act: act.id });
-  if (a === 'reveal') r = await sb.rpc('reveal_activity', { p_act: act.id });
-  if (a === 'hide') r = await sb.rpc('hide_activity', { p_act: act.id });
-  if (a === 'next') { const list = stationQs(), i = list.findIndex(q => q.key === act.qkey), nx = list.slice(i + 1).find(q => !usedQ.has(q.key)) || list.find(q => !usedQ.has(q.key));
-    if (nx) return openQ(nx.key); r = await sb.rpc('hide_activity', { p_act: act.id }); toast('這一站的題目都發完了'); }
+  if (!acts.length) return; const a0 = acts[0]; let r;
+  const act = x => a0.batch ? sb.rpc('batch_action', { p_batch: a0.batch, p_action: x }) : sb.rpc(x + '_activity', { p_act: a0.id });
+  if (a === 'close' || a === 'reveal' || a === 'hide') r = await act(a);
+  if (a === 'next') { const list = stationQs(), i = list.findIndex(q => q.key === a0.qkey), nx = list.slice(i + 1).find(q => !usedQ.has(q.key)) || list.find(q => !usedQ.has(q.key));
+    if (nx) return openQ([nx.key]); r = await act('hide'); toast('這一站的題目都發完了'); }
   if (r && r.error) toast(msg(r.error)); refreshQ(); if (a !== 'hide') loadBoard();
 }
 /* 排行榜與計分設定 */
@@ -456,7 +469,9 @@ function drawBoard() {
 $('#tQ').onclick = async () => { $('#qp').classList.toggle('hide'); if (!$('#qp').classList.contains('hide')) { await loadKeys(); await loadAct(); await loadBoard(); drawQ(); } };
 $('#qp').addEventListener('click', async e => {
   const t = e.target.closest('[data-qt]'); if (t) { if (t.dataset.qt === 'x') { $('#qp').classList.add('hide'); return; } qTab = t.dataset.qt; if (qTab === 'b') await loadBoard(); drawQ(); return; }
-  const o = e.target.closest('[data-open-q]'); if (o) { if (act && act.status === 'open' && !confirm('目前還有一題在作答中，要直接截止並發下一題嗎？')) return; return openQ(o.dataset.openQ); }
+  const o = e.target.closest('[data-open-q]'), bt = e.target.closest('[data-batch]');
+  if (o || bt) { if (curStatus() === 'open' && !confirm('目前還有題目在作答中，要直接截止並發新的題目嗎？')) return;
+    return openQ(o ? [o.dataset.openQ] : BANK.filter(q => q.planet === cs.planet && q.station === cs.station).map(q => q.key)); }
   const a = e.target.closest('[data-qa]'); if (a) return qAction(a.dataset.qa);
   const j = e.target.closest('[data-adj]'); if (j) { const [kind, id, d] = j.dataset.adj.split(':');
     const { error } = await sb.rpc('adjust_score', { p_room: room.id, p_participant: kind === 'p' ? id : null, p_group: kind === 'g' ? id : null, p_delta: +d }); if (error) toast(msg(error)); return loadBoard(); }
@@ -471,10 +486,10 @@ $('#qp').addEventListener('change', async e => {
 });
 /* 倒數：時間到自動截止 */
 setInterval(() => {
-  if (!act || act.status !== 'open' || !act.duration_sec) return;
-  const left = Math.ceil((new Date(act.opened_at).getTime() + act.duration_sec * 1000 - Date.now()) / 1000);
+  const a = acts[0]; if (!a || a.status !== 'open' || !a.duration_sec) return;
+  const left = Math.ceil((new Date(a.opened_at).getTime() + a.duration_sec * 1000 - Date.now()) / 1000);
   const el = $('#qTm'); if (el) el.textContent = Math.max(0, left);
-  if (left <= 0 && !act._closing) { act._closing = true; qAction('close'); }
+  if (left <= 0 && !a._closing) { a._closing = true; qAction('close'); }
 }, 500);
 
 await boot();
