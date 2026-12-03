@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平權星・月經貧窮與制度</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE 溫柔、清楚，適合五六年級；老師投影帶領
+   IDEA  一趟星球探索：黑貓導航員站在粉紅色身體星旁，一站一個任務
+   PICTURE 左側發光的身體星與黑貓，右側是當站的大圖或互動卡
+   COLOUR 奶油白底、粉紅主色、薰衣草紫輔助、金黃點綴（延續月經平權宇宙）
+   TYPE  Noto Sans TC；LAYOUT 上方站點導覽、中間任務、下方對話框 */
+:root{color-scheme:light;--bg:#FFF8FB;--ink:#3E2F55;--soft:#6E5F86;--pink:#f0708f;--pinkD:#c0507e;--pinkL:#ffe1ea;--lav:#8f6fd6;--lavL:#efe6ff;--gold:#f6b94a;--line:rgba(62,47,85,.12);--ok:#3fae7c;--no:#e0576f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:18px/1.6 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 92% 0%,#ffd9e6 0,transparent 42%),radial-gradient(ellipse at 0% 100%,#efe3ff 0,transparent 45%),var(--bg);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+/* 頂部 */
+.top{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px max(2.4vw,12px);border-bottom:1.5px solid var(--line);background:rgba(255,255,255,.6);backdrop-filter:blur(6px)}
+.home{min-height:44px;padding:6px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.ttl{display:flex;align-items:baseline;gap:10px}
+.ttl b{font-size:clamp(22px,2.3vw,30px);font-weight:900}
+.ttl span{color:var(--soft);font-size:15px}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.st{min-height:44px;min-width:44px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.st i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--pinkL);color:var(--pinkD);font-size:14px}
+.st[aria-current=step]{background:var(--pink);border-color:var(--pink);color:#fff}
+.st[aria-current=step] i{background:#fff}
+.st.done i{background:var(--ok);color:#fff}
+.st em{font-style:normal}
+.arw{min-height:44px;min-width:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:900}
+/* 中間 */
+.mid{display:grid;grid-template-columns:minmax(290px,29%) minmax(0,1fr);min-height:0}
+.guide{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:22px;padding:16px 14px 6px;overflow:hidden}
+.planet{position:absolute;width:min(88%,300px);aspect-ratio:1;left:50%;bottom:6%;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle at 34% 30%,#f8f3ff 0,#d9c9f6 26%,#b9a0ea 62%,#8f6fd6 100%);box-shadow:0 0 0 14px rgba(255,170,200,.18),0 0 80px 20px rgba(255,150,190,.45);opacity:.35;filter:saturate(.6);transition:opacity 1.6s,filter 1.6s,box-shadow 1.6s}
+.planet::before,.planet::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.35)}
+.planet::before{width:22%;height:16%;left:58%;top:20%}.planet::after{width:14%;height:11%;left:24%;top:60%}
+.planet.lit{opacity:1;filter:none;box-shadow:0 0 0 14px rgba(255,170,200,.25),0 0 120px 40px rgba(255,150,190,.6)}
+.ring{position:absolute;left:50%;bottom:calc(6% + min(44%,150px));width:min(130%,420px);height:min(20%,70px);transform:translate(-50%,50%) rotate(-12deg);border:7px solid rgba(255,210,120,.9);border-radius:50%;border-top-color:transparent}
+.cat{position:relative;z-index:1;width:auto;max-width:min(88%,250px);height:auto;max-height:46%;object-fit:contain;flex:0 1 auto;min-height:0;filter:drop-shadow(0 12px 14px rgba(90,50,110,.25));transform-origin:50% 100%}
+.cat.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.94) translateY(6px)}60%{transform:scale(1.03)}100%{transform:none}}
+.stage{overflow-y:auto;position:relative;padding:clamp(14px,2.4vh,30px) max(3vw,16px) 20px}
+.scene{max-width:1100px;margin:0 auto;animation:fin .45s ease both;transform-origin:top left}
+.fitmode .stage{overflow:hidden}
+#fig3 .dg{width:min(100%,calc(100vh - 380px))}
+#fig6 .dg{width:min(100%,calc(100vh - 260px))}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}}
+.eb{color:var(--pinkD);font-weight:900;font-size:17px;margin:0 0 4px}
+h2{margin:0 0 14px;font-size:clamp(28px,3.4vw,44px);line-height:1.15;font-weight:900;text-wrap:balance}
+.lead{font-size:clamp(18px,1.6vw,22px);color:var(--soft);margin:0 0 16px}
+.hide{display:none!important}
+.go{display:flex;justify-content:flex-end;margin-top:18px}
+.next{min-height:56px;padding:8px 28px;border-radius:999px;border:0;background:linear-gradient(135deg,#f58aa6,#c0507e);color:#fff;font-weight:900;font-size:20px;box-shadow:0 10px 22px -10px #c0507e}
+.btn{min-height:48px;padding:6px 18px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700}
+.btn.on{background:var(--lav);border-color:var(--lav);color:#fff}
+/* 選項卡 */
+.opts{display:grid;gap:14px}
+.opt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;text-align:left;padding:18px 22px;border-radius:22px;border:2px solid var(--line);background:#fff;font-size:clamp(19px,1.7vw,24px);font-weight:700;line-height:1.45;box-shadow:0 8px 22px -16px rgba(120,70,140,.5);transition:transform .15s,border-color .2s,background .2s}
+.opt:hover{transform:translateY(-2px);border-color:#f3a7bd}
+.opt .k{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--pinkL);color:var(--pinkD);font-size:30px;font-weight:900}
+.opt small{display:block;font-weight:500;font-size:clamp(16px,1.3vw,19px);color:var(--soft);margin-top:6px}
+.opt.right{border-color:var(--ok);background:#effaf4}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:#f2b3bf;background:#fff6f7;opacity:.8}.opt.wrong .k{background:#f6d3da;color:var(--no)}
+.opt.picked{outline:4px solid rgba(143,111,214,.45);outline-offset:2px}
+/* 器官圖 */
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.fig{background:#fff;border:1.5px solid var(--line);border-radius:26px;padding:10px;box-shadow:0 10px 28px -18px rgba(120,70,140,.5)}
+.fig svg{display:block;width:100%;height:auto}
+.dg{position:relative;width:min(100%,calc(100vh - 230px));min-width:240px;aspect-ratio:1;margin:0 auto;touch-action:manipulation}
+.dg>img,.dg>svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.dg .ly{opacity:0;transition:opacity .2s,filter .2s;pointer-events:none}
+.dg .ly.hov{opacity:1;filter:drop-shadow(0 0 10px rgba(255,255,255,.9)) brightness(1.04)}
+.dg .ly.sel{opacity:1;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 16px rgba(240,112,143,.95)) brightness(1.05)}
+.dg svg{pointer-events:none}.dg .zone{pointer-events:auto}
+.tagt{font:900 46px "Noto Sans TC",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.info{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:20px 22px;min-height:180px}
+.info h3{margin:0 0 6px;font-size:clamp(26px,2.6vw,34px);font-weight:900;display:flex;align-items:center;gap:10px}
+.info h3 i{width:22px;height:22px;border-radius:50%;display:inline-block}
+.info p{margin:0;font-size:clamp(18px,1.6vw,22px);line-height:1.7}
+.info .pos{color:var(--pinkD);font-weight:700;font-size:17px;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:46px;padding:4px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;display:flex;align-items:center;gap:6px}
+.chip.seen{background:var(--pinkL);border-color:#f6b5c8}
+.chip.seen::after{content:"✓";color:var(--ok);font-weight:900}
+.chip.sel{background:var(--pink);color:#fff;border-color:var(--pink)}
+/* 週期 */
+.cyc{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.wheel svg{width:100%;height:auto;display:block}
+.arc{cursor:pointer;transition:opacity .2s}
+.phs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ph{min-height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:4px}
+.ph small{font-weight:500;font-size:14px;color:var(--soft)}
+.ph.on{color:#fff}.ph.on small{color:#fff}
+.phtxt{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px 18px;margin-top:12px;font-size:clamp(18px,1.5vw,21px);min-height:96px}
+.phtxt b{color:var(--pinkD)}
+.ctl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* 是非判斷 */
+.tf{display:grid;gap:12px}
+.tfc{background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.tfc p{margin:0;font-size:clamp(19px,1.7vw,23px);font-weight:700}
+.tfb{display:flex;gap:8px}
+.tfb button{width:64px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:28px;font-weight:900;line-height:1}
+.tfc .fb{grid-column:1/-1;margin:0;font-size:clamp(17px,1.4vw,20px);font-weight:500;color:var(--soft)}
+.tfc.ok{border-color:var(--ok);background:#effaf4}.tfc.ng{border-color:#f2b3bf;background:#fff6f7}
+.tfc.ok .fb b{color:var(--ok)}.tfc.ng .fb b{color:var(--no)}
+.props{display:flex;gap:18px;justify-content:center;align-items:flex-end;margin:4px 0 16px}
+.props svg{height:clamp(80px,13vh,130px);width:auto}
+.props .bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.anbox{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:12px 16px;margin-bottom:14px}
+.anbox img{width:72px;height:72px;object-fit:contain;border-radius:50%;background:var(--pinkL)}
+.anbox p{margin:0;font-size:clamp(18px,1.6vw,21px);font-weight:700}
+/* 經血 */
+.drops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.drop{border:2px solid var(--line);background:#fff;border-radius:24px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.drop svg{width:clamp(70px,8vw,110px);height:auto;transition:transform .3s}
+.drop:hover svg{transform:translateY(-4px) scale(1.04)}
+.drop b{font-size:clamp(22px,2vw,28px)}
+.drop p{margin:0;font-size:clamp(17px,1.4vw,20px);color:var(--soft);font-weight:500}
+.drop .q{color:var(--lav);font-weight:700}
+.drop.open{border-color:#f3a7bd;background:#fffafc}
+.amt{margin-top:18px;background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:16px 20px}
+.amt h3{margin:0 0 8px;font-size:24px}
+.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}
+.pads svg{width:100%;max-width:150px;height:auto}
+.pads b{display:block;font-size:20px}
+.warn{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--lavL);font-size:clamp(17px,1.4vw,20px)}
+/* 對對碰 */
+.match{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(170px,.5fr);gap:20px;align-items:start}
+.cards{display:flex;flex-direction:column;gap:10px}
+.lab{min-height:58px;border-radius:18px;border:2px solid #f3a7bd;background:#fff;font-weight:900;font-size:22px;touch-action:none;user-select:none;box-shadow:0 8px 18px -12px rgba(192,80,126,.6)}
+.lab.sel{background:var(--pink);color:#fff;border-color:var(--pink)}
+.lab.used{opacity:.35;pointer-events:none;box-shadow:none}
+.lab.shake,.zone.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);opacity:.92}
+.zone rect{fill:#fff;stroke:#c9b5ee;stroke-width:5;stroke-dasharray:16 12;transition:fill .2s}
+.zone.hot rect{fill:#f3edff;stroke:var(--lav)}
+.zone.good rect{fill:#e9f8f0;stroke:var(--ok);stroke-dasharray:none}
+.zone.bad rect{fill:#ffeef1;stroke:var(--no)}
+.cnt{margin-top:8px;color:var(--soft);font-weight:700}
+/* 說話泡泡 */
+.bub{position:relative;z-index:2;width:100%;background:#fff;border:2px solid #f6c3d3;border-radius:24px;padding:12px 14px 12px;box-shadow:0 14px 30px -18px rgba(120,70,140,.6);display:flex;flex-direction:column;gap:6px}
+.bub::after{content:"";position:absolute;left:46%;bottom:-14px;width:24px;height:24px;background:#fff;border-right:2px solid #f6c3d3;border-bottom:2px solid #f6c3d3;transform:rotate(45deg);border-bottom-right-radius:6px}
+.bh{display:flex;align-items:center;gap:10px}
+.ava{width:60px;height:60px;flex:none;border-radius:18px;background:radial-gradient(circle at 50% 35%,#fff 0,#ffe3ec 70%);border:2px solid #f6c3d3;display:grid;place-items:center;overflow:hidden}
+.ava img{width:118%;height:auto;margin-top:12%}
+.ava.an{border-color:#d9c8f6;background:radial-gradient(circle at 50% 35%,#fff 0,#efe6ff 70%)}
+.ava.an img{width:104%;margin-top:6%}
+.who{font-weight:900;color:var(--pinkD);font-size:17px}
+.who.an{color:var(--lav)}
+.say{margin:0;font-size:clamp(18px,1.55vw,24px);font-weight:700;line-height:1.55;min-height:3.1em}
+.adv{align-self:flex-end;min-height:48px;min-width:118px;padding:4px 18px;border-radius:16px;border:0;background:var(--ink);color:#fff;font-weight:900;font-size:17px}
+.adv[disabled]{opacity:.22;cursor:default}
+/* 完成 */
+.finish{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(62,47,85,.35);backdrop-filter:blur(4px);padding:16px}
+.dcard{background:var(--bg);border-radius:32px;padding:clamp(20px,3vw,36px);max-width:620px;width:100%;text-align:center;box-shadow:0 30px 60px -20px rgba(62,47,85,.6);animation:fin .5s ease both}
+.dcard svg{width:min(56%,230px);height:auto;animation:spin 1.2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes spin{from{transform:scale(.2) rotate(-90deg);opacity:0}}
+.dcard h3{margin:8px 0 4px;font-size:clamp(28px,3vw,38px);font-weight:900}
+.dcard p{margin:0 0 16px;color:var(--soft);font-size:19px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row a{text-decoration:none}
+
+/* ===== 補給星 ===== */
+.next.soft{background:#fff;color:var(--pinkD);border:2px solid #f6b5c8;box-shadow:none}
+.row2{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mis{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;padding:16px 18px;border-radius:26px;border:2px solid var(--line);background:#fff;box-shadow:0 10px 24px -18px rgba(120,70,140,.6);transition:transform .15s,border-color .2s}
+.mis:hover{transform:translateY(-3px);border-color:#f3a7bd}
+.mi{width:116px;height:116px;border-radius:24px;background:linear-gradient(160deg,#fff4f7,#ffe2ea);display:grid;place-items:center;padding:12px}
+.mi>img,.mi>svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.mi .und{width:84%}
+.mt b{display:block;font-size:clamp(20px,1.8vw,25px);font-weight:900;line-height:1.3}
+.mt small{display:block;color:var(--soft);font-size:clamp(16px,1.3vw,18px);margin-top:4px}
+.ms{font-weight:900;color:var(--pinkD);white-space:nowrap}
+.mis.ok{border-color:#9edcbc;background:#f4fbf7}.mis.ok .ms{color:var(--ok)}
+.art{display:block;object-fit:contain}
+.mi .art{width:auto;height:100%;max-width:100%}
+.pic .art{height:clamp(170px,32vh,300px);width:auto;max-width:40%}
+.pic .peel .art{width:100%;height:auto;max-width:none}
+.ckw{position:relative;display:inline-block}.ckw>.art{height:clamp(170px,32vh,300px);width:auto;max-width:none}.ck{position:absolute;right:-8%;top:-10%;width:30%}.ck .art{width:100%;height:auto;animation:spin .8s cubic-bezier(.2,1.6,.4,1) both}
+.dk .art{height:clamp(100px,17vh,160px);width:auto;max-width:100%;margin:0 auto}
+.mat .art{width:52px;height:52px;flex:none}
+.fc .art{height:clamp(90px,14vh,140px);width:auto;max-width:100%;margin:0 auto}
+.nt .art{width:100%;height:auto}
+.wsh{display:flex;align-items:center;justify-content:center;gap:16px}.wsh>.art{width:46%;height:auto}.wsh>.art:last-child{animation:scrub 1s ease-in-out infinite alternate}
+.wc .art{width:clamp(70px,9vw,110px);height:auto;margin:0 auto}
+.water{animation:flow .6s linear infinite;stroke-dasharray:10 8}@keyframes flow{to{stroke-dashoffset:-18}}
+.und{position:relative;display:inline-block;width:100%}
+.und .u{width:100%;display:block}
+.und .p{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto}
+.und .p.tilt{transform:translate(-50%,-50%) rotate(-9deg)}
+.und i{position:absolute;font-style:normal}
+.und .mid{left:50%;top:-4%;bottom:-4%;border-left:4px dashed var(--lav);opacity:.75}
+.und .fl{top:42%;font-size:clamp(40px,5vw,70px);color:var(--lav);font-weight:900;animation:bob 1.6s ease-in-out infinite}
+.und .fl.l{left:-6%}.und .fl.r{right:-6%}
+.und .ok{right:-10%;top:-10%;width:34%}.und .ok svg{width:100%;height:auto;animation:spin .8s cubic-bezier(.2,1.6,.4,1) both}
+/* 用品補給站 */
+.shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.shop.cmpOn{grid-template-columns:minmax(0,1fr)}.shop.cmpOn .cabs{display:none}
+.cabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:24px;border:2px solid var(--line);background:linear-gradient(180deg,#fff,#fff4f8);position:relative}
+.cab .ci{height:clamp(96px,15vh,150px);width:100%;border-bottom:8px solid #f6dbe4;padding-bottom:6px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.cab .ci img,.cab .ci svg{height:clamp(90px,14vh,140px);width:auto;max-width:100%;object-fit:contain}
+.cab b{font-size:clamp(18px,1.6vw,22px)}.cab small{color:var(--soft);font-size:14px}
+.cab.seen small{color:var(--ok)}.cab.seen small::before{content:"✓ "}
+.cab.sel{border-color:var(--pink);box-shadow:0 0 0 4px rgba(240,112,143,.18)}
+.gd{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:18px 22px}
+.gd .pos{color:var(--pinkD);font-weight:700;margin:0}
+.gd h3{margin:0;font-size:clamp(26px,2.6vw,34px);font-weight:900}
+.gd p{margin:6px 0 0;font-size:19px;color:var(--soft)}
+.gh{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.gi{width:84px;height:84px;display:grid;place-items:center;background:#fff4f8;border-radius:20px;padding:8px}
+.gi img,.gi svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.gd dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:clamp(17px,1.45vw,20px)}
+.gd dt{font-weight:900;color:var(--pinkD);white-space:nowrap}.gd dd{margin:0}
+.cmp{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:8px;overflow-x:auto;margin-top:12px}
+.cmp table{width:100%;border-collapse:collapse;font-size:clamp(16px,1.35vw,19px)}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1.5px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead th{color:var(--pinkD);font-size:clamp(18px,1.5vw,21px)}
+.cmp tbody th{white-space:nowrap;color:var(--soft)}
+.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
+/* 衛生棉教室 */
+.desk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end;padding:26px 22px 18px;border-radius:30px;background:linear-gradient(180deg,#fff 0,#fff 62%,#f7e3d6 62%,#efd2c0 100%);border:2px solid var(--line)}
+.dk{text-align:center}.dk img,.dk .und{max-height:190px;width:auto;max-width:100%;display:block;margin:0 auto}.dk .und{width:80%}
+.dk p{margin:8px 0 0;font-weight:700;font-size:18px}
+.stp{display:grid;gap:10px}
+.sbar{display:flex;gap:8px;justify-content:center}
+.sb{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:900;font-size:19px}
+.sb.on{background:var(--pink);border-color:var(--pink);color:#fff}.sb.did{background:#e9f8f0;border-color:#9edcbc;color:var(--ok)}
+.sv{background:#fff;border:1.5px solid var(--line);border-radius:28px;padding:18px;min-height:300px;display:grid;place-items:center}
+.pic{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);width:100%}
+.pic .big{height:clamp(180px,32vh,300px);width:auto}
+.pic .und{width:auto;height:clamp(200px,36vh,330px);aspect-ratio:379/420}
+.pic .und .u{height:100%;width:100%}
+.arr{font-size:54px;color:var(--lav);font-weight:900}
+.peel{width:clamp(160px,22vw,260px);animation:peel 2.2s ease-in-out infinite}.peel img{width:100%}
+@keyframes peel{0%,20%{transform:translate(-30px,0) rotate(0)}70%,100%{transform:translate(10px,-24px) rotate(-14deg)}}
+.st2{text-align:center}.st2 b{font-size:clamp(24px,2.4vw,32px);font-weight:900}.st2 p{margin:4px 0 0;font-size:clamp(19px,1.7vw,23px)}
+.tch{display:grid;gap:12px}
+.tchh{text-align:center}.tchh h3{margin:6px 0 2px;font-size:clamp(30px,3.2vw,42px);font-weight:900}.tchh p{margin:0;font-size:clamp(18px,1.6vw,22px);color:var(--soft)}
+.tag{display:inline-block;padding:4px 16px;border-radius:999px;background:var(--lav);color:#fff;font-weight:900}
+.tg2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+.tbox{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:14px 16px}
+.tbox>b{font-size:20px}.tbox>b small{font-weight:500;color:var(--soft);font-size:15px}
+.mat{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:18px}
+.mat li{display:flex;align-items:center;gap:10px}.mat img{width:52px;height:52px;object-fit:contain}
+.chk{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.chk button{width:100%;display:grid;grid-template-columns:36px auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;font-weight:900;font-size:18px;cursor:default}
+.chk button span{width:32px;height:32px;border-radius:50%;background:var(--pinkL);color:var(--pinkD);display:grid;place-items:center}
+.chk button small{font-weight:500;color:var(--soft);font-size:15px}
+.chk.live button{cursor:pointer}
+.chk li.done button{background:#e9f8f0;border-color:#9edcbc}.chk li.done button span{background:var(--ok);color:#fff}
+.chk li.done button span{font-size:0}.chk li.done button span::after{content:"✓";font-size:18px}
+.tnote{background:var(--lavL);border-radius:16px;padding:8px 14px;font-size:16px}
+.tnote summary{cursor:pointer;font-weight:700;color:var(--lav)}.tnote ul{margin:6px 0 0;padding-left:20px}
+.btn.big{min-height:56px;font-size:19px;padding:6px 24px}
+.live-tag{color:var(--no);font-weight:900;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+/* 清潔與處理站 */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tb{min-height:46px;padding:4px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700}
+.tb.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.when{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wc{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:18px;text-align:center}
+.wc svg{width:clamp(70px,9vw,110px);height:auto}.wc b{display:block;font-size:clamp(22px,2vw,26px);margin-top:6px}.wc p{margin:4px 0 0;font-size:clamp(17px,1.5vw,20px);color:var(--soft)}
+.flow{display:flex;align-items:center;gap:8px}
+.fc{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:12px;text-align:center;position:relative}
+.fc img{height:clamp(90px,14vh,140px);width:auto;max-width:100%;object-fit:contain}
+.fc p{margin:6px 0 0;font-weight:700;font-size:clamp(16px,1.4vw,19px)}
+.fn{position:absolute;left:10px;top:10px;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;font-weight:900;display:grid;place-items:center}
+.fa{font-size:30px;color:var(--lav);font-weight:900}
+.nope{margin-top:14px;display:flex;align-items:center;gap:18px;padding:14px 22px;border-radius:24px;background:#fff0f2;border:3px solid var(--no)}
+.nope b{font-size:clamp(24px,2.4vw,32px);color:var(--no);font-weight:900}.nope p{margin:4px 0 0;font-size:clamp(17px,1.5vw,20px)}
+.nt{position:relative;width:clamp(80px,9vw,110px);flex:none}.nt img{width:100%}
+.nt .x{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(70px,8vw,100px);color:var(--no);font-weight:900;text-shadow:0 0 0 #fff,3px 3px 0 #fff,-3px -3px 0 #fff}
+.wash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.wsh{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:28px;padding:20px}
+.wsh .sink{width:100%;height:auto}.wsh .hands{position:absolute;width:46%;left:27%;top:14%;animation:scrub 1s ease-in-out infinite alternate}
+@keyframes scrub{to{transform:translateX(10px) rotate(4deg)}}
+.bb{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfe9fb);border:2px solid #9fd0f0;animation:rise 2.6s ease-in infinite}
+.b1{width:28px;height:28px;left:24%;top:30%}.b2{width:20px;height:20px;left:70%;top:24%;animation-delay:.8s}.b3{width:34px;height:34px;left:58%;top:40%;animation-delay:1.5s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-90px);opacity:0}}
+.wt{font-size:clamp(28px,3vw,38px);font-weight:900}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.slot{min-height:110px;border-radius:20px;border:3px dashed #d6c6f6;background:#fff;display:flex;flex-direction:column;align-items:center;padding:8px;gap:6px}
+.slot .sn{width:34px;height:34px;border-radius:50%;background:var(--lavL);color:var(--lav);font-weight:900;display:grid;place-items:center}
+.slot .sc{flex:1;width:100%;display:grid;place-items:center}
+.slot.hot{border-color:var(--lav);background:#f6f1ff}
+.slot.good{border:3px solid var(--ok);background:#effaf4}.slot.good .sn{background:var(--ok);color:#fff}
+.slot.bad{border:3px solid var(--no);background:#fff3f5}
+.pool{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;min-height:64px}
+.oc{min-height:60px;padding:6px 18px;border-radius:16px;border:2px solid #f3a7bd;background:#fff;font-weight:900;font-size:clamp(17px,1.5vw,20px);touch-action:none;user-select:none;box-shadow:0 8px 16px -12px rgba(192,80,126,.6)}
+.slot .oc{width:100%;padding:6px 8px}
+/* 小包包 */
+.bagz{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:center}
+.bagw{padding-top:70px}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.it{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 14px;border-radius:20px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:clamp(17px,1.5vw,20px);text-align:left}
+.ii{width:56px;height:56px;flex:none;display:grid;place-items:center}.ii img,.ii svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.it[aria-pressed=true]{border-color:var(--pink);background:var(--pinkL)}
+.it[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--pinkD);font-size:22px}
+.bagw{position:relative;text-align:center}
+.bagw>.art{width:100%;max-width:360px;height:auto;margin:0 auto}
+.bagw>.art.bump{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.05) rotate(-2deg)}}
+.bagin{position:absolute;left:14%;right:22%;top:-18%;height:44%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px;z-index:0}
+.bagw>.art{position:relative;z-index:1}
+.bi{width:28%;max-width:100px;margin:0 -3%;animation:drop .4s ease both}.bi img,.bi svg{width:100%;height:auto}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.dcard.list{text-align:left}.dcard.list h3{text-align:center}
+.dcard.list ul{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dcard.list li{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:6px 10px;font-weight:700}
+.li{width:40px;height:40px;display:grid;place-items:center}.li img,.li svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.help{background:var(--lavL);border-radius:14px;padding:10px 14px;font-size:18px;color:var(--ink)}
+.tfb.ans button{width:auto;min-width:96px;padding:0 18px;font-size:21px}
+.tfb.ans button.pick{background:var(--ok);color:#fff;border-color:var(--ok)}
+@media(max-width:860px){.hub,.shop,.tg2,.wash,.bagz{grid-template-columns:minmax(0,1fr)}.mis{grid-template-columns:72px minmax(0,1fr)}.mis .ms{grid-column:1/-1;text-align:right}.mi{width:72px;height:72px;padding:6px;border-radius:16px}
+ .desk{grid-template-columns:repeat(2,minmax(0,1fr))}.when{grid-template-columns:minmax(0,1fr)}.flow{flex-direction:column}.fa{transform:rotate(90deg)}.slots{grid-template-columns:minmax(0,1fr)}.slot{min-height:64px;flex-direction:row}.items{grid-template-columns:minmax(0,1fr)}.dcard.list ul{grid-template-columns:minmax(0,1fr)}.pic .und{height:200px}.pic .big{height:150px}}
+
+/* ===== (舒緩星樣式已移除) */
+/* ===== 迷霧星 ===== */
+.mi .art{width:auto;height:100%;max-width:100%}
+.scene{position:relative}
+.fog{position:absolute;inset:-20px -40px auto;height:220px;pointer-events:none;z-index:-1}
+.fog i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(201,183,240,.55),transparent);filter:blur(4px);animation:drift 14s ease-in-out infinite alternate}
+.fog i:nth-child(1){width:420px;height:160px;left:-40px;top:10px}.fog i:nth-child(2){width:360px;height:140px;right:0;top:40px;animation-delay:-5s}.fog i:nth-child(3){width:300px;height:120px;left:40%;top:-10px;animation-delay:-9s}
+@keyframes drift{to{transform:translateX(60px)}}
+.center{text-align:center}
+.wall{position:relative;min-height:clamp(220px,36vh,340px);border-radius:28px;background:linear-gradient(160deg,#f6f1ff,#ffeef4);border:2px dashed #cdb9f2;overflow:hidden}
+.wall .ph{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--soft);font-size:18px;text-align:center;padding:20px}
+.wd{position:absolute;left:var(--x);top:var(--y);transform:translate(-10%,-50%);background:#fff;border:2px solid #d9c6f6;border-radius:999px;padding:4px 16px;font-weight:900;color:var(--ink);box-shadow:0 8px 16px -12px rgba(120,70,140,.6);white-space:nowrap;animation:popin .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d)}
+.wd:nth-child(3n){background:#ffe1ea;border-color:#f6b5c8}.wd:nth-child(3n+1){background:#fff6d6;border-color:#f3d57a}
+@keyframes popin{from{transform:translate(-10%,-50%) scale(.3);opacity:0}}
+.wf{display:flex;gap:10px;margin-top:12px}
+.wf input{flex:1;min-height:56px;border-radius:16px;border:2px solid var(--line);padding:6px 16px;font:700 20px "Noto Sans TC",sans-serif;color:var(--ink);background:#fff}
+.wf input:focus{outline:3px solid var(--lav);outline-offset:1px}
+.bubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:10px}
+.bub2{position:relative;min-height:110px;border-radius:40px 40px 40px 10px;border:3px solid #cdb9f2;background:#fff;font-size:clamp(24px,2.6vw,34px);font-weight:900;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:popin .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d);transition:transform .2s}
+.bub2:nth-child(even){border-radius:40px 40px 10px 40px;border-color:#f6b5c8}
+.bub2:hover{transform:scale(1.03)}
+.bub2.pop{background:var(--lavL);animation:boing .5s ease}.bub2.pop small{font-size:16px;color:var(--lav)}
+@keyframes boing{30%{transform:scale(1.12)}60%{transform:scale(.96)}}
+.core{background:#fff;border:2px solid #cdb9f2;border-radius:24px;padding:16px 22px;font-size:clamp(21px,2vw,27px);font-weight:900;line-height:1.45;margin-bottom:14px}
+.whys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.whys.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.think{text-align:center;padding:26px 20px;border-radius:26px;background:#faf7ff;border:2px dashed #cdb9f2}.think p{margin:0 0 14px;font-size:clamp(20px,1.8vw,24px);font-weight:700;color:var(--soft)}
+.whys .why{animation:popin2 .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d,0s)}@keyframes popin2{from{transform:scale(.6);opacity:0}}
+.why{min-height:120px;border-radius:22px;border:2px solid var(--line);background:#fff;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:transform .2s}
+.why b{font-size:clamp(19px,1.7vw,23px)}.why small{color:var(--lav);font-weight:700}
+.why span{font-size:clamp(17px,1.5vw,20px);color:var(--soft);animation:fin .4s ease both}
+.why.open{border-color:#cdb9f2;background:#faf7ff}
+.truth{margin-top:14px;padding:14px 20px;border-radius:22px;background:linear-gradient(135deg,#8f6fd6,#c0507e);color:#fff;font-weight:900;font-size:clamp(20px,1.9vw,26px);text-align:center;animation:fin .5s ease both}
+.qnum{display:flex;align-items:center;gap:6px;margin-bottom:10px}.qnum i{width:28px;height:8px;border-radius:8px;background:#e7def8}.qnum i.did{background:var(--lav)}.qnum i.on{background:var(--pink)}
+.qnum span{margin-left:8px;color:var(--soft);font-weight:700}
+.mcard{position:relative;min-height:160px;display:grid;place-items:center;text-align:center;border-radius:30px;background:#fff;border:3px solid #cdb9f2;padding:20px}
+.mcard p{margin:0;font-size:clamp(28px,3.2vw,44px);font-weight:900;line-height:1.3}
+.mcard.ok{border-color:var(--ok);background:#f2fbf6}.mcard.ng{border-color:#f2b3bf;background:#fff7f8}
+.spark i{position:absolute;width:22px;height:22px;background:#ffd24d;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:sp 1s ease-out both}
+.spark i:nth-child(1){left:10%;top:20%}.spark i:nth-child(2){left:88%;top:16%;animation-delay:.1s}.spark i:nth-child(3){left:20%;top:78%;animation-delay:.2s}.spark i:nth-child(4){left:80%;top:76%;animation-delay:.15s}.spark i:nth-child(5){left:50%;top:6%;animation-delay:.05s}
+@keyframes sp{from{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1.5) rotate(90deg);opacity:1}to{transform:scale(1) rotate(180deg);opacity:.9}}
+.tm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.tmb{min-height:84px;border-radius:24px;border:3px solid;font-size:clamp(26px,2.8vw,36px);font-weight:900;background:#fff;transition:transform .15s}
+.tmb:not([disabled]):hover{transform:translateY(-3px)}
+.tmb.t{border-color:#9edcbc;color:var(--ok)}.tmb.m{border-color:#cdb9f2;color:var(--lav)}
+.tmb[disabled]{opacity:.45}.tmb.right{opacity:1;color:#fff;background:var(--ok);border-color:var(--ok)}.tmb.wrong{opacity:1;background:#fff0f2;border-color:var(--no);color:var(--no)}
+.expl{margin-top:14px;padding:12px 18px;border-radius:20px;font-size:clamp(18px,1.6vw,22px);animation:fin .4s ease both}
+.expl.ok{background:#effaf4}.expl.ng{background:#fff6e8}.expl b{display:block;margin-bottom:2px}
+.win,.wip{text-align:center;padding:30px 20px;background:#fff;border-radius:30px;border:2px solid #cdb9f2}
+.win .wst,.wip .wst{display:block;width:140px;margin:0 auto}.win b,.wip b{display:block;font-size:clamp(30px,3.4vw,44px);font-weight:900;margin-top:8px}.win p,.wip p{color:var(--soft);font-size:20px;margin:6px 0 0}
+.adw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.adbox{position:relative;max-width:440px;width:100%;justify-self:center}.adsvg{border-radius:24px;border:2px solid var(--line)}.adsvg{width:100%;height:auto;display:block}
+.clue{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;border:4px solid #fff;background:var(--lav);color:#fff;font-weight:900;font-size:24px;box-shadow:0 0 0 0 rgba(143,111,214,.6);animation:ping 1.8s infinite}
+.clue.got{background:var(--ok);animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 16px rgba(143,111,214,0)}}
+.clist{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:14px 16px;font-size:clamp(16px,1.4vw,19px)}
+.clist>b{font-size:20px}.clist p{margin:8px 0 0;color:#c9bfdc}.clist p.got{color:var(--ink);animation:fin .4s ease both}.clist p.got b{color:var(--lav)}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.idea{min-height:62px;border-radius:18px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:clamp(18px,1.6vw,22px);text-align:left;padding:8px 16px}
+.idea.on{border-color:var(--lav);background:var(--lavL)}.idea.on::before{content:"✓ ";color:var(--lav)}
+.idea.right{border-color:var(--ok);background:#effaf4}.idea.wrong{border-color:var(--no);background:#fff0f2;text-decoration:line-through}.idea.dim{opacity:.45}
+.decl{background:#fff;border:3px solid #cdb9f2;border-radius:28px;padding:22px;text-align:center}
+.decl p{margin:0;font-size:clamp(24px,2.6vw,34px);font-weight:900;line-height:1.8}
+.blank{display:inline-block;min-width:5em;margin:0 6px;border-bottom:4px dashed #cdb9f2;color:#c9bfdc}
+.blank.fill{color:var(--pinkD);border-bottom-style:solid;border-color:var(--pink)}
+.wsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.wsel>b{font-size:19px;min-width:5em}
+.wc2{min-height:52px;padding:4px 20px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:19px}
+.wc2.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.decard{position:relative;overflow:hidden;background:linear-gradient(160deg,#fff,#f6f1ff 60%,#ffeef4)}
+.decard .dt{display:inline-block;padding:4px 16px;border-radius:999px;background:var(--lav);color:#fff;font-weight:900;margin:0 0 10px}
+.decard .dq{font-size:clamp(26px,3vw,36px);font-weight:900;line-height:1.6;color:var(--ink);margin:0 0 8px}.decard .dq b{color:var(--pinkD)}
+.decard .ds{color:var(--lav);font-weight:700}
+.conf i{position:absolute;top:-10px;width:10px;height:16px;border-radius:3px;animation:fall 2.4s ease-in both}
+.conf i:nth-child(odd){background:#ffd24d}.conf i:nth-child(even){background:#f58aa6}.conf i:nth-child(3n){background:#b9a0ea}
+.conf i:nth-child(1){left:3%;animation-delay:0.00s}.conf i:nth-child(2){left:10%;animation-delay:0.12s}.conf i:nth-child(3){left:17%;animation-delay:0.24s}.conf i:nth-child(4){left:24%;animation-delay:0.36s}.conf i:nth-child(5){left:31%;animation-delay:0.48s}.conf i:nth-child(6){left:38%;animation-delay:0.60s}.conf i:nth-child(7){left:45%;animation-delay:0.72s}.conf i:nth-child(8){left:52%;animation-delay:0.00s}.conf i:nth-child(9){left:59%;animation-delay:0.12s}.conf i:nth-child(10){left:66%;animation-delay:0.24s}.conf i:nth-child(11){left:73%;animation-delay:0.36s}.conf i:nth-child(12){left:80%;animation-delay:0.48s}.conf i:nth-child(13){left:87%;animation-delay:0.60s}.conf i:nth-child(14){left:94%;animation-delay:0.72s}
+@keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:0}}
+@media(max-width:860px){.whys,.whys.three,.ideas,.adw,.bubs{grid-template-columns:minmax(0,1fr)}.tm{gap:10px}.wsel>b{width:100%}}
+
+.wx2{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px;align-items:start}
+.wmap{width:100%;height:auto;display:block;border-radius:24px;border:2px solid var(--line)}
+.pin{cursor:pointer}.pin .pr{fill:rgba(255,255,255,.6);stroke:#fff;stroke-width:2;animation:pinp 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pinp{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+.pin.seen .pr{animation:none;opacity:0}.pin:focus{outline:none}.pin:focus-visible path{stroke:#8f6fd6;stroke-width:5}
+.pt{font:900 22px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5px}
+.story{background:#fff;border:2px solid #cdb9f2;border-radius:24px;padding:14px 18px;animation:fin .4s ease both}
+.story.empty{display:grid;place-items:center;text-align:center;min-height:220px;border-style:dashed}.story.empty b{font-size:22px}.story.empty p{color:var(--soft);margin:4px 0 0}
+.sh{display:flex;align-items:center;gap:10px}.sh h3{margin:0;font-size:clamp(21px,2vw,27px);font-weight:900}.flag{width:16px;height:16px;border-radius:50%;flex:none}
+.story ul{margin:8px 0;padding-left:22px;font-size:clamp(16px,1.4vw,19px)}.story li{margin:3px 0}
+.snote{margin:0;padding:8px 12px;border-radius:14px;background:var(--lavL);font-size:clamp(15px,1.3vw,17px)}
+.sq{margin:12px 0 8px;font-weight:900;font-size:clamp(18px,1.6vw,22px)}
+.sopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.so{min-height:50px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:clamp(16px,1.4vw,19px);padding:4px 10px}
+.so.picked{border-color:var(--lav);background:var(--lavL)}.so.right{border-color:var(--ok);background:#effaf4;color:var(--ok);font-weight:900}
+.sfb{margin:8px 0 0;font-size:clamp(16px,1.4vw,19px)}.sfb b{color:var(--ok)}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:8px;font-size:15px;color:var(--soft);font-weight:700}.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}.legend .lm{background:#f58aa6;box-shadow:0 0 0 3px #ffd24d}.legend .lb{background:#fff;border:2px dashed #9b8bb8}
+.pin.main path{stroke:#ffd24d;stroke-width:4}.pin.bonus{opacity:.92}.pin.bonus .pr{animation:none;opacity:0}
+.kind{margin-left:auto;font-size:14px;font-weight:900;padding:2px 10px;border-radius:999px;background:#fff1c9;color:#b7791f;white-space:nowrap}.story.main .kind{background:#ffe1ea;color:var(--pinkD)}
+.bonusbar{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;border-radius:20px;background:#fff6e0;border:2px dashed #f2b84a;font-weight:700}
+.bonushead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.reflect{margin-top:12px;background:#fff;border:2px solid #9edcbc;border-radius:22px;padding:6px 18px 14px}
+.rlist{margin:4px 0 0;padding-left:22px;font-size:clamp(17px,1.5vw,20px);font-weight:700}.rlist li{animation:fin .4s ease both}
+.clear{position:relative;height:170px;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#2e2350,#6a4fa8 60%,#c9a8ef);margin-bottom:14px;display:grid;place-items:center}
+.clear>p{position:relative;z-index:3;margin:0;color:#fff;font-weight:900;font-size:clamp(24px,2.6vw,34px);text-shadow:0 2px 12px rgba(0,0,0,.3);animation:fin 1s 1.6s ease both}
+.cplanet{position:absolute;width:120px;height:120px;border-radius:50%;left:calc(50% - 60px);top:20px;background:radial-gradient(circle at 34% 30%,#fff 0,#e2d6fa 30%,#b9a0ea 70%);box-shadow:0 0 60px 20px rgba(255,240,200,.6);animation:shine 2.4s ease both}
+@keyframes shine{from{filter:brightness(.4) blur(4px)}to{filter:none}}
+.cfog i{position:absolute;z-index:2;width:60%;height:120%;top:-10%;border-radius:50%;background:radial-gradient(closest-side,rgba(230,220,250,.95),rgba(230,220,250,0));animation:part 2.4s ease-in both}
+.cfog i:nth-child(1){left:-10%;--dx:-80%}.cfog i:nth-child(2){left:20%;--dx:-120%}.cfog i:nth-child(3){left:40%;--dx:120%}.cfog i:nth-child(4){left:60%;--dx:80%}
+@keyframes part{to{transform:translateX(var(--dx));opacity:0}}
+.cstar{position:absolute;width:10px;height:10px;background:#fff7c2;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:tw 2s ease-in-out infinite,fin 1s 1.2s both}
+.cstar:nth-of-type(1){left:6%;top:10%;animation-delay:0.0s,1.2s}.cstar:nth-of-type(2){left:17%;top:33%;animation-delay:0.3s,1.2s}.cstar:nth-of-type(3){left:28%;top:56%;animation-delay:0.6s,1.2s}.cstar:nth-of-type(4){left:39%;top:79%;animation-delay:0.9s,1.2s}.cstar:nth-of-type(5){left:50%;top:22%;animation-delay:1.2s,1.2s}.cstar:nth-of-type(6){left:61%;top:45%;animation-delay:0.0s,1.2s}.cstar:nth-of-type(7){left:72%;top:68%;animation-delay:0.3s,1.2s}.cstar:nth-of-type(8){left:83%;top:11%;animation-delay:0.6s,1.2s}.cstar:nth-of-type(9){left:0%;top:34%;animation-delay:0.9s,1.2s}
+@keyframes tw{50%{transform:scale(1.6);opacity:.6}}
+@media(max-width:860px){.wx2,.sopts{grid-template-columns:minmax(0,1fr)}}
+
+@media(max-width:860px){body{overflow:auto}.app{height:auto;min-height:100%}.mid{grid-template-columns:minmax(0,1fr)}.guide{order:2;position:sticky;bottom:0;z-index:5;padding:8px;background:linear-gradient(180deg,transparent,var(--bg) 30%)}.guide .planet,.guide .ring,.guide .cat{display:none}.bub::after{display:none}.say{min-height:0}.two,.cyc,.match{grid-template-columns:minmax(0,1fr)}.st em{display:none}.ttl span{display:none}
+.drops,.pads{gap:8px}.drop{min-height:0;padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== 平權星 ===== */
+.eqglow{position:absolute;inset:-20px -40px auto;height:200px;pointer-events:none;z-index:-1}
+.eqglow i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,126,.45),transparent);filter:blur(4px);animation:drift 14s ease-in-out infinite alternate}
+.eqglow i:nth-child(1){width:420px;height:160px;left:-40px;top:10px}.eqglow i:nth-child(2){width:360px;height:140px;right:0;top:40px;animation-delay:-5s;background:radial-gradient(closest-side,rgba(158,220,188,.4),transparent)}.eqglow i:nth-child(3){width:300px;height:120px;left:40%;top:-10px;animation-delay:-9s;background:radial-gradient(closest-side,rgba(246,181,200,.45),transparent)}
+.scards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.scard{position:relative;min-height:150px;border-radius:26px;border:2px solid var(--line);background:#fff;padding:14px 18px;text-align:left;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;align-items:center;box-shadow:0 10px 22px -18px rgba(120,70,140,.6);transition:transform .15s,border-color .2s;align-content:center;animation:popin2 .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d,0s)}
+.scard *{text-align:left}.scard:hover{transform:translateY(-2px);border-color:#f3a7bd}
+.scard img{width:72px;height:72px;border-radius:50%;background:#fff3f6;object-fit:cover;grid-row:1/3}
+.scard b{font-size:clamp(20px,1.8vw,25px);font-weight:900}.scard small{color:var(--pinkD);font-weight:700}
+.scard.open{grid-template-columns:72px minmax(0,1fr);border-color:#f6b5c8;background:#fff8fa}
+.scard .st2{grid-column:1/-1;margin:6px 0 0;font-size:clamp(17px,1.5vw,20px);line-height:1.55;animation:fin .4s ease both}
+.scard .sq2{grid-column:1/-1;margin:4px 0 0;padding:8px 12px;border-radius:14px;background:var(--lavL);font-weight:900;font-size:clamp(17px,1.5vw,20px);animation:fin .4s .1s ease both}
+.tmb.f{border-color:#9edcbc;color:var(--ok)}.tmb.u{border-color:#f2b3bf;color:var(--no)}.tmb.f.right,.tmb.u.right{color:#fff}.tmb.f.wrong,.tmb.u.wrong{color:var(--no)}
+.jlabel{display:inline-block;margin-bottom:8px;padding:2px 14px;border-radius:999px;background:var(--pinkL);color:var(--pinkD);font-weight:900;font-size:16px}
+.mcard.sm p{font-size:clamp(24px,2.6vw,34px)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.sum div{background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px;text-align:center;font-weight:900;font-size:clamp(18px,1.6vw,22px);animation:popin2 .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d,0s)}
+.sum div span{display:block;font-size:34px;line-height:1.2}
+.story2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.tale{background:#fff;border:2px solid #f6b5c8;border-radius:26px;padding:16px 20px;font-size:clamp(19px,1.7vw,23px);font-weight:700;line-height:1.6}
+.tale .who2{display:inline-block;padding:2px 12px;border-radius:999px;background:#fff1c9;color:#b7791f;font-size:16px;margin-bottom:6px}
+.chips{display:grid;gap:8px}
+.chip{min-height:50px;border-radius:16px;border:2px dashed #cdb9f2;background:#faf7ff;font-weight:700;font-size:clamp(17px,1.5vw,20px);text-align:left;padding:6px 14px;color:var(--soft)}
+.chip.on{border-style:solid;border-color:#f6b5c8;background:#fff;color:var(--ink);animation:popin2 .4s cubic-bezier(.2,1.6,.4,1) both}
+.chip.on::before{content:"！";color:var(--pinkD);font-weight:900}
+.def{margin-top:14px;background:linear-gradient(135deg,#fff,#fff6e0);border:2px solid #f3d57a;border-radius:24px;padding:14px 20px;animation:fin .5s ease both}
+.def b{display:block;font-size:clamp(22px,2.2vw,28px);font-weight:900;color:#b7791f}.def p{margin:4px 0 0;font-size:clamp(18px,1.6vw,21px)}
+.sbox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.itm{position:relative;border-radius:22px;border:2px solid var(--line);background:#fff;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:900;font-size:clamp(15px,1.3vw,18px);transition:transform .15s}
+.itm:hover{transform:translateY(-2px)}
+.itm .ib{height:72px;width:100%;display:grid;place-items:center;overflow:hidden}.itm .ib img,.itm .ib svg,.itm .ib .art{height:72px!important;width:auto!important;max-width:100%!important}
+.itm.on{border-color:var(--ok);background:#f2fbf6}.itm.on::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--ok)}
+.itm.cur{outline:4px solid rgba(240,112,143,.4);outline-offset:2px}
+.icard{background:#fff;border:2px solid #f6b5c8;border-radius:24px;padding:16px 20px;min-height:200px;animation:fin .4s ease both}
+.icard.empty{display:grid;place-items:center;text-align:center;border-style:dashed;color:var(--soft)}
+.icard .ih{display:flex;align-items:center;gap:12px}.icard .ih .ib{height:70px;width:70px;flex:none;display:grid;place-items:center}.icard .ih img,.icard .ih svg,.icard .ih .art{height:70px!important;width:auto!important;max-width:70px!important}
+.icard h3{margin:0;font-size:clamp(22px,2vw,28px);font-weight:900}.icard p{margin:10px 0 0;font-size:clamp(18px,1.6vw,22px)}
+.boxbar{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:900;color:var(--soft)}.boxbar img{height:46px!important;width:auto!important}
+.fixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fix{min-height:58px;border-radius:18px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:clamp(17px,1.5vw,21px);text-align:left;padding:8px 14px;display:flex;gap:10px;align-items:center}
+.fix i{font-style:normal;width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff1c9;color:#b7791f}
+.fix.on{border-color:#9edcbc;background:#f2fbf6}.fix.on i{background:var(--ok);color:#fff}
+.place{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.pmeta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:8px 0;font-size:clamp(15px,1.3vw,18px)}
+.pmeta dt{font-weight:900;color:var(--pinkD);white-space:nowrap}.pmeta dd{margin:0}
+.ptype{margin-left:auto;font-size:14px;font-weight:900;padding:2px 10px;border-radius:999px;background:#e3f2fb;color:#2f6f99;white-space:nowrap}
+.src{display:block;margin-top:8px;font-size:14px;color:var(--soft)}.src a{color:#2f6f99;word-break:break-all}
+.idea2{margin:8px 0 0;padding-left:22px;font-size:clamp(16px,1.4vw,19px);font-weight:700}.idea2 li{animation:fin .4s ease both}
+.wx2.pol{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.pin.lead line{stroke:#6b4a3e;stroke-width:2.5;stroke-dasharray:4 4}
+.mt2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px 18px;align-items:start}
+.mt2 h4{margin:0 0 6px;font-size:18px;color:var(--soft)}
+.mcol{display:grid;gap:10px}
+.mp{min-height:64px;border-radius:18px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:clamp(17px,1.5vw,21px);text-align:left;padding:8px 14px;transition:transform .15s}
+.mp.sel{border-color:var(--lav);background:var(--lavL);transform:scale(1.02)}
+.mp.done{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);cursor:default}
+.mp.done::before{content:attr(data-n) " ";display:inline-grid;place-items:center;width:28px;height:28px;margin-right:6px;border-radius:50%;background:var(--c);color:#fff;font-size:15px;vertical-align:1px}
+.mp.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pk{border-radius:24px;border:2px solid var(--line);background:#fff;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:clamp(17px,1.5vw,21px);transition:transform .15s}
+.pk:hover{transform:translateY(-3px)}.pk span{font-size:44px;line-height:1.1}
+.si{display:block;margin:0 auto}.si .art{display:block;width:auto!important;height:100%!important;max-width:100%!important;margin:0 auto}.sum .si{height:clamp(100px,15vh,150px)}.pk .si{height:clamp(90px,13vh,130px)}.mine .si{height:84px;flex:none;margin:0}.mine .si .art{margin:0}
+.pk.on{border-color:var(--pink);background:var(--pinkL)}
+.mine{margin-top:14px;display:flex;align-items:center;gap:16px;background:#fff;border:3px solid #f6b5c8;border-radius:26px;padding:14px 20px;animation:popin2 .45s cubic-bezier(.2,1.6,.4,1) both}
+.mine span{font-size:52px}.mine b{display:block;font-size:clamp(22px,2.2vw,28px)}.mine p{margin:2px 0 0;color:var(--soft);font-size:clamp(17px,1.5vw,20px)}
+.school{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.smap{width:100%;height:auto;display:block;border-radius:24px;border:2px solid var(--line);background:#fffdf6}
+.zone2{cursor:pointer}.zone2 rect{stroke:#6b4a3e;stroke-width:3;transition:filter .2s}.zone2:hover rect{filter:brightness(.97)}
+.zone2.cur rect{stroke:#f0708f;stroke-width:6}.zone2 text{font:900 22px "Noto Sans TC",sans-serif;fill:#3E2F55}
+.zone2 .zc{fill:var(--ok)}.zone2 .zt{font-size:16px;fill:#fff}
+.zone2:focus{outline:none}.zone2:focus-visible rect{stroke:#8f6fd6;stroke-width:6}
+.zp{background:#fff;border:2px solid #f6b5c8;border-radius:24px;padding:14px 18px;animation:fin .4s ease both}
+.zp.empty{display:grid;place-items:center;text-align:center;min-height:200px;border-style:dashed;color:var(--soft)}
+.zp h3{margin:0 0 8px;font-size:clamp(22px,2vw,28px);font-weight:900}
+.zo{display:grid;gap:8px}
+.zop{min-height:54px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:clamp(16px,1.4vw,19px);text-align:left;padding:6px 12px;display:flex;align-items:center;gap:10px}
+.zop i{font-style:normal;width:28px;height:28px;flex:none;border-radius:8px;border:2px solid #cdb9f2;display:grid;place-items:center;color:#fff}
+.zop.on{border-color:#9edcbc;background:#f2fbf6}.zop.on i{background:var(--ok);border-color:var(--ok)}
+.zcount{margin-top:10px;font-weight:900;color:var(--soft)}
+.scard2{background:linear-gradient(160deg,#fff,#fff6e0 55%,#eafaf2)}
+.scard2 .dt{display:inline-block;padding:4px 16px;border-radius:999px;background:var(--ok);color:#fff;font-weight:900;margin:0 0 10px}
+.scard2 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;text-align:left;margin:0 auto 14px;max-width:520px;font-size:clamp(16px,1.4vw,19px)}
+.scard2 dt{font-weight:900;color:var(--pinkD);white-space:nowrap}.scard2 dd{margin:0;color:var(--ink);font-weight:700}
+.clear.eq{background:linear-gradient(180deg,#5a3f7a,#d27aa0 60%,#ffd77e)}
+.clear.eq .cplanet{background:radial-gradient(circle at 34% 30%,#fff 0,#fff1c9 30%,#ffd77e 70%)}
+.hearts i{position:absolute;z-index:2;bottom:-20px;width:18px;height:18px;background:#ff9fb8;transform:rotate(45deg);animation:rise 2.6s ease-out both}
+.hearts i::before,.hearts i::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:inherit}.hearts i::before{left:-9px}.hearts i::after{top:-9px}
+.hearts i:nth-child(1){left:12%;animation-delay:.4s}.hearts i:nth-child(2){left:30%;animation-delay:.9s;background:#ffd77e}.hearts i:nth-child(3){left:70%;animation-delay:.6s}.hearts i:nth-child(4){left:86%;animation-delay:1.1s;background:#9edcbc}.hearts i:nth-child(5){left:52%;animation-delay:1.4s;background:#b9a0ea}
+@keyframes rise{from{transform:translateY(0) rotate(45deg) scale(.6);opacity:0}30%{opacity:1}to{transform:translateY(-160px) rotate(45deg) scale(1);opacity:0}}
+@media(max-width:860px){.wx2.pol{grid-template-columns:minmax(0,1fr)}.scards,.story2,.sbox,.fixes,.place,.mt2,.school,.sum{grid-template-columns:minmax(0,1fr)}.picks{grid-template-columns:repeat(2,minmax(0,1fr))}.items{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="home" data-home href="../index.html">← 回到宇宙</a>
+    <div class="ttl"><b>平權星</b><span>月經貧窮與制度</span></div>
+    <nav class="steps" id="steps" aria-label="探索站點"></nav>
+    <button class="arw" id="fs" aria-label="全螢幕" title="全螢幕">⛶</button>
+    <button class="arw" id="prev" aria-label="上一站">◀</button>
+    <button class="arw" id="nextSt" aria-label="下一站">▶</button>
+  </header>
+  <div class="mid">
+    <aside class="guide">
+      <div class="planet" id="planet" aria-hidden="true"></div><div class="ring" aria-hidden="true"></div>
+      <div class="bub" aria-live="polite" title="點畫面空白處也可以換下一句">
+        <div class="bh"><div class="ava" id="ava"><img id="avaImg" src="cat/expr_happy.webp" alt=""></div><div class="who" id="who"></div></div>
+        <p class="say" id="say"></p>
+        <button class="adv" id="adv">下一句 ▶</button>
+      </div>
+      <img class="cat" id="cat" src="cat/act_idle.webp" alt="">
+    </aside>
+    <main class="stage" id="stage"></main>
+  </div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const IMG = n => `cat/${n}.webp`;
+const CAT_NAME = '露娜';
+['act_idle','act_wave','act_point','act_read','act_cheer','act_think','talk1','talk2','talk4','expr_happy','expr_laugh','expr_surprised','expr_think','expr_wink','expr_serious','expr_confused','expr_touched','expr_cheer','an_full'].forEach(n => { const i = new Image(); i.src = IMG(n); });
+
+/* ===== 黑貓對話系統 ===== */
+const D = { q: [], i: 0, typing: false, timer: 0, mouth: 0, done: null };
+const cat = $('#cat');
+function pose(p) { cat.classList.remove('an'); const src = IMG(p === 'talk' ? 'talk1' : 'act_' + p); if (!cat.src.endsWith(src)) { cat.src = src; cat.classList.remove('pop'); void cat.offsetWidth; cat.classList.add('pop'); } }
+function show(line) {
+  const [who, text, p = 'talk', e = 'happy'] = line;
+  const an = who === 'an';
+  $('#who').textContent = an ? '小安' : CAT_NAME; $('#who').classList.toggle('an', an);
+  $('#ava').classList.toggle('an', an); $('#avaImg').src = an ? IMG('an_' + (line[3] || 'happy')) : IMG('expr_' + e);
+  if (!an) { cat.classList.remove('an'); pose(p); } else { cat.src = IMG('an_full'); cat.classList.add('an'); cat.classList.remove('pop'); void cat.offsetWidth; cat.classList.add('pop'); }
+  clearInterval(D.timer); clearInterval(D.mouth);
+  const el = $('#say'); el.textContent = ''; D.full = text; D.typing = true; let k = 0;
+  if (!an && p === 'talk') { let o = 0; D.mouth = setInterval(() => { o ^= 1; cat.src = IMG(o ? 'talk2' : 'talk1'); }, 150); }
+  D.timer = setInterval(() => { k += 1; el.textContent = text.slice(0, k); if (k >= text.length) finishType(); }, 42);
+}
+function finishType() { clearInterval(D.timer); clearInterval(D.mouth); $('#say').textContent = D.full; D.typing = false;
+  if (cat.src.includes('talk2')) cat.src = IMG('talk1'); updAdv(); }
+
+function say(lines, done) { D.q = lines; D.i = 0; D.done = done || null; show(D.q[0]); updAdv(); }
+function updAdv() { typeof placeBub === 'function' && requestAnimationFrame(placeBub); const more = D.i < D.q.length - 1; const b = $('#adv'); b.disabled = !D.typing && !more && !D.done; b.textContent = D.typing ? '略過 ▶▶' : '下一句 ▶'; }
+function advance() {
+  if (D.typing) return finishType();
+  if (D.i < D.q.length - 1) { D.i++; show(D.q[D.i]); }
+  else if (D.done) { const f = D.done; D.done = null; f(); }
+  updAdv();
+}
+$('#adv').onclick = advance;
+/* 說話泡泡放在星球圓圈上方，不擋住圓圈 */
+const placeBub = () => {
+  const g = $('.guide'), b = $('.bub'), p = $('#planet'), c = $('#cat'); if (!g || !b || !p || !c) return;
+  if (getComputedStyle(p).display === 'none') { b.style.marginBottom = ''; return; }
+  b.style.marginBottom = '22px';
+  const gr = g.getBoundingClientRect(), pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const want = cr.top - pr.top + 16, room = br.top - gr.top - 10 + 22;
+  b.style.marginBottom = Math.max(22, Math.min(want, room)) + 'px';
+};
+new ResizeObserver(placeBub).observe($('.guide')); cat.addEventListener('load', placeBub); addEventListener('resize', placeBub);
+
+
+/* ===== 平權星素材 ===== */
+const HOME = '../index.html';
+const OL = '#6b4a3e';
+const IT = n => `<img class="art" src="it/${n}.webp" alt="" draggable="false">`;
+const sv = (vb, body) => `<svg class="art" viewBox="${vb}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const SV = {
+  scale: sv('0 0 150 140', `<path d="M75 24v90" stroke="${OL}" stroke-width="7"/><path d="M48 124h54" stroke="${OL}" stroke-width="9"/><path d="M24 40h102" stroke="${OL}" stroke-width="7"/>
+    <path d="M24 40L10 78M24 40l14 38M126 40l-14 38M126 40l14 38" stroke="${OL}" stroke-width="3.5"/>
+    <path d="M4 78h40a20 14 0 0 1-40 0z" fill="#ffc6d4" stroke="${OL}" stroke-width="5"/><path d="M106 78h40a20 14 0 0 1-40 0z" fill="#d9c6f6" stroke="${OL}" stroke-width="5"/>
+    <circle cx="75" cy="20" r="9" fill="#ffd24d" stroke="${OL}" stroke-width="4"/>
+    <circle cx="104" cy="104" r="14" fill="#e3f2fb" stroke="${OL}" stroke-width="5"/><path d="M114 114l12 12" stroke="${OL}" stroke-width="8"/><text x="98" y="111" font-size="19" font-weight="900" fill="#f0708f" font-family="Arial">?</text>`),
+  box: sv('0 0 150 140', `<path d="M48 44c-4-22 10-32 22-30l18 4c10 4 10 18 2 30" fill="#fff" stroke="${OL}" stroke-width="5"/><path d="M60 26l26 6" stroke="#e9d9d2" stroke-width="4" stroke-dasharray="5 5"/>
+    <path d="M16 54h118v66a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10z" fill="#ffe1ea" stroke="${OL}" stroke-width="5"/><path d="M8 40h134l-8 18H16z" fill="#f9b8c9" stroke="${OL}" stroke-width="5"/>
+    <path d="M75 116c-22-14-26-26-16-34 6-4 12-2 16 4 4-6 10-8 16-4 10 8 6 20-16 34z" fill="#f0708f" stroke="${OL}" stroke-width="4"/>`),
+  flag: sv('0 0 150 140', `<circle cx="66" cy="76" r="52" fill="#bfe4f6" stroke="${OL}" stroke-width="5"/><path d="M34 46c10 6 22 2 26 12s-8 16-2 24 18 4 18 16-10 18-16 22M84 30c-4 10 6 14 14 16s12 12 6 18" fill="#a8dcb8" stroke="${OL}" stroke-width="4"/>
+    <path d="M110 14v76" stroke="${OL}" stroke-width="6"/><path d="M112 16h30l-8 12 8 12h-30z" fill="#ffd24d" stroke="${OL}" stroke-width="4"/><circle cx="110" cy="12" r="5" fill="#f0708f" stroke="${OL}" stroke-width="3"/>`),
+  school: sv('0 0 150 140', `<path d="M14 62L66 26l52 36" fill="#ffc6d4" stroke="${OL}" stroke-width="5"/><rect x="22" y="60" width="88" height="66" rx="6" fill="#fff6d6" stroke="${OL}" stroke-width="5"/>
+    <rect x="54" y="92" width="24" height="34" rx="4" fill="#d9c6f6" stroke="${OL}" stroke-width="4"/><rect x="32" y="74" width="16" height="14" rx="3" fill="#bfe4f6" stroke="${OL}" stroke-width="3.5"/><rect x="84" y="74" width="16" height="14" rx="3" fill="#bfe4f6" stroke="${OL}" stroke-width="3.5"/>
+    <path d="M66 26V8" stroke="${OL}" stroke-width="4"/><path d="M66 8h16l-4 6 4 6H66" fill="#9edcbc" stroke="${OL}" stroke-width="3"/>
+    <path d="M118 128l20-46" stroke="${OL}" stroke-width="11"/><path d="M118 128l20-46" stroke="#8f7ad6" stroke-width="5"/><path d="M114 132l4-6 6 2z" fill="#f0708f" stroke="${OL}" stroke-width="3"/>
+    <path d="M128 46c-12-8-14-14-9-18 3-2 7-1 9 2 2-3 6-4 9-2 5 4 3 10-9 18z" fill="#f0708f" stroke="${OL}" stroke-width="3"/>`),
+  book: sv('0 0 140 120', `<path d="M70 26c-16-10-34-12-56-8v80c22-4 40-2 56 8z" fill="#d9c6f6" stroke="${OL}" stroke-width="5"/><path d="M70 26c16-10 34-12 56-8v80c-22-4-40-2-56 8z" fill="#ffe1ea" stroke="${OL}" stroke-width="5"/><path d="M70 26v80" stroke="${OL}" stroke-width="4"/><path d="M28 42c12-2 22 0 30 4M28 60c12-2 22 0 30 4M84 46c8-4 18-6 30-4" stroke="#fff" stroke-width="5"/><path d="M108 12l4 8 8 2-6 6 2 8-8-4-8 4 2-8-6-6 8-2z" fill="#ffd24d" stroke="${OL}" stroke-width="3"/>`),
+};
+
+/* ===== 站點 ===== */
+const S = [];
+const state = { cur: 0, done: new Set(), seen: false };
+const MISSIONS = [
+  { i: 1, n: '平等偵查局', ic: IT('eq1') },
+  { i: 2, n: '月經資源補給站', ic: IT('eq2') },
+  { i: 3, n: '世界友善政策館', ic: IT('eq3') },
+  { i: 4, n: '友善校園設計所', ic: IT('eq4') },
+];
+S.push({ s: '主畫面', k: '平權星', render() {
+  const n = MISSIONS.filter(m => state.done.has(m.i)).length;
+  return `<div class="eqglow" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="eb">平權星・月經貧窮與制度</p><h2>讓每個人都能自在面對月經</h2>
+  <p class="lead">月經不應該成為限制、歧視或不平等待遇的理由。</p>
+  <div class="hub">${MISSIONS.map(m => `<button class="mis${state.done.has(m.i) ? ' ok' : ''}" data-go="${m.i}">
+    <span class="mi">${m.ic}</span><span class="mt"><b>任務${'一二三四'[m.i - 1]}｜${m.n}</b></span>
+    <span class="ms">${state.done.has(m.i) ? '✓ 已完成' : '前往 ▶'}</span></button>`).join('')}</div>
+  <div class="go"><button class="next${n === 4 ? '' : ' soft'}" data-go="5">${n === 4 ? '四個任務都完成了！點亮平權星 ▶' : `點亮平權星與檢核（已完成 ${n}／4 個任務）`}</button></div>`;
+}, enter() {
+  const n = MISSIONS.filter(m => state.done.has(m.i)).length;
+  if (!state.seen) { state.seen = true; say([['cat', '歡迎來到平權星！一起看看我們可以怎麼讓世界更友善吧！', 'wave', 'happy']]); }
+  else say([n < 4 ? ['cat', '選一個任務吧！', 'point', 'wink'] : ['cat', '四個任務完成了！來點亮平權星吧！', 'cheer', 'laugh']]);
+}});
+
+/* 任務一：平等偵查局 */
+const SCENES = [
+  { t: '沒有生理用品', f: 'worried', s: '小安在學校突然發現月經來了，但身上沒有帶衛生棉，也不知道可以向誰求助。', q: '小安可以怎麼辦呢？' },
+  { t: '被同學嘲笑', f: 'sad', s: '小安的褲子不小心沾到經血，同學發現後開始取笑她。', q: '這樣的行為友善嗎？小安可能有什麼感受？' },
+  { t: '月經是女生的事？', f: 'surprised', s: '班上討論月經時，有男同學說：「這是女生的事情，我們男生不需要知道。」', q: '男生需要認識月經嗎？' },
+  { t: '不方便求助', f: 'think', s: '小安月經突然來了，想向老師借衛生棉，卻因為害羞而不敢開口。', q: '如果學校有方便取得生理用品的地方，會不會讓小安更安心？' },
+];
+const JUDGE = [
+  ['沒有生理用品', '學校沒有放生理用品的地方，小安也不知道可以找誰幫忙。', 0, '月經可能突然來。學校有方便取得用品的地方、清楚的求助管道，大家才能安心。'],
+  ['被同學嘲笑', '同學發現小安褲子上的經血痕跡，就開始取笑她。', 0, '嘲笑別人的經血痕跡是不友善的行為。月經是自然的生理現象，不應該成為取笑別人的理由。'],
+  ['月經是女生的事？', '男同學說：「月經是女生的事，男生不需要知道。」', 0, '月經是許多人會經歷的生理現象。男生也認識月經，才能理解和支持身邊的人。'],
+  ['不方便求助', '學校在健康中心和廁所放了生理用品，需要的人可以自己安心拿取。', 1, '不用開口借也能拿到用品，害羞的同學也能安心。這是友善的做法！'],
+];
+S.push({ s: '任務一', k: '平等偵查局', render() {
+  return `<p class="eb">任務一</p><h2>平等偵查局</h2>
+  <div class="tabs" id="tabs1">${['生活情境偵查', '友善還是不友善？', '平等偵查小結'].map((t, i) => `<button class="tb${i ? '' : ' on'}" data-t="${i}">${i + 1}. ${t}</button>`).join('')}</div>
+  <div id="m1"></div>
+  <div class="go hide" id="go1"><button class="next" data-go="0">完成任務，回到平權星 ▶</button></div>`;
+}, enter() {
+  let tab = 0, q = 0, pick = null, cur = null; const opened = new Set(); let jdone = false;
+  const views = [
+    () => `<div class="scards">${SCENES.map((c, i) => `<button class="scard${cur === i ? ' open' : ''}" data-s="${i}" style="--d:${i * .1}s"><img src="cat/an_${c.f}.webp" alt=""><b>情境${'一二三四'[i]}｜${c.t}</b>${cur === i ? `<p class="st2">${c.s}</p><p class="sq2">${c.q}</p>` : `<small>${opened.has(i) ? '✓ 看過了，再點一次' : '點點看'}</small>`}</button>`).join('')}</div>
+      <div class="row2"><span class="cnt">已偵查 ${opened.size}／4 個情境</span><button class="next${opened.size === 4 ? '' : ' soft'}" data-t1="1">下一步 ▶</button></div>`,
+    () => {
+      if (jdone) return `<div class="win"><span class="wst">${IT('eq1')}</span><b>偵查完成！</b><p>你分辨出了友善和不友善的做法。</p></div><div class="row2"><span></span><button class="next" data-t1="2">下一步 ▶</button></div>`;
+      const [lab, t, a, why] = JUDGE[q], done = pick !== null, ok = pick === a;
+      return `<div class="qnum">${JUDGE.map((_, i) => `<i class="${i < q ? 'did' : i === q ? 'on' : ''}"></i>`).join('')}<span>第 ${q + 1} 題／共 ${JUDGE.length} 題</span></div>
+      <span class="jlabel">情境${'一二三四'[q]}｜${lab}</span>
+      <div class="mcard sm${done ? (ok ? ' ok' : ' ng') : ''}"><p>${t}</p>${done && ok ? '<span class="spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}</div>
+      <div class="tm"><button class="tmb f${done && a === 1 ? ' right' : ''}${done && pick === 1 && !ok ? ' wrong' : ''}" data-a="1" ${done ? 'disabled' : ''}>♥ 友善</button><button class="tmb u${done && a === 0 ? ' right' : ''}${done && pick === 0 && !ok ? ' wrong' : ''}" data-a="0" ${done ? 'disabled' : ''}>✕ 不友善</button></div>
+      ${done ? `<div class="expl ${ok ? 'ok' : 'ng'}"><b>${ok ? '答對了！' : '再想想看～'}這是「${a ? '友善' : '不友善'}」的。</b>${why}</div><div class="row2"><span></span><button class="next" id="jNext">${q < JUDGE.length - 1 ? '下一題 ▶' : '看結果 ▶'}</button></div>` : ''}`;
+    },
+    () => `<div class="truth">每個人都應該能安心面對月經，不因為月經而受到嘲笑、排斥或限制。</div>
+      <div class="sum"><div style="--d:.1s"><span class="si">${IT('sum1')}</span>不嘲笑</div><div style="--d:.2s"><span class="si">${IT('sum2')}</span>不排斥</div><div style="--d:.3s"><span class="si">${IT('sum3')}</span>不限制</div></div>`,
+  ];
+  const draw = () => { $('#m1').innerHTML = views[tab](); $$('#tabs1 .tb').forEach((b, i) => b.classList.toggle('on', i === tab)); };
+  const setTab = t => { tab = t; draw();
+    if (t === 0) say([['cat', '點開四張情境卡，想一想小安遇到了什麼。', 'point', 'think']]);
+    if (t === 1) say([['cat', '這樣做友善嗎？', 'think', 'think']]);
+    if (t === 2) { say([['cat', '月經不應該讓人被嘲笑或被排斥。', 'cheer', 'happy']]); complete(1, '#go1'); } };
+  $('#tabs1').onclick = e => { const b = e.target.closest('.tb'); if (b) setTab(+b.dataset.t); };
+  $('#m1').addEventListener('click', e => {
+    const t = e.target.closest('[data-t1]'); if (t) { setTab(+t.dataset.t1); return; }
+    const c = e.target.closest('.scard'); if (c) { const i = +c.dataset.s; cur = cur === i ? null : i; opened.add(i); draw(); return; }
+    const b = e.target.closest('.tmb'); if (b && pick === null) { pick = +b.dataset.a; draw(); return; }
+    if (e.target.id === 'jNext') { if (q < JUDGE.length - 1) { q++; pick = null; } else { jdone = true; say([['cat', '偵查完成！', 'cheer', 'cheer']]); } draw(); }
+  });
+  setTab(0);
+}});
+
+/* 任務二：月經資源補給站 */
+const POOR = ['買不起足夠的生理用品。', '沒有適合自己的生理用品。', '缺乏乾淨的廁所與清潔用水。', '不知道可以向誰尋求協助。', '因為沒有用品而不敢上學或參加活動。'];
+const RES = [
+  { k: 'pad', n: '衛生棉', ic: IT('pad'), t: '提供基本的生理用品。' },
+  { k: 'more', n: '多種用品', ic: IT('cup'), t: '棉條、月亮杯、生理褲……讓使用者有不同的選擇。' },
+  { k: 'wc', n: '乾淨廁所', ic: IT('toilet'), t: '提供安全、方便的更換空間。' },
+  { k: 'bin', n: '垃圾桶', ic: IT('trash'), t: '方便處理使用過的用品。' },
+  { k: 'water', n: '清潔用水', ic: IT('sink'), t: '洗手、清潔，維持衛生。' },
+  { k: 'edu', n: '月經教育', ic: SV.book, t: '讓每個人都能認識正確的月經知識。' },
+];
+const FIXES = ['免費提供生理用品', '在學校與公共場所設置取用點', '提供不同種類的生理用品', '改善公共廁所及清潔設施', '加強月經健康教育'];
+const SPOTS = ['健康中心', '女廁', '導師辦公室', '其他方便且有隱私的地方'];
+S.push({ s: '任務二', k: '月經資源補給站', render() {
+  return `<p class="eb">任務二</p><h2>月經資源補給站</h2>
+  <div class="tabs" id="tabs2">${['什麼是月經貧窮？', '找出需要的資源', '怎麼改善？'].map((t, i) => `<button class="tb${i ? '' : ' on'}" data-t="${i}">${i + 1}. ${t}</button>`).join('')}</div>
+  <div id="m2"></div>
+  <div class="go hide" id="go2"><button class="next" data-go="0">完成任務，回到平權星 ▶</button></div>`;
+}, enter() {
+  let tab = 0, pr = 0, cur = null, spot = null; const got = new Set(), fx = new Set();
+  const views = [
+    () => `<div class="story2"><div class="tale"><span class="who2">小晴的故事</span><br>小安的同學小晴月經來了，但她沒有足夠的生理用品，也不方便向家人開口。</div>
+      <div><p class="lead" style="margin:0 0 8px">她可能會遇到哪些困難？點點看</p><div class="chips">${POOR.map((t, i) => `<button class="chip${i < pr ? ' on' : ''}" data-p="${i}">${i < pr ? t : '？'}</button>`).join('')}</div></div></div>
+      ${pr >= POOR.length ? `<div class="def"><b>月經貧窮（Period Poverty）</b><p>當一個人因為經濟、資源或環境限制，無法穩定取得適合的生理用品或必要的衛生照護時，就可能面臨月經貧窮。</p></div>` : ''}
+      <div class="row2"><span></span><button class="next${pr >= POOR.length ? '' : ' soft'}" data-t2="1">下一步 ▶</button></div>`,
+    () => { const c = RES.find(r => r.k === cur);
+      return `<div class="sbox"><div><div class="items">${RES.map(r => `<button class="itm${got.has(r.k) ? ' on' : ''}${cur === r.k ? ' cur' : ''}" data-r="${r.k}"><span class="ib">${r.ic}</span>${r.n}</button>`).join('')}</div>
+        <div class="boxbar"><img src="it/padbox.webp" alt="">友善補給箱：已放入 ${got.size}／6 項資源</div></div>
+        ${c ? `<div class="icard"><div class="ih"><span class="ib">${c.ic}</span><h3>${c.n}</h3></div><p>${c.t}</p></div>` : '<div class="icard empty"><p>點選左邊的物品，<br>把它們放進友善補給箱！</p></div>'}</div>
+        ${got.size === 6 ? '<p class="warn">月經友善不只需要用品，也需要乾淨的空間、清潔用水和正確的知識。</p>' : ''}
+        <div class="row2"><span></span><button class="next${got.size === 6 ? '' : ' soft'}" data-t2="2">下一步 ▶</button></div>`; },
+    () => `<p class="lead" style="margin:0 0 8px">可以怎麼改善月經貧窮？點點看</p>
+      <div class="fixes">${FIXES.map((t, i) => `<button class="fix${fx.has(i) ? ' on' : ''}" data-f="${i}"><i>${fx.has(i) ? '✓' : i + 1}</i>${t}</button>`).join('')}</div>
+      ${fx.size === FIXES.length ? `<div class="core" style="margin:14px 0 0">如果學校可以免費提供生理用品，你覺得最適合放在哪裡？</div>
+        <div class="place">${SPOTS.map((t, i) => `<button class="fix${spot === i ? ' on' : ''}" data-sp="${i}"><i>${spot === i ? '✓' : '📍'}</i>${t}</button>`).join('')}</div>
+        ${spot !== null ? '<p class="warn">每個選擇都可以和同學討論！重點是：方便拿、有隱私，需要的人不用擔心被看見。</p>' : ''}` : ''}`,
+  ];
+  const draw = () => { $('#m2').innerHTML = views[tab](); $$('#tabs2 .tb').forEach((b, i) => b.classList.toggle('on', i === tab)); };
+  const setTab = t => { tab = t; draw();
+    say([[['cat', '不是每個人都能輕易拿到生理用品。', 'think', 'serious'], ['cat', '月經友善的環境需要哪些資源？點點看！', 'point', 'happy'], ['cat', '可以怎麼改善呢？', 'think', 'think']][t]]); };
+  $('#tabs2').onclick = e => { const b = e.target.closest('.tb'); if (b) setTab(+b.dataset.t); };
+  $('#m2').addEventListener('click', e => {
+    const t = e.target.closest('[data-t2]'); if (t) { setTab(+t.dataset.t2); return; }
+    const p = e.target.closest('.chip'); if (p) { if (+p.dataset.p === pr || pr < POOR.length) { pr = Math.min(POOR.length, pr + 1); draw(); if (pr === POOR.length) say([['cat', '這就叫做「月經貧窮」。', 'read', 'serious']]); } return; }
+    const r = e.target.closest('.itm'); if (r) { cur = r.dataset.r; got.add(cur); draw(); if (got.size === 6) say([['cat', '補給箱裝滿了！', 'cheer', 'cheer']]); return; }
+    const f = e.target.closest('[data-f]'); if (f) { fx.add(+f.dataset.f); draw(); return; }
+    const s = e.target.closest('[data-sp]'); if (s) { const first = spot === null; spot = +s.dataset.sp; draw(); if (first) { say([['cat', '好選擇！方便又有隱私最重要。', 'cheer', 'happy']]); complete(2, '#go2'); } }
+  });
+  setTab(0);
+}});
+
+/* 任務三：世界友善政策館 */
+const PX = v => (v * 680 / 1774).toFixed(1);
+const POL = [
+  { k: 'sco', n: '蘇格蘭', px: 765, py: 162, mx: 600, my: 138, c: '#b9a0ea', type: '正式法律', title: '免費生理用品入法',
+    meta: [['地區', '蘇格蘭（英國的一部分）'], ['政策', '《生理用品（免費提供）法》'], ['時間', '2021 年 1 月成為法律，2022 年 8 月 15 日正式施行'], ['範圍', '全蘇格蘭：地方政府和學校等教育機構，要讓需要的人免費取得生理用品']],
+    pts: ['是世界上第一個用法律保障「免費取得生理用品」的地方。', '取得方式要方便，並尊重使用者的隱私與尊嚴。'],
+    q: '如果每個需要的人都能免費取得生理用品，可能帶來什麼幫助？', ideas: ['不用擔心買不起。', '月經突然來也不會慌張。', '可以安心上學、工作和參加活動。'],
+    src: 'https://www.gov.scot/policies/poverty-and-social-justice/access-to-free-period-products/' },
+  { k: 'nz', n: '紐西蘭', px: 1712, py: 760, mx: 1712, my: 760, lx: -20, c: '#7fcf9f', type: '政府計畫', title: '學校免費生理用品',
+    meta: [['地區', '紐西蘭'], ['政策', 'Ikura 學校免費生理用品計畫'], ['時間', '2021 年 6 月起'], ['範圍', '公立學校（包含國小）可以自己選擇加入；參加學校的學生可免費取得']],
+    pts: ['這是政府推動的計畫，不是法律，學校自願參加。', '讓學生不必因為缺乏用品而影響上課或學習。'],
+    q: '如果你突然需要衛生棉，學校有免費取用的地方，是不是會更安心？', ideas: ['不用害怕開口借。', '不會因為缺少用品而錯過上課。'],
+    src: 'https://www.education.govt.nz/education-professionals/schools-year-0-13/administration-and-management/period-products-schools' },
+  { k: 'fra', n: '法國', px: 792, py: 247, mx: 600, my: 250, c: '#9ecbf2', type: '政府措施', title: '校園免費生理用品',
+    meta: [['地區', '法國'], ['政策', '大學生免費生理用品措施'], ['時間', '2021 年 2 月宣布，2021 年起陸續設置'], ['範圍', '全國的大學學生宿舍和大學健康中心，設置免費取用機']],
+    pts: ['部分地方政府也有自己的做法：例如巴黎所在的法蘭西島大區，2021 學年起所有公立高中都有免費取用機（這是地區措施）。', '讓學生更容易取得生理用品。'],
+    q: '你覺得學校設置免費生理用品取用點，應該注意哪些事情？', ideas: ['放在方便又有隱私的地方。', '記得補貨、保持乾淨。', '讓大家知道在哪裡、怎麼拿。'],
+    src: 'https://www.enseignementsup-recherche.gouv.fr/fr/lutte-contre-la-precarite-menstruelle-un-acces-gratuit-aux-protections-periodiques-pour-les-49201' },
+  { k: 'ger', n: '德國', px: 845, py: 215, mx: 845, my: 215, lx: 20, c: '#ffd24d', type: '正式法律', title: '降低生理用品稅負',
+    meta: [['地區', '德國'], ['政策', '調降月經用品的增值稅（一種消費稅）'], ['時間', '2020 年 1 月 1 日起'], ['範圍', '全國']],
+    pts: ['月經用品的稅率從 19% 降到 7%，和其他日常必需品一樣。', '降低稅率，可以減輕購買生理用品的負擔。'],
+    q: '如果生理用品的價格降低，對需要長期購買的人有什麼幫助？', ideas: ['月經每個月都會來，長期下來能省下不少錢。', '經濟比較困難的家庭，負擔會變小。'],
+    src: 'https://epetitionen.bundestag.de/petitionen/_2020/_02/_28/Petition_107584.abschlussbegruendungpdf.pdf' },
+  { k: 'cat', n: '加泰隆尼亞', px: 765, py: 272, mx: 620, my: 380, c: '#f58aa6', type: '地方政府計畫', title: '免費可重複使用生理用品',
+    meta: [['地區', '西班牙的加泰隆尼亞地區（不是全西班牙）'], ['政策', '「我的月經，我的規則」計畫'], ['時間', '2024 年 3 月起'], ['範圍', '加泰隆尼亞地區：有月經的居民可以到藥局，免費領一件可重複使用的月經用品']],
+    pts: ['可以從月亮杯、生理褲、布衛生棉中選一種，藥師也會說明怎麼使用。', '也可以想一想：用品的選擇和環境永續有什麼關係？'],
+    q: '除了衛生棉，還有哪些生理用品可以重複使用？', ideas: ['月亮杯', '生理褲', '布衛生棉（清洗後可以再使用）'],
+    src: 'https://www.3cat.cat/3catinfo/les-copes-calces-menstruals-i-compreses-de-tela-gratis-arriben-a-les-farmacies-dilluns/noticia/3279286/' },
+];
+const PMAP = seen => `<svg viewBox="0 0 680 340" class="wmap" aria-label="世界政策地圖">
+  <image href="it/worldmap.webp" x="0" y="0" width="680" height="340" preserveAspectRatio="none"/>
+  ${POL.map(p => { const lead = p.mx !== p.px || p.my !== p.py; return lead ? `<line x1="${PX(p.px)}" y1="${PX(p.py)}" x2="${PX(p.mx)}" y2="${PX(p.my)}" stroke="${OL}" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="${PX(p.px)}" cy="${PX(p.py)}" r="5" fill="${p.c}" stroke="${OL}" stroke-width="2.5"/>` : ''; }).join('')}
+  ${POL.map(p => `<g class="pin${seen.has(p.k) ? ' seen' : ''}" data-c="${p.k}" transform="translate(${PX(p.mx)} ${PX(p.my)}) scale(1.15)" tabindex="0" role="button" aria-label="${p.n}"><circle r="20" class="pr"/><path d="M0 8c-10-12-14-18-14-24a14 14 0 0 1 28 0c0 6-4 12-14 24z" fill="${p.c}" stroke="${OL}" stroke-width="3" transform="translate(0 -6)"/><circle cy="-22" r="5" fill="#fff"/><text x="${p.lx === undefined ? -20 : p.lx}" y="-12" text-anchor="${(p.lx === undefined ? -20 : p.lx) < 0 ? 'end' : 'start'}" class="pt">${p.n}</text></g>`).join('')}
+  </svg>`;
+const PAIRS = [['免費生理用品', '讓需要的人取得用品', '#b9a0ea'], ['降低稅率', '減輕購買負擔', '#f2b43a'], ['校園取用點', '讓學生安心上學', '#7fcf9f'], ['可重複使用用品', '提供多元選擇，並減少一次性廢棄物', '#f58aa6']];
+const RIGHT = [3, 0, 2, 1];
+const PICK = [['pk1', '免費生理用品'], ['pk2', '降低稅率'], ['pk3', '校園取用點'], ['pk4', '可重複使用用品']];
+S.push({ s: '任務三', k: '世界友善政策館', render() {
+  return `<p class="eb">任務三</p><h2>世界友善政策館</h2>
+  <div class="tabs" id="tabs3">${['世界政策探索地圖', '政策分類挑戰', '如果我們也有這項政策？'].map((t, i) => `<button class="tb${i ? '' : ' on'}" data-t="${i}">${i + 1}. ${t}</button>`).join('')}</div>
+  <div id="m3"></div>
+  <div class="go hide" id="go3"><button class="next" data-go="0">完成任務，回到平權星 ▶</button></div>`;
+}, enter() {
+  let tab = 0, cur = null, sel = null, mine = null; const seen = new Set(), think = new Set(), matched = new Map(); let bad = -1;
+  const pview = p => `<div class="story main"><div class="sh"><span class="flag" style="background:${p.c}"></span><h3>${p.n}｜${p.title}</h3><span class="ptype">${p.type}</span></div>
+      <dl class="pmeta">${p.meta.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+      <ul>${p.pts.map(t => `<li>${t}</li>`).join('')}</ul>
+      <p class="sq">${p.q}</p>${think.has(p.k) ? `<ul class="idea2">${p.ideas.map(t => `<li>${t}</li>`).join('')}</ul>` : '<button class="btn on" id="thk">想一想，再點我看看</button>'}
+      <span class="src">資料來源：<a href="${p.src}" target="_blank" rel="noopener">${p.src.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}</a></span></div>`;
+  const views = [
+    () => { const p = POL.find(x => x.k === cur);
+      return `<div class="wx2 pol"><div class="mapw">${PMAP(seen)}<p class="cnt small">已探索 ${seen.size}／5 個地方・政策可能更新，請以官方最新資料為準。</p></div>
+        <div>${p ? pview(p) : '<div class="story empty"><b>點選地圖上的圖釘</b><p>看看各地怎麼讓月經更友善。</p></div>'}</div></div>
+        <div class="row2"><span></span><button class="next${seen.size === 5 ? '' : ' soft'}" data-t3="1">下一步 ▶</button></div>`; },
+    () => `<p class="lead" style="margin:0 0 8px">先點左邊的政策，再點右邊對應的目的。</p>
+      <div class="mt2"><div class="mcol"><h4>政策</h4>${PAIRS.map(([a, , c], i) => `<button class="mp${matched.has(i) ? ' done' : ''}${sel === i ? ' sel' : ''}" data-l="${i}" data-n="${i + 1}" style="--c:${c}">${a}</button>`).join('')}</div>
+      <div class="mcol"><h4>目的</h4>${RIGHT.map(j => { const li = [...matched.entries()].find(([, r]) => r === j); return `<button class="mp${li ? ' done' : ''}${bad === j ? ' bad' : ''}" data-r="${j}" ${li ? `data-n="${li[0] + 1}" style="--c:${PAIRS[li[0]][2]}"` : ''}>${PAIRS[j][1]}</button>`; }).join('')}</div></div>
+      ${matched.size === 4 ? '<div class="row2"><span class="cnt">全部配對成功！</span><button class="next" data-t3="2">下一步 ▶</button></div>' : ''}`,
+    () => `<div class="core">如果你可以把其中一項政策帶到自己的學校，你最想選擇哪一項？</div>
+      <div class="picks">${PICK.map(([e, t], i) => `<button class="pk${mine === i ? ' on' : ''}" data-k="${i}"><span class="si">${IT(e)}</span>${t}</button>`).join('')}</div>
+      ${mine !== null ? `<div class="mine"><span class="si">${IT(PICK[mine][0])}</span><div><b>我想帶回學校的政策：${PICK[mine][1]}</b><p>${PAIRS[mine][1]}。</p></div></div>
+      <div class="truth">不同國家會依照自己的需求，採取不同的月經友善措施。這些政策都在努力讓每個人更安心地面對月經。</div>` : ''}`,
+  ];
+  const draw = () => { $('#m3').innerHTML = views[tab](); $$('#tabs3 .tb').forEach((b, i) => b.classList.toggle('on', i === tab)); bad = -1; };
+  const setTab = t => { tab = t; sel = null; draw();
+    say([[['cat', '世界各地有哪些月經友善政策呢？點點看圖釘！', 'point', 'happy'], ['cat', '每個政策想解決什麼問題？配對看看！', 'think', 'think'], ['cat', '你最想帶哪一個回學校？', 'point', 'wink']][t]]); };
+  $('#tabs3').onclick = e => { const b = e.target.closest('.tb'); if (b) setTab(+b.dataset.t); };
+  $('#m3').addEventListener('click', e => {
+    const t = e.target.closest('[data-t3]'); if (t) { setTab(+t.dataset.t3); return; }
+    if (e.target.closest('.src a')) return;
+    const p = e.target.closest('.pin'); if (p) { cur = p.dataset.c; seen.add(cur); draw(); if (seen.size === 5) say([['cat', '五個地方都看過了！', 'cheer', 'cheer']]); return; }
+    if (e.target.id === 'thk') { think.add(cur); draw(); return; }
+    const l = e.target.closest('[data-l]'); if (l) { const i = +l.dataset.l; if (!matched.has(i)) { sel = i; draw(); } return; }
+    const r = e.target.closest('[data-r]'); if (r && sel !== null) { const j = +r.dataset.r; if ([...matched.values()].includes(j)) return;
+      if (j === sel) { matched.set(sel, j); sel = null; draw(); if (matched.size === 4) say([['cat', '全部配對成功！', 'cheer', 'cheer']]); }
+      else { draw(); bad = j; const b = $(`[data-r="${j}"]`); b && b.classList.add('bad'); say([['cat', '再想想看～', 'think', 'confused']]); } return; }
+    const k = e.target.closest('.pk'); if (k) { const first = mine === null; mine = +k.dataset.k; draw(); if (first) { say([['cat', '好主意！', 'cheer', 'happy']]); complete(3, '#go3'); } }
+  });
+  $('#m3').addEventListener('keydown', e => { const p = e.target.closest('.pin'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+  setTab(0);
+}});
+
+/* 任務四：友善校園設計所 */
+const ZONES = [
+  { k: 'cls', n: '教室', x: 20, y: 20, w: 230, h: 140, c: '#fff1c9', o: ['讓學生能自然向老師求助', '不因月經而嘲笑或排斥同學', '讓所有學生都能認識月經'] },
+  { k: 'brd', n: '公告區', x: 270, y: 20, w: 120, h: 140, c: '#e3f2fb', o: ['張貼月經健康知識', '宣導尊重、不嘲笑、不歧視', '讓月經成為可以自然討論的主題'] },
+  { k: 'wc', n: '廁所', x: 410, y: 20, w: 170, h: 140, c: '#d9f0e6', o: ['設置緊急生理用品取用盒', '提供垃圾桶', '維持乾淨且方便使用的環境'] },
+  { k: 'hall', n: '走廊', x: 20, y: 180, w: 560, h: 64, c: '#efe6ff', o: ['設置清楚的健康中心指引', '讓學生知道需要用品時可以去哪裡求助'] },
+  { k: 'hc', n: '健康中心', x: 20, y: 264, w: 250, h: 80, c: '#ffe1ea', o: ['提供免費生理用品', '提供不同種類的生理用品', '提供安心求助的空間'] },
+];
+S.push({ s: '任務四', k: '友善校園設計所', render() {
+  return `<p class="eb">任務四</p><h2>友善校園設計所</h2>
+  <div class="tabs" id="tabs4">${['進入我的校園', '增加友善設施', '完成我的友善校園'].map((t, i) => `<button class="tb${i ? '' : ' on'}" data-t="${i}">${i + 1}. ${t}</button>`).join('')}</div>
+  <div id="m4"></div>
+  <div class="go hide" id="go4"><button class="next" data-go="0">完成任務，回到平權星 ▶</button></div>`;
+}, enter() {
+  let tab = 0, cur = null, best = null; const chosen = {}; ZONES.forEach(z => chosen[z.k] = new Set()); const visited = new Set();
+  const total = () => ZONES.reduce((s, z) => s + chosen[z.k].size, 0);
+  const smap = () => `<svg viewBox="0 0 600 360" class="smap" aria-label="校園平面圖">
+    <rect x="290" y="264" width="290" height="80" rx="14" fill="#e6f4c9" stroke="#cfe3a8" stroke-width="3"/><text x="435" y="312" text-anchor="middle" font-size="20" font-weight="900" fill="#8aa86a" font-family="Noto Sans TC">操場</text>
+    ${ZONES.map(z => { const n = chosen[z.k].size; return `<g class="zone2${cur === z.k ? ' cur' : ''}" data-z="${z.k}" tabindex="0" role="button" aria-label="${z.n}"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="16" fill="${z.c}"/>
+      <text x="${z.x + z.w / 2}" y="${z.y + z.h / 2 + 8}" text-anchor="middle">${z.n}</text>
+      ${n ? `<circle class="zc" cx="${z.x + z.w - 22}" cy="${z.y + 22}" r="15"/><text class="zt" x="${z.x + z.w - 22}" y="${z.y + 28}" text-anchor="middle">♥${n}</text>` : (visited.has(z.k) ? '' : `<circle cx="${z.x + z.w - 22}" cy="${z.y + 22}" r="9" fill="#f0708f" opacity=".85"><animate attributeName="r" values="7;11;7" dur="1.6s" repeatCount="indefinite"/></circle>`)}</g>`; }).join('')}
+    </svg>`;
+  const panel = () => { const z = ZONES.find(x => x.k === cur); if (!z) return `<div class="zp empty"><p>點選校園平面圖上的地點，<br>${tab === 0 ? '看看可以改善什麼。' : '幫它加上友善設施！'}</p></div>`;
+    return `<div class="zp"><h3>${z.n}</h3>${tab === 0 ? `<p class="lead" style="margin:0">這裡可以放 ${z.o.length} 種友善改善方案。</p><ul class="idea2">${z.o.map(t => `<li>${t}</li>`).join('')}</ul>`
+      : `<div class="zo">${z.o.map((t, i) => `<button class="zop${chosen[z.k].has(i) ? ' on' : ''}" data-o="${i}"><i>${chosen[z.k].has(i) ? '✓' : ''}</i>${t}</button>`).join('')}</div>`}</div>`; };
+  const picks = () => ZONES.flatMap(z => [...chosen[z.k]].sort().map(i => [z.n, z.o[i]]));
+  const views = [
+    () => `<div class="school"><div>${smap()}</div><div>${panel()}</div></div>
+      <div class="row2"><span class="cnt">已參觀 ${visited.size}／5 個地點</span><button class="next${visited.size === 5 ? '' : ' soft'}" data-t4="1">下一步 ▶</button></div>`,
+    () => `<div class="school"><div>${smap()}</div><div>${panel()}<p class="zcount">已新增 ${total()} 項友善設施</p></div></div>
+      <div class="row2"><span></span><button class="next" data-t4="2" ${total() ? '' : 'disabled'}>完成我的設計 ▶</button></div>`,
+    () => { const ps = picks(); if (!ps.length) return '<p class="lead">先到「增加友善設施」選幾個改善方案吧！</p>';
+      return `<div class="core">如果讓你選一件最想先改善的事情，你會選什麼？</div>
+      <div class="zo">${ps.map(([zn, t], i) => `<button class="zop${best === i ? ' on' : ''}" data-b="${i}"><i>${best === i ? '✓' : ''}</i><b style="color:var(--pinkD);white-space:nowrap">${zn}</b>${t}</button>`).join('')}</div>`; },
+  ];
+  const draw = () => { $('#m4').innerHTML = views[tab](); $$('#tabs4 .tb').forEach((b, i) => b.classList.toggle('on', i === tab)); };
+  const setTab = t => { tab = t; if (t === 2) best = null; draw();
+    say([[['cat', '這是我們的校園！點點看每個地點。', 'point', 'happy'], ['cat', '幫校園加上友善設施吧！', 'cheer', 'wink'], ['cat', '最想先改善哪一件事呢？', 'think', 'think']][t]]); };
+  const card = () => { const ps = picks(), places = ZONES.filter(z => chosen[z.k].size).map(z => z.n), [bz, bt] = ps[best];
+    const o = document.createElement('div'); o.className = 'finish';
+    o.innerHTML = `<div class="dcard scard2" role="dialog" aria-label="我的月經友善校園設計卡"><span class="conf" aria-hidden="true">${'<i></i>'.repeat(14)}</span><p class="dt">我的月經友善校園</p>
+      <dl><dt>改善的地點</dt><dd>${places.join('、')}</dd><dt>新增的設施</dt><dd>${ps.map(([, t]) => t).join('；')}</dd><dt>最想先改變</dt><dd>${bz}：${bt}</dd></dl>
+      <div class="row"><button class="btn" id="sEdit">再改一下</button><button class="next" id="sOk">完成任務 ▶</button></div></div>`;
+    document.body.appendChild(o);
+    $('#sEdit').onclick = () => o.remove();
+    $('#sOk').onclick = () => { o.remove(); complete(4); go(0); };
+    say([['cat', '好棒的友善校園！', 'cheer', 'cheer']]); };
+  $('#tabs4').onclick = e => { const b = e.target.closest('.tb'); if (b) setTab(+b.dataset.t); };
+  $('#m4').addEventListener('click', e => {
+    const t = e.target.closest('[data-t4]'); if (t) { if (!t.disabled) setTab(+t.dataset.t4); return; }
+    const z = e.target.closest('.zone2'); if (z) { cur = z.dataset.z; visited.add(cur); draw(); return; }
+    const o = e.target.closest('[data-o]'); if (o && cur) { const s = chosen[cur], i = +o.dataset.o; s.has(i) ? s.delete(i) : s.add(i); draw(); return; }
+    const b = e.target.closest('[data-b]'); if (b) { best = +b.dataset.b; draw(); card(); }
+  });
+  $('#m4').addEventListener('keydown', e => { const z = e.target.closest('.zone2'); if (z && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); z.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+  setTab(0);
+}});
+
+/* 點亮平權星＋檢核 */
+const QZ = [
+  ['月經貧窮只和買不起衛生棉有關嗎？', ['是', '不是'], 1, '也可能和缺乏清潔用水、衛生設施及相關資源有關。'],
+  ['政府或學校可以透過政策，幫助改善月經用品的取得嗎？', ['可以', '不可以'], 0, '像免費提供、降低稅率、校園取用點，都是可以做的事。'],
+  ['打造月經友善校園，只需要女生參與嗎？', ['是', '不是'], 1, '所有人都可以一起學習與支持。'],
+];
+S.push({ s: '檢核', k: '點亮平權星', render() {
+  return `<div class="clear eq"><div class="cfog"><i></i><i></i><i></i><i></i></div><div class="cplanet"></div>${'<b class="cstar"></b>'.repeat(9)}<span class="hearts" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p>平權星亮起來了！</p></div>
+  <p class="eb">完成檢核</p><h2>平權星快速檢核</h2>
+  <div class="tf" id="qz">${QZ.map(([q, a], i) => `<div class="tfc" data-i="${i}"><p>${i + 1}. ${q}</p><div class="tfb ans">${a.map((t, j) => `<button data-a="${j}">${t}</button>`).join('')}</div><p class="fb hide"></p></div>`).join('')}</div>`;
+}, enter() {
+  say([['cat', '平權星亮起來了！最後三題，答對就能拿到徽章！', 'cheer', 'surprised']]);
+  const got = new Set();
+  $('#qz').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const c = b.closest('.tfc'), i = +c.dataset.i; if (got.has(i)) return;
+    const [, , r, why] = QZ[i], ok = +b.dataset.a === r, fb = c.querySelector('.fb');
+    fb.classList.remove('hide'); c.classList.remove('ok', 'ng'); c.classList.add(ok ? 'ok' : 'ng');
+    if (ok) { got.add(i); [...c.querySelectorAll('button')].forEach(x => x.disabled = true); b.classList.add('pick'); fb.innerHTML = `<b>答對了！</b>${why}`; }
+    else fb.innerHTML = `<b>再想想！</b>換另一個答案試試看。`;
+    if (got.size === 3) { complete(5); setTimeout(finish, 700); }
+  });
+}});
+const BADGE = `<svg viewBox="0 0 200 200"><defs><radialGradient id="bg1" cx="35%" cy="30%"><stop offset="0" stop-color="#fff8e6"/><stop offset=".5" stop-color="#ffd77e"/><stop offset="1" stop-color="#f09a3e"/></radialGradient></defs>
+ <path d="M100 6l20 22 29-6 6 29 27 13-12 27 12 27-27 13-6 29-29-6-20 22-20-22-29 6-6-29-27-13 12-27-12-27 27-13 6-29 29 6z" fill="#f6b5c8"/>
+ <circle cx="100" cy="100" r="62" fill="url(#bg1)" stroke="#fff" stroke-width="6"/>
+ <path d="M100 66v62M80 132h40M70 80h60" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M70 80l-12 26h24zM130 80l-12 26h24z" fill="#fff"/>
+ <path d="M100 76c-10-7-12-12-8-15 3-2 6-1 8 2 2-3 5-4 8-2 4 3 2 8-8 15z" fill="#f0708f"/></svg>`;
+function finish() {
+  const o = document.createElement('div'); o.className = 'finish';
+  o.innerHTML = `<div class="dcard" role="dialog" aria-label="完成徽章">${BADGE}<h3>平權星友善行動家</h3><p>恭喜完成平權星的所有任務！</p>
+   <div class="row"><button class="btn" id="again">回到平權星</button><a class="next" data-home href="${HOME}" style="display:inline-flex;align-items:center">回到星球地圖 ▶</a></div></div>`;
+  document.body.appendChild(o);
+  $('#again').onclick = () => { o.remove(); go(0); };
+  say([['cat', '做得好！讓我們一起打造更友善的月經環境吧！', 'cheer', 'cheer']]);
+}
+
+/* ===== 導覽 ===== */
+function complete(i, sel) { state.done.add(i); renderSteps(); const g = $(sel); if (g) g.classList.remove('hide'); }
+function renderSteps() {
+  $('#steps').innerHTML = S.map((st, i) => `<button class="st${state.done.has(i) ? ' done' : ''}" data-i="${i}" ${i === state.cur ? 'aria-current="step"' : ''} title="${st.k}"><i>${state.done.has(i) ? '✓' : i === 0 ? '⌂' : i < 5 ? i : '★'}</i><em>${st.s}</em></button>`).join('');
+  $('#prev').disabled = state.cur === 0; $('#nextSt').disabled = state.cur === S.length - 1;
+}
+
+function go(i) {
+  if (i < 0 || i >= S.length) return;
+  const old = S[state.cur]; old && old.leave && old.leave();
+  state.cur = i; clearInterval(D.timer); clearInterval(D.mouth);
+  $('#stage').innerHTML = `<section class="scene">${S[i].render()}</section>`; $('#stage').scrollTop = 0;
+  setTimeout(() => $('#planet').classList.add('lit'), 150);
+  renderSteps(); S[i].enter();
+}
+/* 讓每一站剛好塞進一個畫面，不需要捲動 */
+const fitMQ = matchMedia('(min-width: 861px)');
+let fitRaf = 0;
+function fit() {
+  const st = $('#stage'), sc = st.querySelector('.scene'); if (!sc) return;
+  document.body.classList.toggle('fitmode', fitMQ.matches);
+  sc.style.transform = ''; sc.style.width = ''; sc.style.maxWidth = ''; sc.style.marginLeft = ''; sc.style.marginTop = '';
+  if (!fitMQ.matches) return;
+  const cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const wOf = k => k >= 1 ? Math.min(960, W / k) : Math.min(1100 / k, W / k);
+  const fits = k => { sc.style.width = wOf(k) + 'px'; sc.style.maxWidth = 'none'; return sc.scrollHeight * k <= H * .985; };
+  const MAXK = Math.max(1, Math.min(1.5, W / 960, H / 600));
+  let lo = .4, hi = MAXK;
+  if (fits(MAXK)) lo = MAXK; else for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; fits(m) ? lo = m : hi = m; }
+  let k = lo;
+  const w = wOf(k); sc.style.width = w + 'px';
+  sc.style.marginLeft = Math.max(0, (W - w * k) / 2) + 'px';
+  sc.style.transform = k !== 1 ? `scale(${k.toFixed(4)})` : '';
+  sc.style.marginTop = Math.max(0, (H - sc.scrollHeight * k) * .4) + 'px';
+  st.scrollTop = 0; state.k = k;
+}
+const refit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fit); };
+new ResizeObserver(refit).observe($('#stage'));
+new MutationObserver(ms => { if (ms.some(m => m.type === 'childList' || !(m.target.closest && m.target.closest('.dg')))) refit(); }).observe($('#stage'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+fitMQ.addEventListener && fitMQ.addEventListener('change', refit);
+document.fonts && document.fonts.ready.then(refit);
+$('#steps').onclick = e => { const b = e.target.closest('.st'); if (b) go(+b.dataset.i); };
+const inFrame = window.parent !== window;
+if (inFrame) try { parent.postMessage({ t: 'menu-ready', planet: 'equity' }, '*'); } catch (e) {}
+document.addEventListener('click', e => { const a = e.target.closest('a[data-home]'); if (a && inFrame) { e.preventDefault(); parent.postMessage({ t: 'menu-close', planet: 'equity', done: state.done.has(5) }, '*'); } }, true);
+$('#prev').onclick = () => go(state.cur - 1); $('#nextSt').onclick = () => go(state.cur + 1);
+$('#stage').addEventListener('click', e => { if (e.target.closest('[data-next]')) go(state.cur + 1); const g = e.target.closest('[data-go]'); if (g) go(+g.dataset.go); });
+const INTERACTIVE = 'button,a,input,textarea,form,summary,details,.finish,.steps,.top,.hub,.tabs,.wall,.wf,.bubs,.whys,.think,.opts,.tm,.adw,.ideas,.wsel,.mapw,.story,.tf,.scards,.chips,.sbox,.fixes,.place,.mt2,.picks,.school,.zp,.icard';
+document.addEventListener('click', e => { if (e.target.closest(INTERACTIVE) || state.dragging) return; if (getSelection && String(getSelection()).length) return; advance(); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight' && e.altKey === false && !e.target.closest('.dg')) { if (e.shiftKey || !D.q.length) go(state.cur + 1); else advance(); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { go(state.cur - 1); e.preventDefault(); }
+  if (e.key === ' ' && !e.target.closest('button,.dg')) { advance(); e.preventDefault(); }
+});
+const fsBtn = $('#fs'), fsEl = document.documentElement;
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+fsBtn.onclick = async () => {
+  try { if (fsOn()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else await (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); }
+  catch (e) { fsBtn.title = '這個瀏覽器不允許全螢幕，可以按 F11'; fsBtn.classList.add('shake'); setTimeout(() => fsBtn.classList.remove('shake'), 450); }
+};
+const fsSync = () => { fsBtn.textContent = fsOn() ? '✕' : '⛶'; fsBtn.setAttribute('aria-label', fsOn() ? '離開全螢幕' : '全螢幕'); };
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+if (!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen)) fsBtn.hidden = true;
+go(0);
+window.__bs = { go, advance, state, D };
+}
+</script>
+</body>
+</html>
