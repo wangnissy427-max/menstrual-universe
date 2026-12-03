@@ -10,7 +10,8 @@
 <style>
 .box{max-width:560px;margin:5vh auto;text-align:center}
 .codein{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
-.codein input{width:min(14vw,64px);height:min(17vw,78px);border-radius:16px;border:2.5px solid var(--line);text-align:center;font:900 min(8vw,38px)/1 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;background:#fff}
+.codein input{-webkit-appearance:none;appearance:none;padding:0;margin:0;width:min(13vw,64px);height:min(16vw,76px);border-radius:14px;border:2.5px solid var(--line);text-align:center;font:900 min(6.4vw,34px)/1 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;background:#fff;color:var(--ink)}
+.codein{gap:min(2vw,8px)}
 .codein input:focus{outline:3px solid var(--lav);border-color:var(--lav)}
 .groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
 .gb{min-height:72px;border-radius:20px;border:3px solid;background:#fff;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -26,6 +27,16 @@
 .status.off{background:#fff0f2;color:var(--no)}.status.off i{background:var(--no);animation:none}
 .cls{font-size:clamp(24px,4vw,32px);font-weight:900}
 .small{font-size:15px;color:var(--soft)}
+.cls-view{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg)}
+.cbar{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#fff;border-bottom:1.5px solid var(--line);font-weight:900;font-size:15px;flex-wrap:wrap}
+.cbar .who{display:flex;align-items:center;gap:6px}.cbar .sp{margin-left:auto}
+.cbar .mode{padding:2px 12px;border-radius:999px;background:var(--lavL);color:var(--lav)}.cbar .mode.free{background:#e6f7ee;color:var(--ok)}
+.cbar .live{width:9px;height:9px;border-radius:50%;background:var(--ok)}.cbar .live.off{background:var(--no)}
+.cls-view iframe{flex:1;width:100%;border:0}
+.picker{position:absolute;inset:44px 0 0;background:rgba(255,248,251,.97);display:grid;place-items:center;padding:16px;z-index:2}
+.picker .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(640px,100%)}
+.picker button{min-height:84px;border-radius:22px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:20px}
+@media(max-width:600px){.picker .pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -65,6 +76,12 @@
   </section>
 </main>
 
+<section id="vClass" class="cls-view hide">
+  <div class="cbar"><span class="live" id="cLive"></span><span id="cCls"></span><span class="who" id="cWho"></span><span class="sp"></span><span class="mode" id="cMode">跟著老師</span></div>
+  <iframe id="cFrame" title="教材畫面" allow="fullscreen"></iframe>
+  <div class="picker hide" id="cPick"><div><h2 style="text-align:center;margin-bottom:12px">自由探索：選一顆星球</h2><div class="pg" id="cPickG"></div></div></div>
+</section>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="mu.js"></script>
@@ -73,7 +90,7 @@
 const { $, $$, esc, toast, msg } = MU;
 const sb = MU.client('mu-student');
 const views = ['vLoad', 'vCode', 'vName', 'vWait', 'vEnd'];
-const show = id => views.forEach(v => $('#' + v).classList.toggle('hide', v !== id));
+const show = id => { views.forEach(v => $('#' + v).classList.toggle('hide', v !== id)); if (id !== 'vWait') hideClass(); };
 if (!sb) { $('#vLoad').innerHTML = '<p class="err">無法載入連線工具，請確認網路後重新整理。</p>'; return; }
 const SAVE = 'mu-join';
 const load = () => { try { return JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) { return null; } };
@@ -136,7 +153,8 @@ $('#fName').onsubmit = async e => {
 async function openWait() {
   show('vWait'); $('#wCls').textContent = me.name; $('#wNick').textContent = me.nickname;
   $('#wWho').textContent = me.answer_mode === 'shared' ? '這台平板是' : '我是';
-  await drawGroup(); setStatus(true, '已加入！等待老師開始上課…'); subscribe();
+  await drawGroup(); setStatus(true, '已加入！等待老師開始上課…'); subscribe(); await fetchState();
+  clearInterval(spoll); spoll = setInterval(fetchState, 10000);
 }
 async function drawGroup() {
   const { data } = await sb.from('participants').select('group_id, removed').eq('id', me.participant_id).maybeSingle();
@@ -152,17 +170,50 @@ function subscribe() {
   chan = sb.channel('room-' + cid, { config: { presence: { key: me.participant_id } } })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'classrooms', filter: 'id=eq.' + cid }, p => {
       if (p.new && p.new.status === 'ended') ended('課程已結束', '謝謝你的參與！'); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'class_state', filter: 'classroom_id=eq.' + cid }, p => { if (p.new) applyState(p.new); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'participants', filter: 'id=eq.' + me.participant_id }, p => {
       if (p.new && p.new.removed) ended('你已被移出教室', '如果是不小心的，請舉手告訴老師。'); else drawGroup(); })
     .subscribe(s => {
-      if (s === 'SUBSCRIBED') { chan.track({ pid: me.participant_id, nickname: me.nickname }); setStatus(true, '已加入！等待老師開始上課…'); }
-      if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') setStatus(false, '連線中斷，正在重新連線…');
+      if (s === 'SUBSCRIBED') { chan.track({ pid: me.participant_id, nickname: me.nickname }); setStatus(true, '已加入！等待老師開始上課…'); $('#cLive').classList.remove('off'); fetchState(); }
+      if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') { setStatus(false, '連線中斷，正在重新連線…'); $('#cLive').classList.add('off'); }
     });
 }
 const unsub = () => { if (chan) { try { sb.removeChannel(chan); } catch (e) {} chan = null; } };
-function ended(t, p) { unsub(); save(null); $('#endT').textContent = t; $('#endP').textContent = p; show('vEnd'); }
-$('#bLeave').onclick = () => { if (!confirm('確定要離開這個教室嗎？')) return; unsub(); save(null); me = null; grp = null; setCode(''); show('vCode'); };
+function ended(t, p) { clearInterval(spoll); hideClass(); unsub(); save(null); $('#endT').textContent = t; $('#endP').textContent = p; show('vEnd'); }
+$('#bLeave').onclick = () => { if (!confirm('確定要離開這個教室嗎？')) return; clearInterval(spoll); unsub(); save(null); me = null; grp = null; setCode(''); show('vCode'); };
 $('#bAgain').onclick = () => { me = null; grp = null; setCode(''); show('vCode'); };
+
+/* ---------- 跟著老師上課 ---------- */
+const PLANETS = [['body', '身體星'], ['supply', '補給星'], ['relief', '舒緩星'], ['myth', '迷霧星'], ['equity', '平權星'], ['action', '行動星']];
+let spoll = 0, cs = null, framePlanet = null;
+async function fetchState() {
+  if (!me) return;
+  const { data } = await sb.from('class_state').select('*').eq('classroom_id', me.classroom_id).maybeSingle();
+  if (data) applyState(data);
+}
+const toFrame = m => { const w = $('#cFrame').contentWindow; if (w) w.postMessage(Object.assign({ src: 'mu-cls' }, m), '*'); };
+function hideClass() { $('#vClass').classList.add('hide'); }
+function loadPlanet(pl) { framePlanet = pl; $('#cFrame').src = `../${pl}/index.html?cls=student`; $('#cPick').classList.add('hide'); }
+function applyState(s) {
+  const prev = cs; cs = s; if (!me) return;
+  if (!s.started || s.planet === 'home') { hideClass(); framePlanet = null; $('#cFrame').src = 'about:blank';
+    if (prev && prev.started) setStatus(true, '老師暫停上課了，請稍等…'); return; }
+  $('#vClass').classList.remove('hide');
+  $('#cCls').textContent = me.name; $('#cWho').textContent = '・' + me.nickname;
+  $('#cMode').textContent = s.free_explore ? '自由探索中' : '跟著老師'; $('#cMode').classList.toggle('free', !!s.free_explore);
+  if (s.free_explore) { if (!framePlanet) loadPlanet(s.planet); else toFrame({ t: 'lock', locked: false }); if (!prev || !prev.free_explore) toast('老師開放自由探索了！'); return; }
+  if (framePlanet !== s.planet) { loadPlanet(s.planet); return; }
+  toFrame({ t: 'lock', locked: true }); toFrame({ t: 'goto', station: s.station, tab: s.page });
+}
+addEventListener('message', e => {
+  const d = e.data; if (!d || e.source !== $('#cFrame').contentWindow) return;
+  if (d.src === 'mu-bridge' && d.t === 'ready' && cs) {
+    if (cs.free_explore) toFrame({ t: 'lock', locked: false });
+    else { toFrame({ t: 'lock', locked: true }); toFrame({ t: 'goto', station: cs.station, tab: cs.page }); }
+  }
+  if (d.t === 'menu-close' && cs && cs.free_explore) { $('#cPickG').innerHTML = PLANETS.map(([k, n]) => `<button data-pl="${k}">${n}</button>`).join(''); $('#cPick').classList.remove('hide'); }
+});
+$('#cPickG').onclick = e => { const b = e.target.closest('[data-pl]'); if (b) loadPlanet(b.dataset.pl); };
 
 /* 斷線或重新整理：自動回到原本的教室 */
 async function rejoin(s) {

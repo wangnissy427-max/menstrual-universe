@@ -36,6 +36,18 @@
 .gbadge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-weight:900;color:#3E2F55;border:2px solid}
 .empty{text-align:center;color:var(--soft);padding:30px 10px;border:2px dashed var(--line);border-radius:18px}
 .next3{margin-top:16px;padding:14px 18px;border-radius:18px;background:#fff8e6;border:2px dashed #f2c76b;color:#9a6a12;font-weight:700}
+.teach{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg)}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px;background:#fff;border-bottom:1.5px solid var(--line);box-shadow:0 6px 16px -14px rgba(62,47,85,.6)}
+.planets{display:flex;gap:6px;flex-wrap:wrap}
+.pl{min-height:40px;padding:2px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:900;font-size:15px}
+.pl.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.tnav{display:flex;align-items:center;gap:6px}.tnav select{min-height:40px;border-radius:12px;border:1.5px solid var(--line);padding:2px 8px;font-weight:700;max-width:220px;background:#fff}
+.tnav span{font-weight:900;min-width:5em;text-align:center;font-size:15px}
+.free{display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px;padding:4px 10px;border-radius:12px;background:var(--lavL)}.free input{width:20px;height:20px}
+.tbar .sp{margin-left:auto}
+.teach iframe{flex:1;width:100%;border:0;background:#FFF8FB}
+.tstart{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;border-radius:18px;background:#f4fbf7;border:2px solid #9edcbc}
+.tstart p{margin:0;flex:1;min-width:200px;color:var(--soft);font-weight:700}
 @media(max-width:900px){.dash,.room{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -102,11 +114,24 @@
         <div id="gArea" class="hide"><h3 style="margin-top:6px">小組</h3><div class="gbar" id="gBar"></div><div class="gedit hide" id="gEdit2"></div>
           <div class="row" style="margin-top:8px"><button class="btn sm" id="gEditBtn">編輯小組</button></div></div>
         <div class="plist" id="pList"></div>
-        <div class="next3">教學進度同步、作答與計分，會在下一個階段加入這個畫面。</div>
+        <div class="tstart"><p id="tHint">按下開始上課後，所有學生的平板會跟著你的教材畫面切換。</p><button class="next" id="bTeach">開始上課 ▶</button></div>
       </div>
     </div>
   </section>
 </main>
+
+<section id="vTeach" class="teach hide">
+  <div class="tbar">
+    <button class="btn sm" id="tBack" title="學生畫面不會中斷">← 教室管理</button>
+    <div class="planets" id="tPlanets"></div>
+    <div class="tnav"><button class="btn sm" id="tPrev">◀ 上一站</button><select id="tSt" aria-label="站點"></select><button class="btn sm" id="tNext">下一站 ▶</button></div>
+    <div class="tnav" id="tPgNav"><button class="btn sm" id="tPgPrev">‹ 上一頁</button><span id="tPg"></span><button class="btn sm" id="tPgNext">下一頁 ›</button></div>
+    <label class="free"><input type="checkbox" id="tFree"> 開放自由探索</label>
+    <span class="sp"></span><span class="chip" id="tOn">0 人在線</span>
+    <button class="btn sm danger" id="tStop">暫停上課</button>
+  </div>
+  <iframe id="tFrame" title="教材畫面" allow="fullscreen"></iframe>
+</section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -118,7 +143,7 @@ const { $, $$, esc, toast, msg, joinURL } = MU;
 const COLORS = ['#f58aa6', '#b9a0ea', '#7fcf9f', '#f6b45f', '#9ecbf2', '#f2a7d8', '#c7b26b', '#8fd3d0'];
 const ICONS = ['⭐', '🌙', '🌸', '🍀', '🪐', '🌈', '🐱', '💗'];
 const sb = MU.client('mu-teacher');
-const show = id => ['vLoading', 'vLogin', 'vDash', 'vRoom'].forEach(v => $('#' + v).classList.toggle('hide', v !== id));
+const show = id => ['vLoading', 'vLogin', 'vDash', 'vRoom', 'vTeach'].forEach(v => $('#' + v).classList.toggle('hide', v !== id));
 if (!sb) { $('#vLoading').innerHTML = '<p class="err">無法載入連線工具，請確認網路後重新整理。</p>'; return; }
 
 let me = null, room = null, groups = [], parts = [], online = new Set(), chan = null, poll = 0;
@@ -186,7 +211,7 @@ async function openRoom(id) {
   const url = joinURL(r.code); $('#rURL').textContent = url;
   try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#rQR').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
   catch (e) { $('#rQR').innerHTML = '<p class="err">QR Code 載入失敗，請讓學生輸入代碼</p>'; }
-  drawRoomHead(); await refresh(); subscribe();
+  drawRoomHead(); await refresh(); await loadState(); subscribe();
   poll = setInterval(refresh, 20000);
 }
 function drawRoomHead() {
@@ -207,7 +232,7 @@ async function refresh() {
 }
 function drawPeople() {
   const act = parts.filter(p => !p.removed), rmv = parts.filter(p => p.removed);
-  $('#cAll').textContent = act.length; $('#cOn').textContent = act.filter(p => online.has(p.id)).length; $('#cRm').textContent = rmv.length;
+  $('#cAll').textContent = act.length; $('#cOn').textContent = act.filter(p => online.has(p.id)).length; $('#tOn').textContent = act.filter(p => online.has(p.id)).length + ' 人在線'; $('#cRm').textContent = rmv.length;
   $('#cRmWrap').classList.toggle('hide', !rmv.length);
   const isG = room.group_mode === 'group' || groups.length;
   $('#gArea').classList.toggle('hide', !isG);
@@ -256,7 +281,54 @@ function subscribe() {
       Object.values(st).flat().forEach(m => m && m.pid && online.add(m.pid)); drawPeople(); })
     .subscribe(s => { if (s === 'SUBSCRIBED') chan.track({ role: 'teacher' }); });
 }
-async function leaveRoom() { clearInterval(poll); if (chan) { try { await sb.removeChannel(chan); } catch (e) {} chan = null; } room = null; online = new Set(); }
+async function leaveRoom() { clearInterval(poll); $('#tFrame').src = 'about:blank'; cs = null; if (chan) { try { await sb.removeChannel(chan); } catch (e) {} chan = null; } room = null; online = new Set(); }
+
+/* ---------- 上課畫面：老師換到哪，學生跟到哪 ---------- */
+const PLANETS = [['body', '身體星'], ['supply', '補給星'], ['relief', '舒緩星'], ['myth', '迷霧星'], ['equity', '平權星'], ['action', '行動星']];
+let cs = null, tmeta = { stations: [], tabs: [] }, wTimer = 0;
+async function loadState() {
+  const { data, error } = await sb.from('class_state').select('*').eq('classroom_id', room.id).maybeSingle();
+  if (error) toast(msg(error)); cs = data || { planet: 'home', station: 0, page: -1, started: false, free_explore: false };
+  $('#bTeach').textContent = cs.started ? '回到上課畫面 ▶' : '開始上課 ▶';
+  $('#tHint').textContent = cs.started ? '上課進行中：學生正跟著你的教材畫面。' : '按下開始上課後，所有學生的平板會跟著你的教材畫面切換。';
+}
+const writeState = patch => {
+  Object.assign(cs, patch); clearTimeout(wTimer);
+  wTimer = setTimeout(async () => {
+    const { error } = await sb.from('class_state').update({ planet: cs.planet, station: cs.station, page: cs.page, started: cs.started, free_explore: cs.free_explore, updated_at: new Date().toISOString() }).eq('classroom_id', room.id);
+    if (error) toast(msg(error));
+  }, 150);
+};
+const toFrame = m => { const w = $('#tFrame').contentWindow; if (w) w.postMessage(Object.assign({ src: 'mu-cls' }, m), '*'); };
+function loadFrame() { tmeta = { stations: [], tabs: [] }; $('#tFrame').src = `../${cs.planet}/index.html?cls=teacher`; drawTeach(); }
+function drawTeach() {
+  $('#tPlanets').innerHTML = PLANETS.map(([k, n]) => `<button class="pl${cs.planet === k ? ' on' : ''}" data-pl="${k}">${n}</button>`).join('');
+  $('#tSt').innerHTML = tmeta.stations.map((n, i) => `<option value="${i}" ${cs.station === i ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  $('#tPrev').disabled = cs.station <= 0; $('#tNext').disabled = !tmeta.stations.length || cs.station >= tmeta.stations.length - 1;
+  const nt = tmeta.tabs.length; $('#tPgNav').classList.toggle('hide', !nt);
+  $('#tPg').textContent = nt ? `第 ${cs.page + 1}／${nt} 頁` : ''; $('#tPgPrev').disabled = cs.page <= 0; $('#tPgNext').disabled = cs.page >= nt - 1;
+  $('#tFree').checked = !!cs.free_explore;
+}
+$('#bTeach').onclick = async () => {
+  await loadState(); show('vTeach');
+  const first = !cs.started; if (cs.planet === 'home') { cs.planet = 'body'; cs.station = 0; cs.page = -1; }
+  writeState({ started: true }); loadFrame(); if (first) toast('開始上課！學生的畫面會跟著你切換');
+};
+$('#tBack').onclick = async () => { show('vRoom'); $('#tFrame').src = 'about:blank'; await loadState(); };
+$('#tStop').onclick = async () => { if (!confirm('暫停上課？學生的畫面會回到等待畫面。')) return; writeState({ started: false }); $('#tFrame').src = 'about:blank'; show('vRoom'); setTimeout(loadState, 400); };
+$('#tPlanets').onclick = e => { const b = e.target.closest('[data-pl]'); if (!b || b.dataset.pl === cs.planet) return; writeState({ planet: b.dataset.pl, station: 0, page: -1 }); loadFrame(); };
+$('#tSt').onchange = e => toFrame({ t: 'goto', station: +e.target.value, tab: -1 });
+$('#tPrev').onclick = () => toFrame({ t: 'goto', station: Math.max(0, cs.station - 1), tab: -1 });
+$('#tNext').onclick = () => toFrame({ t: 'goto', station: cs.station + 1, tab: -1 });
+$('#tPgPrev').onclick = () => toFrame({ t: 'goto', station: cs.station, tab: Math.max(0, cs.page - 1) });
+$('#tPgNext').onclick = () => toFrame({ t: 'goto', station: cs.station, tab: cs.page + 1 });
+$('#tFree').onchange = e => { writeState({ free_explore: e.target.checked }); toast(e.target.checked ? '已開放學生自由探索' : '學生已回到跟著老師的模式'); };
+addEventListener('message', e => {
+  const d = e.data; if (!d || d.src !== 'mu-bridge' || !cs || e.source !== $('#tFrame').contentWindow) return;
+  if (d.t === 'ready') { tmeta.stations = d.stations || []; toFrame({ t: 'goto', station: cs.station, tab: cs.page }); drawTeach(); }
+  if (d.t === 'pos') { tmeta.stations = d.stations || tmeta.stations; tmeta.tabs = d.tabs || [];
+    if (d.station !== cs.station || d.tab !== cs.page) writeState({ station: d.station, page: d.tab }); drawTeach(); }
+});
 
 await boot();
 const rid = new URLSearchParams(location.search).get('room'); if (rid && me) openRoom(rid);
