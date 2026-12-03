@@ -284,7 +284,7 @@ function subscribe() {
 async function leaveRoom() { clearInterval(poll); $('#tFrame').src = 'about:blank'; cs = null; if (chan) { try { await sb.removeChannel(chan); } catch (e) {} chan = null; } room = null; online = new Set(); }
 
 /* ---------- 上課畫面：老師換到哪，學生跟到哪 ---------- */
-const PLANETS = [['body', '身體星'], ['supply', '補給星'], ['relief', '舒緩星'], ['myth', '迷霧星'], ['equity', '平權星'], ['action', '行動星']];
+const PLANETS = [['home', '🌌 宇宙'], ['body', '身體星'], ['supply', '補給星'], ['relief', '舒緩星'], ['myth', '迷霧星'], ['equity', '平權星'], ['action', '行動星']];
 let cs = null, tmeta = { stations: [], tabs: [] }, wTimer = 0;
 async function loadState() {
   const { data, error } = await sb.from('class_state').select('*').eq('classroom_id', room.id).maybeSingle();
@@ -300,18 +300,19 @@ const writeState = patch => {
   }, 150);
 };
 const toFrame = m => { const w = $('#tFrame').contentWindow; if (w) w.postMessage(Object.assign({ src: 'mu-cls' }, m), '*'); };
-function loadFrame() { tmeta = { stations: [], tabs: [] }; $('#tFrame').src = `../${cs.planet}/index.html?cls=teacher`; drawTeach(); }
+function loadFrame() { tmeta = { stations: [], tabs: [] }; $('#tFrame').src = cs.planet === 'home' ? '../index.html?cls=teacher' : `../${cs.planet}/index.html?cls=teacher`; drawTeach(); }
 function drawTeach() {
   $('#tPlanets').innerHTML = PLANETS.map(([k, n]) => `<button class="pl${cs.planet === k ? ' on' : ''}" data-pl="${k}">${n}</button>`).join('');
   $('#tSt').innerHTML = tmeta.stations.map((n, i) => `<option value="${i}" ${cs.station === i ? 'selected' : ''}>${esc(n)}</option>`).join('');
   $('#tPrev').disabled = cs.station <= 0; $('#tNext').disabled = !tmeta.stations.length || cs.station >= tmeta.stations.length - 1;
-  const nt = tmeta.tabs.length; $('#tPgNav').classList.toggle('hide', !nt);
+  $$('#vTeach .tnav')[0].classList.toggle('hide', cs.planet === 'home');
+  const nt = tmeta.tabs.length; $('#tPgNav').classList.toggle('hide', !nt || cs.planet === 'home');
   $('#tPg').textContent = nt ? `第 ${cs.page + 1}／${nt} 頁` : ''; $('#tPgPrev').disabled = cs.page <= 0; $('#tPgNext').disabled = cs.page >= nt - 1;
   $('#tFree').checked = !!cs.free_explore;
 }
 $('#bTeach').onclick = async () => {
   await loadState(); show('vTeach');
-  const first = !cs.started; if (cs.planet === 'home') { cs.planet = 'body'; cs.station = 0; cs.page = -1; }
+  const first = !cs.started;
   writeState({ started: true }); loadFrame(); if (first) toast('開始上課！學生的畫面會跟著你切換');
 };
 $('#tBack').onclick = async () => { show('vRoom'); $('#tFrame').src = 'about:blank'; await loadState(); };
@@ -324,7 +325,10 @@ $('#tPgPrev').onclick = () => toFrame({ t: 'goto', station: cs.station, tab: Mat
 $('#tPgNext').onclick = () => toFrame({ t: 'goto', station: cs.station, tab: cs.page + 1 });
 $('#tFree').onchange = e => { writeState({ free_explore: e.target.checked }); toast(e.target.checked ? '已開放學生自由探索' : '學生已回到跟著老師的模式'); };
 addEventListener('message', e => {
-  const d = e.data; if (!d || d.src !== 'mu-bridge' || !cs || e.source !== $('#tFrame').contentWindow) return;
+  const d = e.data; if (!d || !cs || e.source !== $('#tFrame').contentWindow) return;
+  if (d.t === 'menu-close') { writeState({ planet: 'home', station: 0, page: -1 }); loadFrame(); return; }
+  if (d.src !== 'mu-bridge') return;
+  if (d.t === 'pick') { if (d.planet && d.planet !== cs.planet) { writeState({ planet: d.planet, station: 0, page: -1 }); loadFrame(); } return; }
   if (d.t === 'ready') { tmeta.stations = d.stations || []; toFrame({ t: 'goto', station: cs.station, tab: cs.page }); drawTeach(); }
   if (d.t === 'pos') { tmeta.stations = d.stations || tmeta.stations; tmeta.tabs = d.tabs || [];
     if (d.station !== cs.station || d.tab !== cs.page) writeState({ station: d.station, page: d.tab }); drawTeach(); }

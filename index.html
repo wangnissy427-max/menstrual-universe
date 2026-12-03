@@ -110,7 +110,7 @@ form.add input{flex:1 1 220px;min-height:48px;font:inherit;font-size:18px;border
 .modeb{position:fixed;top:14px;right:138px;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:14px;background:var(--ui);border:1px solid rgba(255,255,255,.55);color:#fff;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
 @media(max-width:600px){.mgrid{grid-template-columns:minmax(0,1fr)}.modeb{right:72px}.modeb span{display:none}}
 </style>
-</head>
+<script>window.MU_CLS = /[?&]cls=(teacher|student)/.test(location.search);</script></head>
 <body>
 <canvas id="c"></canvas>
 <header class="hud">
@@ -551,7 +551,7 @@ const openFrame=id=>{if(pframe)return;pframe=document.createElement('iframe');pf
  pbtn=document.createElement('button');pbtn.className='pclose';pbtn.textContent='✕ 回到宇宙';pbtn.onclick=closeFrame;document.body.append(pframe,pbtn);
  if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);setTimeout(()=>{try{pframe.focus()}catch(e){}},300)};
 addEventListener('message',e=>{if(!e.data)return;if(e.data.t==='menu-close')closeFrame();if(e.data.t==='menu-ready'&&pbtn)pbtn.hidden=true});
-const openView=id=>{if(FRAMES[id])return openFrame(id);const p=CONTENT[id];if(!p)return;cur=p;idx=0;view.style.setProperty('--tint',p.tint);
+const openView=id=>{if(FRAMES[id]){if(window.MU_CLS){try{parent.postMessage({src:'mu-bridge',t:'pick',planet:id},'*')}catch(e){}return}return openFrame(id)}const p=CONTENT[id];if(!p)return;cur=p;idx=0;view.style.setProperty('--tint',p.tint);
  $('#vname').textContent=p.name;$('#vlesson').textContent=p.sub;
  track.innerHTML=p.scenes.map(s=>`<div class="scene"><div class="in"><p class="eb">${s.e}</p><h3>${s.t}</h3>${s.h}</div></div>`).join('');
  $('#dots').innerHTML=p.scenes.map((s,i)=>`<button aria-label="第 ${i+1} 頁" data-dot="${i}"></button>`).join('');
@@ -584,6 +584,7 @@ requestAnimationFrame(frame);
   const m = document.getElementById('mode'), a = document.getElementById('m1'), b = document.getElementById('m2');
   let seen = false; try { seen = sessionStorage.getItem('mu-mode') === 'self'; } catch (e) {}
   const open = () => { a.hidden = false; b.hidden = true; m.hidden = false; };
+  if (window.MU_CLS) { m.hidden = true; document.getElementById('modeb').style.display = 'none'; return; }
   if (seen || location.hash) m.hidden = true; else open();
   document.getElementById('mSelf').onclick = () => { m.hidden = true; try { sessionStorage.setItem('mu-mode', 'self'); } catch (e) {} };
   document.getElementById('mClass').onclick = () => { a.hidden = true; b.hidden = false; };

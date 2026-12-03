@@ -193,10 +193,10 @@ async function fetchState() {
 }
 const toFrame = m => { const w = $('#cFrame').contentWindow; if (w) w.postMessage(Object.assign({ src: 'mu-cls' }, m), '*'); };
 function hideClass() { $('#vClass').classList.add('hide'); }
-function loadPlanet(pl) { framePlanet = pl; $('#cFrame').src = `../${pl}/index.html?cls=student`; $('#cPick').classList.add('hide'); }
+function loadPlanet(pl) { framePlanet = pl; $('#cFrame').src = pl === 'home' ? '../index.html?cls=student' : `../${pl}/index.html?cls=student`; $('#cPick').classList.add('hide'); }
 function applyState(s) {
   const prev = cs; cs = s; if (!me) return;
-  if (!s.started || s.planet === 'home') { hideClass(); framePlanet = null; $('#cFrame').src = 'about:blank';
+  if (!s.started) { hideClass(); framePlanet = null; $('#cFrame').src = 'about:blank';
     if (prev && prev.started) setStatus(true, '老師暫停上課了，請稍等…'); return; }
   $('#vClass').classList.remove('hide');
   $('#cCls').textContent = me.name; $('#cWho').textContent = '・' + me.nickname;
@@ -211,6 +211,7 @@ addEventListener('message', e => {
     if (cs.free_explore) toFrame({ t: 'lock', locked: false });
     else { toFrame({ t: 'lock', locked: true }); toFrame({ t: 'goto', station: cs.station, tab: cs.page }); }
   }
+  if (d.src === 'mu-bridge' && d.t === 'pick') { if (cs && cs.free_explore) loadPlanet(d.planet); else toast('等老師選星球喔！'); return; }
   if (d.t === 'menu-close' && cs && cs.free_explore) { $('#cPickG').innerHTML = PLANETS.map(([k, n]) => `<button data-pl="${k}">${n}</button>`).join(''); $('#cPick').classList.remove('hide'); }
 });
 $('#cPickG').onclick = e => { const b = e.target.closest('[data-pl]'); if (b) loadPlanet(b.dataset.pl); };
