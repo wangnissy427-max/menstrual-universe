@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>舒緩星・不適與情緒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE 溫柔、清楚，適合五六年級；老師投影帶領
+   IDEA  一趟星球探索：黑貓導航員站在粉紅色身體星旁，一站一個任務
+   PICTURE 左側發光的身體星與黑貓，右側是當站的大圖或互動卡
+   COLOUR 奶油白底、粉紅主色、薰衣草紫輔助、金黃點綴（延續月經平權宇宙）
+   TYPE  Noto Sans TC；LAYOUT 上方站點導覽、中間任務、下方對話框 */
+:root{color-scheme:light;--bg:#FFF8FB;--ink:#3E2F55;--soft:#6E5F86;--pink:#f0708f;--pinkD:#c0507e;--pinkL:#ffe1ea;--lav:#8f6fd6;--lavL:#efe6ff;--gold:#f6b94a;--line:rgba(62,47,85,.12);--ok:#3fae7c;--no:#e0576f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:18px/1.6 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 92% 0%,#ffd9e6 0,transparent 42%),radial-gradient(ellipse at 0% 100%,#efe3ff 0,transparent 45%),var(--bg);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+/* 頂部 */
+.top{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px max(2.4vw,12px);border-bottom:1.5px solid var(--line);background:rgba(255,255,255,.6);backdrop-filter:blur(6px)}
+.home{min-height:44px;padding:6px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.ttl{display:flex;align-items:baseline;gap:10px}
+.ttl b{font-size:clamp(22px,2.3vw,30px);font-weight:900}
+.ttl span{color:var(--soft);font-size:15px}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.st{min-height:44px;min-width:44px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.st i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--pinkL);color:var(--pinkD);font-size:14px}
+.st[aria-current=step]{background:var(--pink);border-color:var(--pink);color:#fff}
+.st[aria-current=step] i{background:#fff}
+.st.done i{background:var(--ok);color:#fff}
+.st em{font-style:normal}
+.arw{min-height:44px;min-width:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:900}
+/* 中間 */
+.mid{display:grid;grid-template-columns:minmax(290px,29%) minmax(0,1fr);min-height:0}
+.guide{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:22px;padding:16px 14px 6px;overflow:hidden}
+.planet{position:absolute;width:min(88%,300px);aspect-ratio:1;left:50%;bottom:6%;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle at 34% 30%,#fff8ef 0,#ffd9c0 26%,#ffb48a 62%,#ee8a5f 100%);box-shadow:0 0 0 14px rgba(255,170,200,.18),0 0 80px 20px rgba(255,150,190,.45);opacity:.35;filter:saturate(.6);transition:opacity 1.6s,filter 1.6s,box-shadow 1.6s}
+.planet::before,.planet::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.35)}
+.planet::before{width:22%;height:16%;left:58%;top:20%}.planet::after{width:14%;height:11%;left:24%;top:60%}
+.planet.lit{opacity:1;filter:none;box-shadow:0 0 0 14px rgba(255,170,200,.25),0 0 120px 40px rgba(255,150,190,.6)}
+.ring{position:absolute;left:50%;bottom:calc(6% + min(44%,150px));width:min(130%,420px);height:min(20%,70px);transform:translate(-50%,50%) rotate(-12deg);border:7px solid rgba(255,210,120,.9);border-radius:50%;border-top-color:transparent}
+.cat{position:relative;z-index:1;width:auto;max-width:min(88%,250px);height:auto;max-height:46%;object-fit:contain;flex:0 1 auto;min-height:0;filter:drop-shadow(0 12px 14px rgba(90,50,110,.25));transform-origin:50% 100%}
+.cat.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.94) translateY(6px)}60%{transform:scale(1.03)}100%{transform:none}}
+.stage{overflow-y:auto;position:relative;padding:clamp(14px,2.4vh,30px) max(3vw,16px) 20px}
+.scene{max-width:1100px;margin:0 auto;animation:fin .45s ease both;transform-origin:top left}
+.fitmode .stage{overflow:hidden}
+#fig3 .dg{width:min(100%,calc(100vh - 380px))}
+#fig6 .dg{width:min(100%,calc(100vh - 260px))}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}}
+.eb{color:var(--pinkD);font-weight:900;font-size:17px;margin:0 0 4px}
+h2{margin:0 0 14px;font-size:clamp(28px,3.4vw,44px);line-height:1.15;font-weight:900;text-wrap:balance}
+.lead{font-size:clamp(18px,1.6vw,22px);color:var(--soft);margin:0 0 16px}
+.hide{display:none!important}
+.go{display:flex;justify-content:flex-end;margin-top:18px}
+.next{min-height:56px;padding:8px 28px;border-radius:999px;border:0;background:linear-gradient(135deg,#f58aa6,#c0507e);color:#fff;font-weight:900;font-size:20px;box-shadow:0 10px 22px -10px #c0507e}
+.btn{min-height:48px;padding:6px 18px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700}
+.btn.on{background:var(--lav);border-color:var(--lav);color:#fff}
+/* 選項卡 */
+.opts{display:grid;gap:14px}
+.opt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;text-align:left;padding:18px 22px;border-radius:22px;border:2px solid var(--line);background:#fff;font-size:clamp(19px,1.7vw,24px);font-weight:700;line-height:1.45;box-shadow:0 8px 22px -16px rgba(120,70,140,.5);transition:transform .15s,border-color .2s,background .2s}
+.opt:hover{transform:translateY(-2px);border-color:#f3a7bd}
+.opt .k{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--pinkL);color:var(--pinkD);font-size:30px;font-weight:900}
+.opt small{display:block;font-weight:500;font-size:clamp(16px,1.3vw,19px);color:var(--soft);margin-top:6px}
+.opt.right{border-color:var(--ok);background:#effaf4}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:#f2b3bf;background:#fff6f7;opacity:.8}.opt.wrong .k{background:#f6d3da;color:var(--no)}
+.opt.picked{outline:4px solid rgba(143,111,214,.45);outline-offset:2px}
+/* 器官圖 */
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.fig{background:#fff;border:1.5px solid var(--line);border-radius:26px;padding:10px;box-shadow:0 10px 28px -18px rgba(120,70,140,.5)}
+.fig svg{display:block;width:100%;height:auto}
+.dg{position:relative;width:min(100%,calc(100vh - 230px));min-width:240px;aspect-ratio:1;margin:0 auto;touch-action:manipulation}
+.dg>img,.dg>svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.dg .ly{opacity:0;transition:opacity .2s,filter .2s;pointer-events:none}
+.dg .ly.hov{opacity:1;filter:drop-shadow(0 0 10px rgba(255,255,255,.9)) brightness(1.04)}
+.dg .ly.sel{opacity:1;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 16px rgba(240,112,143,.95)) brightness(1.05)}
+.dg svg{pointer-events:none}.dg .zone{pointer-events:auto}
+.tagt{font:900 46px "Noto Sans TC",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.info{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:20px 22px;min-height:180px}
+.info h3{margin:0 0 6px;font-size:clamp(26px,2.6vw,34px);font-weight:900;display:flex;align-items:center;gap:10px}
+.info h3 i{width:22px;height:22px;border-radius:50%;display:inline-block}
+.info p{margin:0;font-size:clamp(18px,1.6vw,22px);line-height:1.7}
+.info .pos{color:var(--pinkD);font-weight:700;font-size:17px;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:46px;padding:4px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;display:flex;align-items:center;gap:6px}
+.chip.seen{background:var(--pinkL);border-color:#f6b5c8}
+.chip.seen::after{content:"✓";color:var(--ok);font-weight:900}
+.chip.sel{background:var(--pink);color:#fff;border-color:var(--pink)}
+/* 週期 */
+.cyc{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.wheel svg{width:100%;height:auto;display:block}
+.arc{cursor:pointer;transition:opacity .2s}
+.phs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ph{min-height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:4px}
+.ph small{font-weight:500;font-size:14px;color:var(--soft)}
+.ph.on{color:#fff}.ph.on small{color:#fff}
+.phtxt{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px 18px;margin-top:12px;font-size:clamp(18px,1.5vw,21px);min-height:96px}
+.phtxt b{color:var(--pinkD)}
+.ctl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* 是非判斷 */
+.tf{display:grid;gap:12px}
+.tfc{background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.tfc p{margin:0;font-size:clamp(19px,1.7vw,23px);font-weight:700}
+.tfb{display:flex;gap:8px}
+.tfb button{width:64px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:28px;font-weight:900;line-height:1}
+.tfc .fb{grid-column:1/-1;margin:0;font-size:clamp(17px,1.4vw,20px);font-weight:500;color:var(--soft)}
+.tfc.ok{border-color:var(--ok);background:#effaf4}.tfc.ng{border-color:#f2b3bf;background:#fff6f7}
+.tfc.ok .fb b{color:var(--ok)}.tfc.ng .fb b{color:var(--no)}
+.props{display:flex;gap:18px;justify-content:center;align-items:flex-end;margin:4px 0 16px}
+.props svg{height:clamp(80px,13vh,130px);width:auto}
+.props .bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.anbox{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:12px 16px;margin-bottom:14px}
+.anbox img{width:72px;height:72px;object-fit:contain;border-radius:50%;background:var(--pinkL)}
+.anbox p{margin:0;font-size:clamp(18px,1.6vw,21px);font-weight:700}
+/* 經血 */
+.drops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.drop{border:2px solid var(--line);background:#fff;border-radius:24px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.drop svg{width:clamp(70px,8vw,110px);height:auto;transition:transform .3s}
+.drop:hover svg{transform:translateY(-4px) scale(1.04)}
+.drop b{font-size:clamp(22px,2vw,28px)}
+.drop p{margin:0;font-size:clamp(17px,1.4vw,20px);color:var(--soft);font-weight:500}
+.drop .q{color:var(--lav);font-weight:700}
+.drop.open{border-color:#f3a7bd;background:#fffafc}
+.amt{margin-top:18px;background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:16px 20px}
+.amt h3{margin:0 0 8px;font-size:24px}
+.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}
+.pads svg{width:100%;max-width:150px;height:auto}
+.pads b{display:block;font-size:20px}
+.warn{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--lavL);font-size:clamp(17px,1.4vw,20px)}
+/* 對對碰 */
+.match{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(170px,.5fr);gap:20px;align-items:start}
+.cards{display:flex;flex-direction:column;gap:10px}
+.lab{min-height:58px;border-radius:18px;border:2px solid #f3a7bd;background:#fff;font-weight:900;font-size:22px;touch-action:none;user-select:none;box-shadow:0 8px 18px -12px rgba(192,80,126,.6)}
+.lab.sel{background:var(--pink);color:#fff;border-color:var(--pink)}
+.lab.used{opacity:.35;pointer-events:none;box-shadow:none}
+.lab.shake,.zone.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);opacity:.92}
+.zone rect{fill:#fff;stroke:#c9b5ee;stroke-width:5;stroke-dasharray:16 12;transition:fill .2s}
+.zone.hot rect{fill:#f3edff;stroke:var(--lav)}
+.zone.good rect{fill:#e9f8f0;stroke:var(--ok);stroke-dasharray:none}
+.zone.bad rect{fill:#ffeef1;stroke:var(--no)}
+.cnt{margin-top:8px;color:var(--soft);font-weight:700}
+/* 說話泡泡 */
+.bub{position:relative;z-index:2;width:100%;background:#fff;border:2px solid #f6c3d3;border-radius:24px;padding:12px 14px 12px;box-shadow:0 14px 30px -18px rgba(120,70,140,.6);display:flex;flex-direction:column;gap:6px}
+.bub::after{content:"";position:absolute;left:46%;bottom:-14px;width:24px;height:24px;background:#fff;border-right:2px solid #f6c3d3;border-bottom:2px solid #f6c3d3;transform:rotate(45deg);border-bottom-right-radius:6px}
+.bh{display:flex;align-items:center;gap:10px}
+.ava{width:60px;height:60px;flex:none;border-radius:18px;background:radial-gradient(circle at 50% 35%,#fff 0,#ffe3ec 70%);border:2px solid #f6c3d3;display:grid;place-items:center;overflow:hidden}
+.ava img{width:118%;height:auto;margin-top:12%}
+.ava.an{border-color:#d9c8f6;background:radial-gradient(circle at 50% 35%,#fff 0,#efe6ff 70%)}
+.ava.an img{width:104%;margin-top:6%}
+.who{font-weight:900;color:var(--pinkD);font-size:17px}
+.who.an{color:var(--lav)}
+.say{margin:0;font-size:clamp(18px,1.55vw,24px);font-weight:700;line-height:1.55;min-height:3.1em}
+.adv{align-self:flex-end;min-height:48px;min-width:118px;padding:4px 18px;border-radius:16px;border:0;background:var(--ink);color:#fff;font-weight:900;font-size:17px}
+.adv[disabled]{opacity:.22;cursor:default}
+/* 完成 */
+.finish{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(62,47,85,.35);backdrop-filter:blur(4px);padding:16px}
+.dcard{background:var(--bg);border-radius:32px;padding:clamp(20px,3vw,36px);max-width:620px;width:100%;text-align:center;box-shadow:0 30px 60px -20px rgba(62,47,85,.6);animation:fin .5s ease both}
+.dcard svg{width:min(56%,230px);height:auto;animation:spin 1.2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes spin{from{transform:scale(.2) rotate(-90deg);opacity:0}}
+.dcard h3{margin:8px 0 4px;font-size:clamp(28px,3vw,38px);font-weight:900}
+.dcard p{margin:0 0 16px;color:var(--soft);font-size:19px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row a{text-decoration:none}
+
+/* ===== 補給星 ===== */
+.next.soft{background:#fff;color:var(--pinkD);border:2px solid #f6b5c8;box-shadow:none}
+.row2{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mis{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;padding:16px 18px;border-radius:26px;border:2px solid var(--line);background:#fff;box-shadow:0 10px 24px -18px rgba(120,70,140,.6);transition:transform .15s,border-color .2s}
+.mis:hover{transform:translateY(-3px);border-color:#f3a7bd}
+.mi{width:116px;height:116px;border-radius:24px;background:linear-gradient(160deg,#fff4f7,#ffe2ea);display:grid;place-items:center;padding:12px}
+.mi>img,.mi>svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.mi .und{width:84%}
+.mt b{display:block;font-size:clamp(20px,1.8vw,25px);font-weight:900;line-height:1.3}
+.mt small{display:block;color:var(--soft);font-size:clamp(16px,1.3vw,18px);margin-top:4px}
+.ms{font-weight:900;color:var(--pinkD);white-space:nowrap}
+.mis.ok{border-color:#9edcbc;background:#f4fbf7}.mis.ok .ms{color:var(--ok)}
+.art{display:block;object-fit:contain}
+.mi .art{width:auto;height:100%;max-width:100%}
+.pic .art{height:clamp(170px,32vh,300px);width:auto;max-width:40%}
+.pic .peel .art{width:100%;height:auto;max-width:none}
+.ckw{position:relative;display:inline-block}.ckw>.art{height:clamp(170px,32vh,300px);width:auto;max-width:none}.ck{position:absolute;right:-8%;top:-10%;width:30%}.ck .art{width:100%;height:auto;animation:spin .8s cubic-bezier(.2,1.6,.4,1) both}
+.dk .art{height:clamp(100px,17vh,160px);width:auto;max-width:100%;margin:0 auto}
+.mat .art{width:52px;height:52px;flex:none}
+.fc .art{height:clamp(90px,14vh,140px);width:auto;max-width:100%;margin:0 auto}
+.nt .art{width:100%;height:auto}
+.wsh{display:flex;align-items:center;justify-content:center;gap:16px}.wsh>.art{width:46%;height:auto}.wsh>.art:last-child{animation:scrub 1s ease-in-out infinite alternate}
+.wc .art{width:clamp(70px,9vw,110px);height:auto;margin:0 auto}
+.water{animation:flow .6s linear infinite;stroke-dasharray:10 8}@keyframes flow{to{stroke-dashoffset:-18}}
+.und{position:relative;display:inline-block;width:100%}
+.und .u{width:100%;display:block}
+.und .p{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto}
+.und .p.tilt{transform:translate(-50%,-50%) rotate(-9deg)}
+.und i{position:absolute;font-style:normal}
+.und .mid{left:50%;top:-4%;bottom:-4%;border-left:4px dashed var(--lav);opacity:.75}
+.und .fl{top:42%;font-size:clamp(40px,5vw,70px);color:var(--lav);font-weight:900;animation:bob 1.6s ease-in-out infinite}
+.und .fl.l{left:-6%}.und .fl.r{right:-6%}
+.und .ok{right:-10%;top:-10%;width:34%}.und .ok svg{width:100%;height:auto;animation:spin .8s cubic-bezier(.2,1.6,.4,1) both}
+/* 用品補給站 */
+.shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.shop.cmpOn{grid-template-columns:minmax(0,1fr)}.shop.cmpOn .cabs{display:none}
+.cabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:24px;border:2px solid var(--line);background:linear-gradient(180deg,#fff,#fff4f8);position:relative}
+.cab .ci{height:clamp(96px,15vh,150px);width:100%;border-bottom:8px solid #f6dbe4;padding-bottom:6px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.cab .ci img,.cab .ci svg{height:clamp(90px,14vh,140px);width:auto;max-width:100%;object-fit:contain}
+.cab b{font-size:clamp(18px,1.6vw,22px)}.cab small{color:var(--soft);font-size:14px}
+.cab.seen small{color:var(--ok)}.cab.seen small::before{content:"✓ "}
+.cab.sel{border-color:var(--pink);box-shadow:0 0 0 4px rgba(240,112,143,.18)}
+.gd{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:18px 22px}
+.gd .pos{color:var(--pinkD);font-weight:700;margin:0}
+.gd h3{margin:0;font-size:clamp(26px,2.6vw,34px);font-weight:900}
+.gd p{margin:6px 0 0;font-size:19px;color:var(--soft)}
+.gh{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.gi{width:84px;height:84px;display:grid;place-items:center;background:#fff4f8;border-radius:20px;padding:8px}
+.gi img,.gi svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.gd dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:clamp(17px,1.45vw,20px)}
+.gd dt{font-weight:900;color:var(--pinkD);white-space:nowrap}.gd dd{margin:0}
+.cmp{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:8px;overflow-x:auto;margin-top:12px}
+.cmp table{width:100%;border-collapse:collapse;font-size:clamp(16px,1.35vw,19px)}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1.5px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead th{color:var(--pinkD);font-size:clamp(18px,1.5vw,21px)}
+.cmp tbody th{white-space:nowrap;color:var(--soft)}
+.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
+/* 衛生棉教室 */
+.desk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end;padding:26px 22px 18px;border-radius:30px;background:linear-gradient(180deg,#fff 0,#fff 62%,#f7e3d6 62%,#efd2c0 100%);border:2px solid var(--line)}
+.dk{text-align:center}.dk img,.dk .und{max-height:190px;width:auto;max-width:100%;display:block;margin:0 auto}.dk .und{width:80%}
+.dk p{margin:8px 0 0;font-weight:700;font-size:18px}
+.stp{display:grid;gap:10px}
+.sbar{display:flex;gap:8px;justify-content:center}
+.sb{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:900;font-size:19px}
+.sb.on{background:var(--pink);border-color:var(--pink);color:#fff}.sb.did{background:#e9f8f0;border-color:#9edcbc;color:var(--ok)}
+.sv{background:#fff;border:1.5px solid var(--line);border-radius:28px;padding:18px;min-height:300px;display:grid;place-items:center}
+.pic{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);width:100%}
+.pic .big{height:clamp(180px,32vh,300px);width:auto}
+.pic .und{width:auto;height:clamp(200px,36vh,330px);aspect-ratio:379/420}
+.pic .und .u{height:100%;width:100%}
+.arr{font-size:54px;color:var(--lav);font-weight:900}
+.peel{width:clamp(160px,22vw,260px);animation:peel 2.2s ease-in-out infinite}.peel img{width:100%}
+@keyframes peel{0%,20%{transform:translate(-30px,0) rotate(0)}70%,100%{transform:translate(10px,-24px) rotate(-14deg)}}
+.st2{text-align:center}.st2 b{font-size:clamp(24px,2.4vw,32px);font-weight:900}.st2 p{margin:4px 0 0;font-size:clamp(19px,1.7vw,23px)}
+.tch{display:grid;gap:12px}
+.tchh{text-align:center}.tchh h3{margin:6px 0 2px;font-size:clamp(30px,3.2vw,42px);font-weight:900}.tchh p{margin:0;font-size:clamp(18px,1.6vw,22px);color:var(--soft)}
+.tag{display:inline-block;padding:4px 16px;border-radius:999px;background:var(--lav);color:#fff;font-weight:900}
+.tg2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+.tbox{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:14px 16px}
+.tbox>b{font-size:20px}.tbox>b small{font-weight:500;color:var(--soft);font-size:15px}
+.mat{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:18px}
+.mat li{display:flex;align-items:center;gap:10px}.mat img{width:52px;height:52px;object-fit:contain}
+.chk{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.chk button{width:100%;display:grid;grid-template-columns:36px auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;font-weight:900;font-size:18px;cursor:default}
+.chk button span{width:32px;height:32px;border-radius:50%;background:var(--pinkL);color:var(--pinkD);display:grid;place-items:center}
+.chk button small{font-weight:500;color:var(--soft);font-size:15px}
+.chk.live button{cursor:pointer}
+.chk li.done button{background:#e9f8f0;border-color:#9edcbc}.chk li.done button span{background:var(--ok);color:#fff}
+.chk li.done button span{font-size:0}.chk li.done button span::after{content:"✓";font-size:18px}
+.tnote{background:var(--lavL);border-radius:16px;padding:8px 14px;font-size:16px}
+.tnote summary{cursor:pointer;font-weight:700;color:var(--lav)}.tnote ul{margin:6px 0 0;padding-left:20px}
+.btn.big{min-height:56px;font-size:19px;padding:6px 24px}
+.live-tag{color:var(--no);font-weight:900;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+/* 清潔與處理站 */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tb{min-height:46px;padding:4px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700}
+.tb.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.when{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wc{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:18px;text-align:center}
+.wc svg{width:clamp(70px,9vw,110px);height:auto}.wc b{display:block;font-size:clamp(22px,2vw,26px);margin-top:6px}.wc p{margin:4px 0 0;font-size:clamp(17px,1.5vw,20px);color:var(--soft)}
+.flow{display:flex;align-items:center;gap:8px}
+.fc{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:12px;text-align:center;position:relative}
+.fc img{height:clamp(90px,14vh,140px);width:auto;max-width:100%;object-fit:contain}
+.fc p{margin:6px 0 0;font-weight:700;font-size:clamp(16px,1.4vw,19px)}
+.fn{position:absolute;left:10px;top:10px;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;font-weight:900;display:grid;place-items:center}
+.fa{font-size:30px;color:var(--lav);font-weight:900}
+.nope{margin-top:14px;display:flex;align-items:center;gap:18px;padding:14px 22px;border-radius:24px;background:#fff0f2;border:3px solid var(--no)}
+.nope b{font-size:clamp(24px,2.4vw,32px);color:var(--no);font-weight:900}.nope p{margin:4px 0 0;font-size:clamp(17px,1.5vw,20px)}
+.nt{position:relative;width:clamp(80px,9vw,110px);flex:none}.nt img{width:100%}
+.nt .x{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(70px,8vw,100px);color:var(--no);font-weight:900;text-shadow:0 0 0 #fff,3px 3px 0 #fff,-3px -3px 0 #fff}
+.wash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.wsh{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:28px;padding:20px}
+.wsh .sink{width:100%;height:auto}.wsh .hands{position:absolute;width:46%;left:27%;top:14%;animation:scrub 1s ease-in-out infinite alternate}
+@keyframes scrub{to{transform:translateX(10px) rotate(4deg)}}
+.bb{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfe9fb);border:2px solid #9fd0f0;animation:rise 2.6s ease-in infinite}
+.b1{width:28px;height:28px;left:24%;top:30%}.b2{width:20px;height:20px;left:70%;top:24%;animation-delay:.8s}.b3{width:34px;height:34px;left:58%;top:40%;animation-delay:1.5s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-90px);opacity:0}}
+.wt{font-size:clamp(28px,3vw,38px);font-weight:900}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.slot{min-height:110px;border-radius:20px;border:3px dashed #d6c6f6;background:#fff;display:flex;flex-direction:column;align-items:center;padding:8px;gap:6px}
+.slot .sn{width:34px;height:34px;border-radius:50%;background:var(--lavL);color:var(--lav);font-weight:900;display:grid;place-items:center}
+.slot .sc{flex:1;width:100%;display:grid;place-items:center}
+.slot.hot{border-color:var(--lav);background:#f6f1ff}
+.slot.good{border:3px solid var(--ok);background:#effaf4}.slot.good .sn{background:var(--ok);color:#fff}
+.slot.bad{border:3px solid var(--no);background:#fff3f5}
+.pool{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;min-height:64px}
+.oc{min-height:60px;padding:6px 18px;border-radius:16px;border:2px solid #f3a7bd;background:#fff;font-weight:900;font-size:clamp(17px,1.5vw,20px);touch-action:none;user-select:none;box-shadow:0 8px 16px -12px rgba(192,80,126,.6)}
+.slot .oc{width:100%;padding:6px 8px}
+/* 小包包 */
+.bagz{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:center}
+.bagw{padding-top:70px}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.it{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 14px;border-radius:20px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:clamp(17px,1.5vw,20px);text-align:left}
+.ii{width:56px;height:56px;flex:none;display:grid;place-items:center}.ii img,.ii svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.it[aria-pressed=true]{border-color:var(--pink);background:var(--pinkL)}
+.it[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--pinkD);font-size:22px}
+.bagw{position:relative;text-align:center}
+.bagw>.art{width:100%;max-width:360px;height:auto;margin:0 auto}
+.bagw>.art.bump{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.05) rotate(-2deg)}}
+.bagin{position:absolute;left:14%;right:22%;top:-18%;height:44%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px;z-index:0}
+.bagw>.art{position:relative;z-index:1}
+.bi{width:28%;max-width:100px;margin:0 -3%;animation:drop .4s ease both}.bi img,.bi svg{width:100%;height:auto}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.dcard.list{text-align:left}.dcard.list h3{text-align:center}
+.dcard.list ul{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dcard.list li{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:6px 10px;font-weight:700}
+.li{width:40px;height:40px;display:grid;place-items:center}.li img,.li svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.help{background:var(--lavL);border-radius:14px;padding:10px 14px;font-size:18px;color:var(--ink)}
+.tfb.ans button{width:auto;min-width:96px;padding:0 18px;font-size:21px}
+.tfb.ans button.pick{background:var(--ok);color:#fff;border-color:var(--ok)}
+@media(max-width:860px){.hub,.shop,.tg2,.wash,.bagz{grid-template-columns:minmax(0,1fr)}.mis{grid-template-columns:72px minmax(0,1fr)}.mis .ms{grid-column:1/-1;text-align:right}.mi{width:72px;height:72px;padding:6px;border-radius:16px}
+ .desk{grid-template-columns:repeat(2,minmax(0,1fr))}.when{grid-template-columns:minmax(0,1fr)}.flow{flex-direction:column}.fa{transform:rotate(90deg)}.slots{grid-template-columns:minmax(0,1fr)}.slot{min-height:64px;flex-direction:row}.items{grid-template-columns:minmax(0,1fr)}.dcard.list ul{grid-template-columns:minmax(0,1fr)}.pic .und{height:200px}.pic .big{height:150px}}
+
+/* ===== 舒緩星 ===== */
+.mi .art{width:auto;height:100%;max-width:100%}
+.obs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.figw{background:#fff;border:1.5px solid var(--line);border-radius:28px;padding:12px;display:grid;place-items:center}
+.figbox{position:relative;height:min(calc(100vh - 230px),560px);aspect-ratio:2/3;max-width:100%}
+.figbox>img,.figbox>svg{position:absolute;inset:0;width:100%;height:100%}
+.hot{cursor:pointer}.hot .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(1.8);opacity:0}}
+.hot.seen>circle:first-child{fill:#ffe1ea}.hot.sel>circle:first-child{fill:#f0708f}.hot.sel>circle:nth-child(2){fill:#fff}
+.hot:focus{outline:none}.hot:focus-visible>circle:first-child{stroke:#8f6fd6;stroke-width:6}
+.pms{margin-top:14px;background:var(--lavL);border-radius:22px;padding:14px 18px;font-size:clamp(17px,1.45vw,20px)}
+.pms b{font-size:clamp(20px,1.8vw,24px);color:var(--lav)}.pms p{margin:6px 0 0}.pms .warn{background:#fff}
+.wx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.wxc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:24px;border:2px solid var(--line);background:#fff;min-height:200px}
+.wi{height:clamp(70px,11vh,110px);display:flex;align-items:center}.wi .art{height:100%;width:auto}
+.wxc b{font-size:clamp(20px,1.8vw,26px)}.wxc small{color:var(--pinkD);font-weight:700;font-size:clamp(16px,1.4vw,19px);min-height:1.4em}
+.wxc.sel{border-color:var(--pink);background:var(--pinkL);transform:translateY(-4px)}
+.scq{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:14px 18px;margin-bottom:12px}
+.scq .q{margin:0;font-size:clamp(20px,1.9vw,26px);font-weight:900;line-height:1.45}
+.scq.an{display:flex;align-items:center;gap:14px}.anf{width:84px;height:84px;border-radius:22px;background:var(--lavL);flex:none}
+.tools{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:start}
+.tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tlc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;border-radius:24px;border:2px solid var(--line);background:#fff;position:relative}
+.ti{height:clamp(64px,10vh,96px);display:flex;align-items:center}.ti .art{height:100%;width:auto}
+.tlc b{font-size:clamp(18px,1.6vw,22px)}
+.tlc.sel{border-color:var(--pink);box-shadow:0 0 0 4px rgba(240,112,143,.18)}
+.tlc.in::after{content:"✓ 已放入";position:absolute;top:8px;right:10px;font-size:14px;font-weight:900;color:var(--ok)}
+.tside{display:grid;gap:12px}
+.gd .wn{color:var(--no);font-weight:700}
+.gd .btn{margin-top:10px}
+.mybox{position:relative;text-align:center;padding-top:70px}
+.mybox>.art{width:70%;max-width:260px;height:auto;margin:0 auto;position:relative;z-index:1}
+.boxin{position:absolute;left:12%;right:12%;top:0;height:76px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px}
+.boxin .bi{width:18%;max-width:62px;animation:drop .4s ease both}.boxin .bi .art{width:100%;height:auto}
+.cnt.small{font-size:15px;font-weight:500;margin:10px 0 0}
+.signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sg{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:12px 16px}
+.si{width:clamp(56px,7vw,84px);flex:none}.si .art{width:100%;height:auto}
+.sg p{margin:0;font-weight:700;font-size:clamp(18px,1.6vw,22px)}
+.helpbar{margin-top:14px;display:flex;align-items:center;gap:16px;background:#fff6e0;border:2.5px solid #f2b84a;border-radius:22px;padding:12px 18px}
+.hb{width:clamp(56px,6vw,80px);flex:none}.hb .art{width:100%;height:auto}
+.helpbar p{margin:0;font-size:clamp(18px,1.6vw,22px)}.helpbar b{color:var(--no)}
+@media(max-width:860px){.obs,.tools,.signs{grid-template-columns:minmax(0,1fr)}.wx{grid-template-columns:repeat(2,minmax(0,1fr))}.wxc{min-height:0}.figbox{height:360px}}
+
+@media(max-width:860px){body{overflow:auto}.app{height:auto;min-height:100%}.mid{grid-template-columns:minmax(0,1fr)}.guide{order:2;position:sticky;bottom:0;z-index:5;padding:8px;background:linear-gradient(180deg,transparent,var(--bg) 30%)}.guide .planet,.guide .ring,.guide .cat{display:none}.bub::after{display:none}.say{min-height:0}.two,.cyc,.match{grid-template-columns:minmax(0,1fr)}.st em{display:none}.ttl span{display:none}
+.drops,.pads{gap:8px}.drop{min-height:0;padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="home" data-home href="../index.html">← 回到宇宙</a>
+    <div class="ttl"><b>舒緩星</b><span>不適與情緒</span></div>
+    <nav class="steps" id="steps" aria-label="探索站點"></nav>
+    <button class="arw" id="fs" aria-label="全螢幕" title="全螢幕">⛶</button>
+    <button class="arw" id="prev" aria-label="上一站">◀</button>
+    <button class="arw" id="nextSt" aria-label="下一站">▶</button>
+  </header>
+  <div class="mid">
+    <aside class="guide">
+      <div class="planet" id="planet" aria-hidden="true"></div><div class="ring" aria-hidden="true"></div>
+      <div class="bub" aria-live="polite" title="點畫面空白處也可以換下一句">
+        <div class="bh"><div class="ava" id="ava"><img id="avaImg" src="cat/expr_happy.webp" alt=""></div><div class="who" id="who"></div></div>
+        <p class="say" id="say"></p>
+        <button class="adv" id="adv">下一句 ▶</button>
+      </div>
+      <img class="cat" id="cat" src="cat/act_idle.webp" alt="">
+    </aside>
+    <main class="stage" id="stage"></main>
+  </div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const IMG = n => `cat/${n}.webp`;
+const CAT_NAME = '露娜';
+['act_idle','act_wave','act_point','act_read','act_cheer','act_think','talk1','talk2','talk4','expr_happy','expr_laugh','expr_surprised','expr_think','expr_wink','expr_serious','expr_confused','expr_touched','expr_cheer','an_full'].forEach(n => { const i = new Image(); i.src = IMG(n); });
+
+/* ===== 黑貓對話系統 ===== */
+const D = { q: [], i: 0, typing: false, timer: 0, mouth: 0, done: null };
+const cat = $('#cat');
+function pose(p) { cat.classList.remove('an'); const src = IMG(p === 'talk' ? 'talk1' : 'act_' + p); if (!cat.src.endsWith(src)) { cat.src = src; cat.classList.remove('pop'); void cat.offsetWidth; cat.classList.add('pop'); } }
+function show(line) {
+  const [who, text, p = 'talk', e = 'happy'] = line;
+  const an = who === 'an';
+  $('#who').textContent = an ? '小安' : CAT_NAME; $('#who').classList.toggle('an', an);
+  $('#ava').classList.toggle('an', an); $('#avaImg').src = an ? IMG('an_' + (line[3] || 'happy')) : IMG('expr_' + e);
+  if (!an) { cat.classList.remove('an'); pose(p); } else { cat.src = IMG('an_full'); cat.classList.add('an'); cat.classList.remove('pop'); void cat.offsetWidth; cat.classList.add('pop'); }
+  clearInterval(D.timer); clearInterval(D.mouth);
+  const el = $('#say'); el.textContent = ''; D.full = text; D.typing = true; let k = 0;
+  if (!an && p === 'talk') { let o = 0; D.mouth = setInterval(() => { o ^= 1; cat.src = IMG(o ? 'talk2' : 'talk1'); }, 150); }
+  D.timer = setInterval(() => { k += 1; el.textContent = text.slice(0, k); if (k >= text.length) finishType(); }, 42);
+}
+function finishType() { clearInterval(D.timer); clearInterval(D.mouth); $('#say').textContent = D.full; D.typing = false;
+  if (cat.src.includes('talk2')) cat.src = IMG('talk1'); updAdv(); }
+
+function say(lines, done) { D.q = lines; D.i = 0; D.done = done || null; show(D.q[0]); updAdv(); }
+function updAdv() { typeof placeBub === 'function' && requestAnimationFrame(placeBub); const more = D.i < D.q.length - 1; const b = $('#adv'); b.disabled = !D.typing && !more && !D.done; b.textContent = D.typing ? '略過 ▶▶' : '下一句 ▶'; }
+function advance() {
+  if (D.typing) return finishType();
+  if (D.i < D.q.length - 1) { D.i++; show(D.q[D.i]); }
+  else if (D.done) { const f = D.done; D.done = null; f(); }
+  updAdv();
+}
+$('#adv').onclick = advance;
+/* 說話泡泡放在星球圓圈上方，不擋住圓圈 */
+const placeBub = () => {
+  const g = $('.guide'), b = $('.bub'), p = $('#planet'), c = $('#cat'); if (!g || !b || !p || !c) return;
+  if (getComputedStyle(p).display === 'none') { b.style.marginBottom = ''; return; }
+  b.style.marginBottom = '22px';
+  const gr = g.getBoundingClientRect(), pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const want = cr.top - pr.top + 16, room = br.top - gr.top - 10 + 22;
+  b.style.marginBottom = Math.max(22, Math.min(want, room)) + 'px';
+};
+new ResizeObserver(placeBub).observe($('.guide')); cat.addEventListener('load', placeBub); addEventListener('resize', placeBub);
+
+
+/* ===== 舒緩星素材 ===== */
+const HOME = '../index.html';
+const OL = '#6b4a3e';
+const IT = n => `<img class="art" src="it/${n}.webp" alt="" draggable="false">`;
+const sv = (vb, body) => `<svg class="art" viewBox="${vb}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const SV = {
+  uterus: sv('0 0 140 130', `<path d="M70 104c-8 0-12-6-12-14v-8c-14-4-30-20-30-40 0-16 12-24 42-24s42 8 42 24c0 20-16 36-30 40v8c0 8-4 14-12 14z" fill="#f7a8bf" stroke="${OL}" stroke-width="5"/><path d="M28 34C14 28 8 36 10 48c2 8 10 12 16 8M112 34c14-6 20 2 18 14-2 8-10 12-16 8" fill="none" stroke="${OL}" stroke-width="5"/><ellipse cx="16" cy="62" rx="10" ry="7" fill="#d9c6f6" stroke="${OL}" stroke-width="4"/><ellipse cx="124" cy="62" rx="10" ry="7" fill="#d9c6f6" stroke="${OL}" stroke-width="4"/><path d="M56 36q14 6 28 0" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/>`),
+  sun: sv('0 0 120 120', `<g stroke="#f2a93b" stroke-width="7">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M60 10v12" transform="rotate(${a} 60 60)"/>`).join('')}</g><circle cx="60" cy="60" r="28" fill="#ffd66b" stroke="${OL}" stroke-width="5"/><path d="M48 52q12-8 22 0" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/>`),
+  partly: sv('0 0 130 120', `<circle cx="78" cy="44" r="26" fill="#ffd66b" stroke="${OL}" stroke-width="5"/><path d="M28 96h62a20 20 0 0 0 0-40 26 26 0 0 0-50 6 18 18 0 0 0-12 34z" fill="#fff" stroke="${OL}" stroke-width="5"/>`),
+  cloud: sv('0 0 130 110', `<path d="M24 88h78a22 22 0 0 0 2-44 30 30 0 0 0-58 4 20 20 0 0 0-22 40z" fill="#dcd6ea" stroke="${OL}" stroke-width="5"/><path d="M44 62q8-10 20-6" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/>`),
+  rain: sv('0 0 130 130', `<path d="M24 72h78a22 22 0 0 0 2-44 30 30 0 0 0-58 4 20 20 0 0 0-22 40z" fill="#c9d7ee" stroke="${OL}" stroke-width="5"/><g fill="#8fc7f0" stroke="${OL}" stroke-width="3.5">${[[40, 90], [64, 100], [88, 90]].map(([x, y]) => `<path d="M${x} ${y}c-5 8-6 12-6 15a6 6 0 0 0 12 0c0-3-1-7-6-15z"/>`).join('')}</g>`),
+  storm: sv('0 0 130 130', `<path d="M24 72h78a22 22 0 0 0 2-44 30 30 0 0 0-58 4 20 20 0 0 0-22 40z" fill="#a9a3c6" stroke="${OL}" stroke-width="5"/><path d="M66 70l-14 26h14l-8 26 26-34H70l10-18z" fill="#ffd24d" stroke="${OL}" stroke-width="4.5"/>`),
+  heat: sv('0 0 120 140', `<rect x="22" y="34" width="76" height="94" rx="26" fill="#f8a5a5" stroke="${OL}" stroke-width="5"/><rect x="46" y="16" width="28" height="22" rx="6" fill="#ffd0a8" stroke="${OL}" stroke-width="5"/><path d="M40 70h40M40 88h40M40 106h40" stroke="#fbd2d2" stroke-width="6"/><path d="M38 14q-6-8 0-14M60 10q-6-8 0-14M82 14q-6-8 0-14" stroke="#f39bb3" stroke-width="4" fill="none" transform="translate(0 4)"/>`),
+  move: sv('0 0 140 110', `<path d="M14 72c0-18 10-34 26-40l24-8c6 14 22 20 40 18 14 0 24 10 24 22v14H14z" fill="#b7dcf6" stroke="${OL}" stroke-width="5"/><path d="M14 78h114v12a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#fff" stroke="${OL}" stroke-width="5"/><path d="M52 40l8 10M64 34l8 10M76 30l6 10" stroke="${OL}" stroke-width="4"/>`),
+  rest: sv('0 0 140 120', `<path d="M14 60c0-16 8-26 24-26h64c16 0 24 10 24 26s-8 26-24 26H38c-16 0-24-10-24-26z" fill="#e6dcfb" stroke="${OL}" stroke-width="5"/><path d="M38 48q30 10 64 0" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/><text x="104" y="30" font-size="28" font-weight="900" fill="#8f6fd6" font-family="Arial">z</text><text x="118" y="16" font-size="20" font-weight="900" fill="#8f6fd6" font-family="Arial">z</text>`),
+  water: sv('0 0 110 140', `<path d="M20 18h70l-8 108c-1 6-5 10-11 10H39c-6 0-10-4-11-10z" fill="#e9f6ff" stroke="${OL}" stroke-width="5"/><path d="M26 52h58l-5 72c-1 4-3 6-7 6H38c-4 0-6-2-7-6z" fill="#8fc7f0"/><path d="M36 64v44" stroke="#fff" stroke-width="5" opacity=".8"/>`),
+  music: sv('0 0 130 120', `<path d="M24 72v-8a41 41 0 0 1 82 0v8" fill="none" stroke="${OL}" stroke-width="7"/><rect x="14" y="66" width="26" height="40" rx="12" fill="#f7a8bf" stroke="${OL}" stroke-width="5"/><rect x="90" y="66" width="26" height="40" rx="12" fill="#f7a8bf" stroke="${OL}" stroke-width="5"/><path d="M62 30v24a8 8 0 1 1-6-8" fill="none" stroke="#8f6fd6" stroke-width="5"/>`),
+  box: sv('0 0 160 130', `<path d="M58 34v-8c0-8 4-12 12-12h20c8 0 12 4 12 12v8" fill="none" stroke="${OL}" stroke-width="7"/><rect x="12" y="34" width="136" height="84" rx="18" fill="#ffc7a6" stroke="${OL}" stroke-width="5"/><path d="M12 62h136" stroke="${OL}" stroke-width="5"/><rect x="66" y="52" width="28" height="20" rx="6" fill="#ffe2a8" stroke="${OL}" stroke-width="4"/>`),
+  kit: sv('0 0 150 130', `<path d="M54 30v-8c0-6 4-10 10-10h22c6 0 10 4 10 10v8" fill="none" stroke="${OL}" stroke-width="7"/><rect x="12" y="30" width="126" height="90" rx="18" fill="#fff" stroke="${OL}" stroke-width="5"/><path d="M64 52h22v16h16v22H86v16H64V90H48V68h16z" fill="#f47c8f" stroke="${OL}" stroke-width="4"/>`),
+  bell: sv('0 0 130 130', `<path d="M24 98h82c0-8-6-12-10-16V62a31 31 0 0 0-62 0v20c-4 4-10 8-10 16z" fill="#ffd66b" stroke="${OL}" stroke-width="5"/><circle cx="65" cy="24" r="7" fill="#ffd66b" stroke="${OL}" stroke-width="4"/><path d="M52 104a13 13 0 0 0 26 0" fill="#f2a93b" stroke="${OL}" stroke-width="4"/><path d="M12 56q-6-14 4-26M118 56q6-14-4-26" stroke="#f47c8f" stroke-width="5" fill="none"/>`),
+  moon: sv('0 0 120 120', `<path d="M78 14a46 46 0 1 0 28 72A40 40 0 0 1 78 14z" fill="#d9c6f6" stroke="${OL}" stroke-width="5"/><circle cx="52" cy="68" r="6" fill="#b49be8"/><circle cx="66" cy="44" r="4" fill="#b49be8"/>`),
+  dizzy: sv('0 0 120 120', `<circle cx="60" cy="62" r="44" fill="#ffe0c8" stroke="${OL}" stroke-width="5"/><path d="M38 56a8 8 0 1 1 8 8M74 56a8 8 0 1 1 8 8" fill="none" stroke="${OL}" stroke-width="4"/><path d="M46 88q14-8 28 0" fill="none" stroke="${OL}" stroke-width="4"/><path d="M84 10l4 8 8 2-8 4-4 8-4-8-8-4 8-2z" fill="#ffd24d"/>`),
+  pain: sv('0 0 120 120', `<ellipse cx="60" cy="70" rx="40" ry="38" fill="#ffd9c8" stroke="${OL}" stroke-width="5"/><path d="M62 40l-14 26h14l-8 24 24-32H64l8-18z" fill="#f47c8f" stroke="${OL}" stroke-width="4"/>`),
+};
+const ICON_BODY = SV.uterus;
+
+/* ===== 站點 ===== */
+const S = [];
+const state = { cur: 0, done: new Set(), seen: false };
+const MISSIONS = [
+  { i: 1, n: '身體訊號觀察站', ic: SV.uterus },
+  { i: 2, n: '心情氣象台', ic: SV.partly },
+  { i: 3, n: '舒緩工具箱', ic: SV.heat },
+  { i: 4, n: '求助訊號站', ic: SV.kit },
+];
+S.push({ s: '主畫面', k: '舒緩星', render() {
+  const n = MISSIONS.filter(m => state.done.has(m.i)).length;
+  return `<p class="eb">舒緩星・不適與情緒</p><h2>聽懂身體的訊號</h2>
+  <p class="lead">照顧自己的身體，也照顧自己的心情。</p>
+  <div class="hub">${MISSIONS.map(m => `<button class="mis${state.done.has(m.i) ? ' ok' : ''}" data-go="${m.i}">
+    <span class="mi">${m.ic}</span><span class="mt"><b>任務${'一二三四'[m.i - 1]}｜${m.n}</b></span>
+    <span class="ms">${state.done.has(m.i) ? '✓ 已完成' : '前往 ▶'}</span></button>`).join('')}</div>
+  <div class="go"><button class="next${n === 4 ? '' : ' soft'}" data-go="5">${n === 4 ? '前往完成檢核 ▶' : `完成檢核（已完成 ${n}／4 個任務）`}</button></div>`;
+}, enter() {
+  const n = MISSIONS.filter(m => state.done.has(m.i)).length;
+  if (!state.seen) { state.seen = true; say([['cat', '歡迎來到舒緩星！一起學習照顧身體和心情吧！', 'wave', 'happy']]); }
+  else say([n < 4 ? ['cat', '選一個任務吧！', 'point', 'wink'] : ['cat', '最後來做個快速檢核吧！', 'cheer', 'laugh']]);
+}});
+
+/* 任務一：身體訊號觀察站 */
+const PARTS = [
+  { k: 'head', n: '頭部', s: '頭痛', t: '有些人會覺得頭痛或頭脹。', x: 500, y: 215 },
+  { k: 'chest', n: '胸部', s: '脹痛、敏感', t: '胸部可能有脹脹的感覺，或碰到時比較敏感。', x: 500, y: 610 },
+  { k: 'belly', n: '下腹部', s: '悶痛、經痛', t: '子宮收縮時，下腹部可能悶悶的痛，這就是經痛。', x: 500, y: 790 },
+  { k: 'waist', n: '腰部', s: '腰痠', t: '腰部或背部可能覺得痠痠的。', x: 632, y: 730 },
+  { k: 'all', n: '全身', s: '疲倦、容易累', t: '有時整個人比較沒精神、容易累。', x: 830, y: 470 },
+];
+const FIG = `<div class="figbox"><img src="it/body.webp" alt="人體輪廓" draggable="false"><svg viewBox="0 0 1024 1536" class="fig2" aria-label="人體輪廓">
+  ${PARTS.map(p => `<g class="hot" data-p="${p.k}" tabindex="0" role="button" aria-label="${p.n}"><circle cx="${p.x}" cy="${p.y}" r="46" fill="#fff" fill-opacity=".9" stroke="#f0708f" stroke-width="9"/><circle cx="${p.x}" cy="${p.y}" r="19" fill="#f0708f"/><circle class="pulse" cx="${p.x}" cy="${p.y}" r="46" fill="none" stroke="#f0708f" stroke-width="6"/></g>`).join('')}
+  </svg></div>`;
+S.push({ s: '任務一', k: '身體訊號觀察站', render() {
+  return `<p class="eb">任務一</p><h2>身體訊號觀察站</h2>
+  <div class="obs"><div class="figw" id="fig">${FIG}</div>
+   <div><div class="gd" id="pinfo"><p class="pos">身體觀察</p><h3>點點看身上的訊號</h3><p>點選圖上的粉紅色圓點。</p></div>
+   <div class="chips" id="pchips">${PARTS.map(p => `<button class="chip" data-p="${p.k}">${p.n}</button>`).join('')}</div>
+   <div class="pms hide" id="pms"><b>經前症候群（PMS）</b><p>有些人在月經來之前，可能會出現腹脹、胸部脹痛、疲倦、情緒起伏等現象。</p>
+    <p class="warn">每個人的身體反應不同，不是每個人都會有這些症狀，也不代表有這些症狀就一定是月經造成的。</p></div></div></div>
+  <div class="go hide" id="go1"><button class="next" data-go="0">完成任務，回到舒緩星 ▶</button></div>`;
+}, enter() {
+  say([['cat', '點點看，月經期間身體可能有哪些訊號？', 'point', 'think']]);
+  const seen = new Set();
+  const pick = k => { const p = PARTS.find(x => x.k === k); seen.add(k);
+    $$('#fig .hot').forEach(g => { g.classList.toggle('sel', g.dataset.p === k); if (seen.has(g.dataset.p)) g.classList.add('seen'); });
+    $$('#pchips .chip').forEach(c => { c.classList.toggle('sel', c.dataset.p === k); if (seen.has(c.dataset.p)) c.classList.add('seen'); });
+    $('#pinfo').innerHTML = `<p class="pos">${p.n}</p><h3>${p.s}</h3><p>${p.t}</p>`;
+    if (seen.size === 5 && !state.m1) { state.m1 = 1; $('#pms').classList.remove('hide');
+      say([['cat', '月經來之前，也可能有一些變化喔。', 'read', 'serious']]); complete(1, '#go1'); } };
+  $('#fig').addEventListener('click', e => { const g = e.target.closest('.hot'); if (g) pick(g.dataset.p); });
+  $('#fig').addEventListener('keydown', e => { const g = e.target.closest('.hot'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.p); } });
+  $('#pchips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) pick(c.dataset.p); });
+}});
+
+/* 任務二：心情氣象台 */
+const WEATHER = [
+  { k: 'sun', n: '晴天', f: '開心、輕鬆', ic: SV.sun }, { k: 'partly', n: '多雲', f: '普通、平靜', ic: SV.partly }, { k: 'cloud', n: '陰天', f: '低落、沒精神', ic: SV.cloud },
+  { k: 'rain', n: '下雨', f: '難過、想哭', ic: SV.rain }, { k: 'storm', n: '雷雨', f: '煩躁、生氣', ic: SV.storm },
+];
+const SCN = [
+  { q: '今天肚子有點不舒服，朋友又一直吵你，你開始覺得很煩躁。可以怎麼做？', o: ['忍住，不可以表現出來。', '先讓自己休息一下，整理心情。', '把脾氣全部發在朋友身上。'], a: 1, why: '有情緒是正常的，先照顧自己，再好好說出感受。' },
+  { q: '朋友因為月經來，今天看起來比較沒精神。你可以怎麼做？', o: ['嘲笑她很愛生氣。', '不要理她。', '關心她是否需要幫忙，也尊重她的感受。'], a: 2, why: '關心和尊重，就是最好的支持。' },
+];
+S.push({ s: '任務二', k: '心情氣象台', render() {
+  return `<p class="eb">任務二</p><h2>心情氣象台</h2>
+  <div class="tabs" id="tabs2"><button class="tb on" data-t="0">1. 今天的心情天氣</button><button class="tb" data-t="1">2. 情境一</button><button class="tb" data-t="2">3. 情境二</button></div>
+  <div id="m2"></div>
+  <div class="go hide" id="go2"><button class="next" data-go="0">完成任務，回到舒緩星 ▶</button></div>`;
+}, enter() {
+  let tab = 0, mood = null; const ans = {};
+  const views = [
+    () => `<div class="wx">${WEATHER.map(w => `<button class="wxc${mood === w.k ? ' sel' : ''}" data-w="${w.k}"><span class="wi">${w.ic}</span><b>${w.n}</b><small>${mood === w.k ? w.f : ''}</small></button>`).join('')}</div>
+      <p class="warn">情緒沒有好壞之分，每個人都可以有不同的感受，也不應該把別人的所有情緒都歸因於月經。</p>
+      <div class="row2"><span></span><button class="next" data-t2="1">下一題：情境一 ▶</button></div>`,
+    ...SCN.map((sc, i) => () => `<div class="scq"><p class="q">${sc.q}</p><div class="opts">${sc.o.map((t, j) => `<button class="opt${ans[i] !== undefined ? (j === sc.a ? ' right' : j === ans[i] ? ' wrong picked' : ' wrong') : ''}" data-o="${j}"><span class="k">${'ABC'[j]}</span><span>${t}${ans[i] !== undefined && j === sc.a ? `<small>${sc.why}</small>` : ''}</span></button>`).join('')}</div></div>
+      ${i === 0 ? `<div class="row2"><span></span><button class="next" data-t2="2">下一題：情境二 ▶</button></div>` : ''}`),
+  ];
+  const draw = () => { $('#m2').innerHTML = views[tab](); $$('#tabs2 .tb').forEach((b, i) => b.classList.toggle('on', i === tab)); };
+  const setTab = t => { tab = t; draw(); };
+  $('#tabs2').onclick = e => { const b = e.target.closest('.tb'); if (b) setTab(+b.dataset.t); };
+  $('#m2').addEventListener('click', e => {
+    const w = e.target.closest('.wxc'); if (w) { mood = w.dataset.w; draw(); return; }
+    const t = e.target.closest('[data-t2]'); if (t) { setTab(+t.dataset.t2); return; }
+    const o = e.target.closest('.opt'); if (o && tab > 0) { const i = tab - 1; if (ans[i] !== undefined) return; ans[i] = +o.dataset.o; draw();
+      const ok = ans[i] === SCN[i].a; say([ok ? ['cat', '沒錯！', 'cheer', 'laugh'] : ['cat', '看看綠色的答案吧。', 'think', 'confused']]);
+      if (Object.keys(ans).length === 2) complete(2, '#go2'); }
+  });
+  draw();
+  say([['cat', '今天你的心情是什麼天氣呢？', 'think', 'happy']]);
+}});
+
+/* 任務三：舒緩工具箱 */
+const TOOLS = [
+  { k: 'heat', n: '溫熱敷', ic: SV.heat, t: '使用溫熱的熱水袋或暖暖包，放在下腹部或腰部。', w: '注意溫度，避免燙傷。' },
+  { k: 'move', n: '輕柔活動', ic: SV.move, t: '身體狀況允許時，可以散步、伸展或做簡單瑜伽。', w: '' },
+  { k: 'rest', n: '好好休息', ic: SV.rest, t: '適度休息，維持充足睡眠。', w: '' },
+  { k: 'water', n: '補充水分', ic: SV.water, t: '記得喝水，照顧身體。', w: '' },
+  { k: 'mood', n: '情緒充電', ic: SV.music, t: '聽音樂、閱讀、和信任的人聊天，做讓自己放鬆的事情。', w: '' },
+];
+S.push({ s: '任務三', k: '舒緩工具箱', render() {
+  return `<p class="eb">任務三</p><h2>舒緩工具箱</h2>
+  <div class="tools"><div class="tl" id="tl">${TOOLS.map(t => `<button class="tlc" data-k="${t.k}"><span class="ti">${t.ic}</span><b>${t.n}</b></button>`).join('')}</div>
+   <div class="tside"><div class="gd" id="tinfo"><p class="pos">工具說明</p><h3>點選一個工具</h3><p>看看怎麼使用，再放進自己的工具箱。</p></div>
+    <div class="mybox"><div class="boxin" id="boxin"></div>${SV.box}<p class="cnt" id="cnt3">我的舒緩工具箱是空的</p></div></div></div>
+  <p class="cnt small">這些方法不一定能消除經痛，是可以試試看、讓自己舒服一些的照顧方式。</p>
+  <div class="row2"><span></span><button class="next" id="toolDone" disabled>完成我的工具箱 ▶</button></div>`;
+}, enter() {
+  const mine = new Set(); let cur = null;
+  const upd = () => {
+    $('#boxin').innerHTML = TOOLS.filter(t => mine.has(t.k)).map(t => `<span class="bi">${t.ic}</span>`).join('');
+    $('#cnt3').textContent = mine.size ? `工具箱裡有 ${mine.size} 樣工具` : '我的舒緩工具箱是空的';
+    $$('#tl .tlc').forEach(b => b.classList.toggle('in', mine.has(b.dataset.k)));
+    $('#toolDone').disabled = !mine.size;
+    if (cur) { const t = TOOLS.find(x => x.k === cur);
+      $('#tinfo').innerHTML = `<div class="gh"><span class="gi">${t.ic}</span><h3>${t.n}</h3></div><p>${t.t}</p>${t.w ? `<p class="wn">⚠ ${t.w}</p>` : ''}
+        <button class="btn${mine.has(cur) ? '' : ' on'}" id="tAdd">${mine.has(cur) ? '從工具箱拿出來' : '＋ 放進我的工具箱'}</button>`;
+      $('#tAdd').onclick = () => { mine.has(cur) ? mine.delete(cur) : mine.add(cur); upd(); }; }
+  };
+  $('#tl').onclick = e => { const b = e.target.closest('.tlc'); if (!b) return; cur = b.dataset.k; $$('#tl .tlc').forEach(x => x.classList.toggle('sel', x === b)); upd(); };
+  $('#toolDone').onclick = () => {
+    const o = document.createElement('div'); o.className = 'finish';
+    o.innerHTML = `<div class="dcard list" role="dialog" aria-label="我的舒緩清單"><h3>我的舒緩清單</h3>
+      <ul>${TOOLS.filter(t => mine.has(t.k)).map(t => `<li><span class="li">${t.ic}</span>${t.n}</li>`).join('')}</ul>
+      <p class="help">不舒服時，可以先試試這些方法；如果還是很不舒服，記得告訴信任的大人。</p>
+      <div class="row"><button class="btn" id="tEdit">再調整一下</button><button class="next" id="tOk">完成任務 ▶</button></div></div>`;
+    document.body.appendChild(o);
+    $('#tEdit').onclick = () => o.remove();
+    $('#tOk').onclick = () => { o.remove(); complete(3); go(0); };
+  };
+  upd();
+  say([['cat', '挑幾樣適合自己的舒緩工具吧！', 'point', 'happy']]);
+}});
+
+/* 任務四：求助訊號站 */
+const SIGNS = [
+  { ic: SV.pain, t: '經痛非常嚴重，已經影響上課或日常生活。' },
+  { ic: IT('drop'), t: '經血量非常多，需要頻繁更換衛生棉。' },
+  { ic: SV.moon, t: '疼痛反覆發生，甚至影響睡眠。' },
+  { ic: SV.dizzy, t: '出現頭暈、快昏倒或其他異常不適。' },
+];
+const HELPQ = { q: '小安月經來時肚子非常痛，痛到無法專心上課，甚至想請假回家。小安可以怎麼做？', o: ['忍耐就好，大家都會這樣。', '不告訴任何人，等它自己好。', '告訴老師或家長，尋求協助，必要時就醫。'], a: 2 };
+S.push({ s: '任務四', k: '求助訊號站', render() {
+  return `<p class="eb">任務四</p><h2>求助訊號站</h2>
+  <div class="tabs" id="tabs4"><button class="tb on" data-t="0">1. 需要留意的狀況</button><button class="tb" data-t="1">2. 小安可以怎麼做？</button></div>
+  <div id="m4"></div>
+  <div class="go hide" id="go4"><button class="next" data-go="0">完成任務，回到舒緩星 ▶</button></div>`;
+}, enter() {
+  let tab = 0, pick = null;
+  const views = [
+    () => `<div class="signs">${SIGNS.map(s => `<div class="sg"><span class="si">${s.ic}</span><p>${s.t}</p></div>`).join('')}</div>
+      <div class="helpbar"><span class="hb">${SV.bell}</span><p>遇到這些狀況，<b>不需要硬撐</b>。可以告訴家長、老師、健康中心或其他信任的大人，必要時尋求醫師協助。</p></div>
+      <div class="row2"><span></span><button class="next" data-t4="1">下一步：情境題 ▶</button></div>`,
+    () => `<div class="scq an"><img src="cat/an_cry.webp" alt="小安" class="anf"><p class="q">${HELPQ.q}</p></div>
+      <div class="opts">${HELPQ.o.map((t, j) => `<button class="opt${pick !== null ? (j === HELPQ.a ? ' right' : j === pick ? ' wrong picked' : ' wrong') : ''}" data-o="${j}"><span class="k">${'ABC'[j]}</span><span>${t}${pick !== null && j === HELPQ.a ? '<small>嚴重的疼痛不需要忍耐，說出來、找大人幫忙，是照顧自己的好方法。</small>' : ''}</span></button>`).join('')}</div>`,
+  ];
+  const draw = () => { $('#m4').innerHTML = views[tab](); $$('#tabs4 .tb').forEach((b, i) => b.classList.toggle('on', i === tab)); };
+  $('#tabs4').onclick = e => { const b = e.target.closest('.tb'); if (b) { tab = +b.dataset.t; draw(); } };
+  $('#m4').addEventListener('click', e => {
+    const t = e.target.closest('[data-t4]'); if (t) { tab = 1; draw(); return; }
+    const o = e.target.closest('.opt'); if (o && tab === 1 && pick === null) { pick = +o.dataset.o; draw();
+      say([['cat', pick === HELPQ.a ? '沒錯！不舒服時，記得找人幫忙。' : '答案是 C！不用忍耐，記得找人幫忙。', pick === HELPQ.a ? 'cheer' : 'talk', pick === HELPQ.a ? 'cheer' : 'serious']]); complete(4, '#go4'); }
+  });
+  draw();
+  say([['cat', '什麼時候需要找人幫忙呢？', 'think', 'think']]);
+}});
+
+/* 完成檢核 */
+const QZ = [
+  ['每個人月經期間都會有相同的身體不適嗎？', ['會', '不會'], 1, '每個人的身體狀況不同。'],
+  ['月經期間肚子不舒服，可以嘗試溫熱敷嗎？', ['可以', '不可以'], 0, '可以試試看，記得注意溫度，避免燙傷。'],
+  ['如果經痛嚴重到影響上課，應該怎麼做？', ['忍耐到放學', '告訴信任的大人，必要時就醫', '不告訴任何人'], 1, '說出來、找大人幫忙，必要時尋求醫療協助。'],
+];
+S.push({ s: '檢核', k: '完成檢核', render() {
+  return `<p class="eb">完成檢核</p><h2>舒緩星快速檢核</h2>
+  <div class="tf" id="qz">${QZ.map(([q, a], i) => `<div class="tfc" data-i="${i}"><p>${i + 1}. ${q}</p><div class="tfb ans">${a.map((t, j) => `<button data-a="${j}">${t}</button>`).join('')}</div><p class="fb hide"></p></div>`).join('')}</div>`;
+}, enter() {
+  say([['cat', '三題都答對，就能拿到徽章！', 'point', 'serious']]);
+  const got = new Set();
+  $('#qz').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const c = b.closest('.tfc'), i = +c.dataset.i; if (got.has(i)) return;
+    const [, a, r, why] = QZ[i], ok = +b.dataset.a === r, fb = c.querySelector('.fb');
+    fb.classList.remove('hide'); c.classList.remove('ok', 'ng'); c.classList.add(ok ? 'ok' : 'ng');
+    if (ok) { got.add(i); [...c.querySelectorAll('button')].forEach(x => x.disabled = true); b.classList.add('pick'); fb.innerHTML = `<b>答對了！</b>${why}`; }
+    else fb.innerHTML = `<b>再想想！</b>換另一個答案試試看。`;
+    if (got.size === 3) { complete(5); setTimeout(finish, 700); }
+  });
+}});
+
+const BADGE = `<svg viewBox="0 0 200 200"><defs><radialGradient id="bg1" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6ef"/><stop offset=".5" stop-color="#ffc7a6"/><stop offset="1" stop-color="#ee8a5f"/></radialGradient></defs>
+ <path d="M100 6l20 22 29-6 6 29 27 13-12 27 12 27-27 13-6 29-29-6-20 22-20-22-29 6-6-29-27-13 12-27-12-27 27-13 6-29 29 6z" fill="#ffd56b"/>
+ <circle cx="100" cy="100" r="62" fill="url(#bg1)" stroke="#fff" stroke-width="6"/>
+ <path d="M100 138s-34-20-34-44c0-12 9-20 19-20 7 0 12 4 15 9 3-5 8-9 15-9 10 0 19 8 19 20 0 24-34 44-34 44z" fill="#fff"/></svg>`;
+function finish() {
+  const o = document.createElement('div'); o.className = 'finish';
+  o.innerHTML = `<div class="dcard" role="dialog" aria-label="完成徽章">${BADGE}<h3>舒緩星身心照護達人</h3><p>恭喜完成舒緩星的所有任務！</p>
+   <div class="row"><button class="btn" id="again">回到舒緩星</button><a class="next" data-home href="${HOME}" style="display:inline-flex;align-items:center">前往下一顆星球 ▶</a></div></div>`;
+  document.body.appendChild(o);
+  $('#again').onclick = () => { o.remove(); go(0); };
+  say([['cat', '很棒！記得照顧自己，不舒服時也別忘了求助喔！', 'cheer', 'cheer']]);
+}
+
+/* ===== 導覽 ===== */
+function complete(i, sel) { state.done.add(i); renderSteps(); const g = $(sel); if (g) g.classList.remove('hide'); }
+function renderSteps() {
+  $('#steps').innerHTML = S.map((st, i) => `<button class="st${state.done.has(i) ? ' done' : ''}" data-i="${i}" ${i === state.cur ? 'aria-current="step"' : ''} title="${st.k}"><i>${state.done.has(i) ? '✓' : i === 0 ? '⌂' : i < 5 ? i : '★'}</i><em>${st.s}</em></button>`).join('');
+  $('#prev').disabled = state.cur === 0; $('#nextSt').disabled = state.cur === S.length - 1;
+}
+
+function go(i) {
+  if (i < 0 || i >= S.length) return;
+  const old = S[state.cur]; old && old.leave && old.leave();
+  state.cur = i; clearInterval(D.timer); clearInterval(D.mouth);
+  $('#stage').innerHTML = `<section class="scene">${S[i].render()}</section>`; $('#stage').scrollTop = 0;
+  setTimeout(() => $('#planet').classList.add('lit'), 150);
+  renderSteps(); S[i].enter();
+}
+/* 讓每一站剛好塞進一個畫面，不需要捲動 */
+const fitMQ = matchMedia('(min-width: 861px)');
+let fitRaf = 0;
+function fit() {
+  const st = $('#stage'), sc = st.querySelector('.scene'); if (!sc) return;
+  document.body.classList.toggle('fitmode', fitMQ.matches);
+  sc.style.transform = ''; sc.style.width = ''; sc.style.maxWidth = ''; sc.style.marginLeft = ''; sc.style.marginTop = '';
+  if (!fitMQ.matches) return;
+  const cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const wOf = k => k >= 1 ? Math.min(960, W / k) : Math.min(1100 / k, W / k);
+  const fits = k => { sc.style.width = wOf(k) + 'px'; sc.style.maxWidth = 'none'; return sc.scrollHeight * k <= H * .985; };
+  const MAXK = Math.max(1, Math.min(1.5, W / 960, H / 600));
+  let lo = .4, hi = MAXK;
+  if (fits(MAXK)) lo = MAXK; else for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; fits(m) ? lo = m : hi = m; }
+  let k = lo;
+  const w = wOf(k); sc.style.width = w + 'px';
+  sc.style.marginLeft = Math.max(0, (W - w * k) / 2) + 'px';
+  sc.style.transform = k !== 1 ? `scale(${k.toFixed(4)})` : '';
+  sc.style.marginTop = Math.max(0, (H - sc.scrollHeight * k) * .4) + 'px';
+  st.scrollTop = 0; state.k = k;
+}
+const refit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fit); };
+new ResizeObserver(refit).observe($('#stage'));
+new MutationObserver(ms => { if (ms.some(m => m.type === 'childList' || !(m.target.closest && m.target.closest('.dg')))) refit(); }).observe($('#stage'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+fitMQ.addEventListener && fitMQ.addEventListener('change', refit);
+document.fonts && document.fonts.ready.then(refit);
+$('#steps').onclick = e => { const b = e.target.closest('.st'); if (b) go(+b.dataset.i); };
+const inFrame = window.parent !== window;
+if (inFrame) try { parent.postMessage({ t: 'menu-ready', planet: 'relief' }, '*'); } catch (e) {}
+document.addEventListener('click', e => { const a = e.target.closest('a[data-home]'); if (a && inFrame) { e.preventDefault(); parent.postMessage({ t: 'menu-close', planet: 'relief', done: state.done.has(5) }, '*'); } }, true);
+$('#prev').onclick = () => go(state.cur - 1); $('#nextSt').onclick = () => go(state.cur + 1);
+$('#stage').addEventListener('click', e => { if (e.target.closest('[data-next]')) go(state.cur + 1); const g = e.target.closest('[data-go]'); if (g) go(+g.dataset.go); });
+const INTERACTIVE = 'button,a,input,textarea,summary,details,.finish,.steps,.top,.hub,.figw,.chips,.wx,.opts,.tools,.tabs,.tside';
+document.addEventListener('click', e => { if (e.target.closest(INTERACTIVE) || state.dragging) return; if (getSelection && String(getSelection()).length) return; advance(); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight' && e.altKey === false && !e.target.closest('.dg')) { if (e.shiftKey || !D.q.length) go(state.cur + 1); else advance(); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { go(state.cur - 1); e.preventDefault(); }
+  if (e.key === ' ' && !e.target.closest('button,.dg')) { advance(); e.preventDefault(); }
+});
+const fsBtn = $('#fs'), fsEl = document.documentElement;
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+fsBtn.onclick = async () => {
+  try { if (fsOn()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else await (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); }
+  catch (e) { fsBtn.title = '這個瀏覽器不允許全螢幕，可以按 F11'; fsBtn.classList.add('shake'); setTimeout(() => fsBtn.classList.remove('shake'), 450); }
+};
+const fsSync = () => { fsBtn.textContent = fsOn() ? '✕' : '⛶'; fsBtn.setAttribute('aria-label', fsOn() ? '離開全螢幕' : '全螢幕'); };
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+if (!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen)) fsBtn.hidden = true;
+go(0);
+window.__bs = { go, advance, state, D };
+}
+</script>
+</body>
+</html>

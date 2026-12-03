@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>迷霧星・迷思與汙名</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE 溫柔、清楚，適合五六年級；老師投影帶領
+   IDEA  一趟星球探索：黑貓導航員站在粉紅色身體星旁，一站一個任務
+   PICTURE 左側發光的身體星與黑貓，右側是當站的大圖或互動卡
+   COLOUR 奶油白底、粉紅主色、薰衣草紫輔助、金黃點綴（延續月經平權宇宙）
+   TYPE  Noto Sans TC；LAYOUT 上方站點導覽、中間任務、下方對話框 */
+:root{color-scheme:light;--bg:#FFF8FB;--ink:#3E2F55;--soft:#6E5F86;--pink:#f0708f;--pinkD:#c0507e;--pinkL:#ffe1ea;--lav:#8f6fd6;--lavL:#efe6ff;--gold:#f6b94a;--line:rgba(62,47,85,.12);--ok:#3fae7c;--no:#e0576f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:18px/1.6 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 92% 0%,#ffd9e6 0,transparent 42%),radial-gradient(ellipse at 0% 100%,#efe3ff 0,transparent 45%),var(--bg);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+/* 頂部 */
+.top{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px max(2.4vw,12px);border-bottom:1.5px solid var(--line);background:rgba(255,255,255,.6);backdrop-filter:blur(6px)}
+.home{min-height:44px;padding:6px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.ttl{display:flex;align-items:baseline;gap:10px}
+.ttl b{font-size:clamp(22px,2.3vw,30px);font-weight:900}
+.ttl span{color:var(--soft);font-size:15px}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.st{min-height:44px;min-width:44px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.st i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--pinkL);color:var(--pinkD);font-size:14px}
+.st[aria-current=step]{background:var(--pink);border-color:var(--pink);color:#fff}
+.st[aria-current=step] i{background:#fff}
+.st.done i{background:var(--ok);color:#fff}
+.st em{font-style:normal}
+.arw{min-height:44px;min-width:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:900}
+/* 中間 */
+.mid{display:grid;grid-template-columns:minmax(290px,29%) minmax(0,1fr);min-height:0}
+.guide{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:22px;padding:16px 14px 6px;overflow:hidden}
+.planet{position:absolute;width:min(88%,300px);aspect-ratio:1;left:50%;bottom:6%;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle at 34% 30%,#f8f3ff 0,#d9c9f6 26%,#b9a0ea 62%,#8f6fd6 100%);box-shadow:0 0 0 14px rgba(255,170,200,.18),0 0 80px 20px rgba(255,150,190,.45);opacity:.35;filter:saturate(.6);transition:opacity 1.6s,filter 1.6s,box-shadow 1.6s}
+.planet::before,.planet::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.35)}
+.planet::before{width:22%;height:16%;left:58%;top:20%}.planet::after{width:14%;height:11%;left:24%;top:60%}
+.planet.lit{opacity:1;filter:none;box-shadow:0 0 0 14px rgba(255,170,200,.25),0 0 120px 40px rgba(255,150,190,.6)}
+.ring{position:absolute;left:50%;bottom:calc(6% + min(44%,150px));width:min(130%,420px);height:min(20%,70px);transform:translate(-50%,50%) rotate(-12deg);border:7px solid rgba(255,210,120,.9);border-radius:50%;border-top-color:transparent}
+.cat{position:relative;z-index:1;width:auto;max-width:min(88%,250px);height:auto;max-height:46%;object-fit:contain;flex:0 1 auto;min-height:0;filter:drop-shadow(0 12px 14px rgba(90,50,110,.25));transform-origin:50% 100%}
+.cat.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.94) translateY(6px)}60%{transform:scale(1.03)}100%{transform:none}}
+.stage{overflow-y:auto;position:relative;padding:clamp(14px,2.4vh,30px) max(3vw,16px) 20px}
+.scene{max-width:1100px;margin:0 auto;animation:fin .45s ease both;transform-origin:top left}
+.fitmode .stage{overflow:hidden}
+#fig3 .dg{width:min(100%,calc(100vh - 380px))}
+#fig6 .dg{width:min(100%,calc(100vh - 260px))}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}}
+.eb{color:var(--pinkD);font-weight:900;font-size:17px;margin:0 0 4px}
+h2{margin:0 0 14px;font-size:clamp(28px,3.4vw,44px);line-height:1.15;font-weight:900;text-wrap:balance}
+.lead{font-size:clamp(18px,1.6vw,22px);color:var(--soft);margin:0 0 16px}
+.hide{display:none!important}
+.go{display:flex;justify-content:flex-end;margin-top:18px}
+.next{min-height:56px;padding:8px 28px;border-radius:999px;border:0;background:linear-gradient(135deg,#f58aa6,#c0507e);color:#fff;font-weight:900;font-size:20px;box-shadow:0 10px 22px -10px #c0507e}
+.btn{min-height:48px;padding:6px 18px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700}
+.btn.on{background:var(--lav);border-color:var(--lav);color:#fff}
+/* 選項卡 */
+.opts{display:grid;gap:14px}
+.opt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;text-align:left;padding:18px 22px;border-radius:22px;border:2px solid var(--line);background:#fff;font-size:clamp(19px,1.7vw,24px);font-weight:700;line-height:1.45;box-shadow:0 8px 22px -16px rgba(120,70,140,.5);transition:transform .15s,border-color .2s,background .2s}
+.opt:hover{transform:translateY(-2px);border-color:#f3a7bd}
+.opt .k{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--pinkL);color:var(--pinkD);font-size:30px;font-weight:900}
+.opt small{display:block;font-weight:500;font-size:clamp(16px,1.3vw,19px);color:var(--soft);margin-top:6px}
+.opt.right{border-color:var(--ok);background:#effaf4}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:#f2b3bf;background:#fff6f7;opacity:.8}.opt.wrong .k{background:#f6d3da;color:var(--no)}
+.opt.picked{outline:4px solid rgba(143,111,214,.45);outline-offset:2px}
+/* 器官圖 */
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.fig{background:#fff;border:1.5px solid var(--line);border-radius:26px;padding:10px;box-shadow:0 10px 28px -18px rgba(120,70,140,.5)}
+.fig svg{display:block;width:100%;height:auto}
+.dg{position:relative;width:min(100%,calc(100vh - 230px));min-width:240px;aspect-ratio:1;margin:0 auto;touch-action:manipulation}
+.dg>img,.dg>svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.dg .ly{opacity:0;transition:opacity .2s,filter .2s;pointer-events:none}
+.dg .ly.hov{opacity:1;filter:drop-shadow(0 0 10px rgba(255,255,255,.9)) brightness(1.04)}
+.dg .ly.sel{opacity:1;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 16px rgba(240,112,143,.95)) brightness(1.05)}
+.dg svg{pointer-events:none}.dg .zone{pointer-events:auto}
+.tagt{font:900 46px "Noto Sans TC",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.info{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:20px 22px;min-height:180px}
+.info h3{margin:0 0 6px;font-size:clamp(26px,2.6vw,34px);font-weight:900;display:flex;align-items:center;gap:10px}
+.info h3 i{width:22px;height:22px;border-radius:50%;display:inline-block}
+.info p{margin:0;font-size:clamp(18px,1.6vw,22px);line-height:1.7}
+.info .pos{color:var(--pinkD);font-weight:700;font-size:17px;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:46px;padding:4px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;display:flex;align-items:center;gap:6px}
+.chip.seen{background:var(--pinkL);border-color:#f6b5c8}
+.chip.seen::after{content:"✓";color:var(--ok);font-weight:900}
+.chip.sel{background:var(--pink);color:#fff;border-color:var(--pink)}
+/* 週期 */
+.cyc{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.wheel svg{width:100%;height:auto;display:block}
+.arc{cursor:pointer;transition:opacity .2s}
+.phs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ph{min-height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:4px}
+.ph small{font-weight:500;font-size:14px;color:var(--soft)}
+.ph.on{color:#fff}.ph.on small{color:#fff}
+.phtxt{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px 18px;margin-top:12px;font-size:clamp(18px,1.5vw,21px);min-height:96px}
+.phtxt b{color:var(--pinkD)}
+.ctl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* 是非判斷 */
+.tf{display:grid;gap:12px}
+.tfc{background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.tfc p{margin:0;font-size:clamp(19px,1.7vw,23px);font-weight:700}
+.tfb{display:flex;gap:8px}
+.tfb button{width:64px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:28px;font-weight:900;line-height:1}
+.tfc .fb{grid-column:1/-1;margin:0;font-size:clamp(17px,1.4vw,20px);font-weight:500;color:var(--soft)}
+.tfc.ok{border-color:var(--ok);background:#effaf4}.tfc.ng{border-color:#f2b3bf;background:#fff6f7}
+.tfc.ok .fb b{color:var(--ok)}.tfc.ng .fb b{color:var(--no)}
+.props{display:flex;gap:18px;justify-content:center;align-items:flex-end;margin:4px 0 16px}
+.props svg{height:clamp(80px,13vh,130px);width:auto}
+.props .bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.anbox{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:12px 16px;margin-bottom:14px}
+.anbox img{width:72px;height:72px;object-fit:contain;border-radius:50%;background:var(--pinkL)}
+.anbox p{margin:0;font-size:clamp(18px,1.6vw,21px);font-weight:700}
+/* 經血 */
+.drops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.drop{border:2px solid var(--line);background:#fff;border-radius:24px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.drop svg{width:clamp(70px,8vw,110px);height:auto;transition:transform .3s}
+.drop:hover svg{transform:translateY(-4px) scale(1.04)}
+.drop b{font-size:clamp(22px,2vw,28px)}
+.drop p{margin:0;font-size:clamp(17px,1.4vw,20px);color:var(--soft);font-weight:500}
+.drop .q{color:var(--lav);font-weight:700}
+.drop.open{border-color:#f3a7bd;background:#fffafc}
+.amt{margin-top:18px;background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:16px 20px}
+.amt h3{margin:0 0 8px;font-size:24px}
+.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}
+.pads svg{width:100%;max-width:150px;height:auto}
+.pads b{display:block;font-size:20px}
+.warn{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--lavL);font-size:clamp(17px,1.4vw,20px)}
+/* 對對碰 */
+.match{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(170px,.5fr);gap:20px;align-items:start}
+.cards{display:flex;flex-direction:column;gap:10px}
+.lab{min-height:58px;border-radius:18px;border:2px solid #f3a7bd;background:#fff;font-weight:900;font-size:22px;touch-action:none;user-select:none;box-shadow:0 8px 18px -12px rgba(192,80,126,.6)}
+.lab.sel{background:var(--pink);color:#fff;border-color:var(--pink)}
+.lab.used{opacity:.35;pointer-events:none;box-shadow:none}
+.lab.shake,.zone.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);opacity:.92}
+.zone rect{fill:#fff;stroke:#c9b5ee;stroke-width:5;stroke-dasharray:16 12;transition:fill .2s}
+.zone.hot rect{fill:#f3edff;stroke:var(--lav)}
+.zone.good rect{fill:#e9f8f0;stroke:var(--ok);stroke-dasharray:none}
+.zone.bad rect{fill:#ffeef1;stroke:var(--no)}
+.cnt{margin-top:8px;color:var(--soft);font-weight:700}
+/* 說話泡泡 */
+.bub{position:relative;z-index:2;width:100%;background:#fff;border:2px solid #f6c3d3;border-radius:24px;padding:12px 14px 12px;box-shadow:0 14px 30px -18px rgba(120,70,140,.6);display:flex;flex-direction:column;gap:6px}
+.bub::after{content:"";position:absolute;left:46%;bottom:-14px;width:24px;height:24px;background:#fff;border-right:2px solid #f6c3d3;border-bottom:2px solid #f6c3d3;transform:rotate(45deg);border-bottom-right-radius:6px}
+.bh{display:flex;align-items:center;gap:10px}
+.ava{width:60px;height:60px;flex:none;border-radius:18px;background:radial-gradient(circle at 50% 35%,#fff 0,#ffe3ec 70%);border:2px solid #f6c3d3;display:grid;place-items:center;overflow:hidden}
+.ava img{width:118%;height:auto;margin-top:12%}
+.ava.an{border-color:#d9c8f6;background:radial-gradient(circle at 50% 35%,#fff 0,#efe6ff 70%)}
+.ava.an img{width:104%;margin-top:6%}
+.who{font-weight:900;color:var(--pinkD);font-size:17px}
+.who.an{color:var(--lav)}
+.say{margin:0;font-size:clamp(18px,1.55vw,24px);font-weight:700;line-height:1.55;min-height:3.1em}
+.adv{align-self:flex-end;min-height:48px;min-width:118px;padding:4px 18px;border-radius:16px;border:0;background:var(--ink);color:#fff;font-weight:900;font-size:17px}
+.adv[disabled]{opacity:.22;cursor:default}
+/* 完成 */
+.finish{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(62,47,85,.35);backdrop-filter:blur(4px);padding:16px}
+.dcard{background:var(--bg);border-radius:32px;padding:clamp(20px,3vw,36px);max-width:620px;width:100%;text-align:center;box-shadow:0 30px 60px -20px rgba(62,47,85,.6);animation:fin .5s ease both}
+.dcard svg{width:min(56%,230px);height:auto;animation:spin 1.2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes spin{from{transform:scale(.2) rotate(-90deg);opacity:0}}
+.dcard h3{margin:8px 0 4px;font-size:clamp(28px,3vw,38px);font-weight:900}
+.dcard p{margin:0 0 16px;color:var(--soft);font-size:19px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row a{text-decoration:none}
+
+/* ===== 補給星 ===== */
+.next.soft{background:#fff;color:var(--pinkD);border:2px solid #f6b5c8;box-shadow:none}
+.row2{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mis{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;padding:16px 18px;border-radius:26px;border:2px solid var(--line);background:#fff;box-shadow:0 10px 24px -18px rgba(120,70,140,.6);transition:transform .15s,border-color .2s}
+.mis:hover{transform:translateY(-3px);border-color:#f3a7bd}
+.mi{width:116px;height:116px;border-radius:24px;background:linear-gradient(160deg,#fff4f7,#ffe2ea);display:grid;place-items:center;padding:12px}
+.mi>img,.mi>svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.mi .und{width:84%}
+.mt b{display:block;font-size:clamp(20px,1.8vw,25px);font-weight:900;line-height:1.3}
+.mt small{display:block;color:var(--soft);font-size:clamp(16px,1.3vw,18px);margin-top:4px}
+.ms{font-weight:900;color:var(--pinkD);white-space:nowrap}
+.mis.ok{border-color:#9edcbc;background:#f4fbf7}.mis.ok .ms{color:var(--ok)}
+.art{display:block;object-fit:contain}
+.mi .art{width:auto;height:100%;max-width:100%}
+.pic .art{height:clamp(170px,32vh,300px);width:auto;max-width:40%}
+.pic .peel .art{width:100%;height:auto;max-width:none}
+.ckw{position:relative;display:inline-block}.ckw>.art{height:clamp(170px,32vh,300px);width:auto;max-width:none}.ck{position:absolute;right:-8%;top:-10%;width:30%}.ck .art{width:100%;height:auto;animation:spin .8s cubic-bezier(.2,1.6,.4,1) both}
+.dk .art{height:clamp(100px,17vh,160px);width:auto;max-width:100%;margin:0 auto}
+.mat .art{width:52px;height:52px;flex:none}
+.fc .art{height:clamp(90px,14vh,140px);width:auto;max-width:100%;margin:0 auto}
+.nt .art{width:100%;height:auto}
+.wsh{display:flex;align-items:center;justify-content:center;gap:16px}.wsh>.art{width:46%;height:auto}.wsh>.art:last-child{animation:scrub 1s ease-in-out infinite alternate}
+.wc .art{width:clamp(70px,9vw,110px);height:auto;margin:0 auto}
+.water{animation:flow .6s linear infinite;stroke-dasharray:10 8}@keyframes flow{to{stroke-dashoffset:-18}}
+.und{position:relative;display:inline-block;width:100%}
+.und .u{width:100%;display:block}
+.und .p{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto}
+.und .p.tilt{transform:translate(-50%,-50%) rotate(-9deg)}
+.und i{position:absolute;font-style:normal}
+.und .mid{left:50%;top:-4%;bottom:-4%;border-left:4px dashed var(--lav);opacity:.75}
+.und .fl{top:42%;font-size:clamp(40px,5vw,70px);color:var(--lav);font-weight:900;animation:bob 1.6s ease-in-out infinite}
+.und .fl.l{left:-6%}.und .fl.r{right:-6%}
+.und .ok{right:-10%;top:-10%;width:34%}.und .ok svg{width:100%;height:auto;animation:spin .8s cubic-bezier(.2,1.6,.4,1) both}
+/* 用品補給站 */
+.shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.shop.cmpOn{grid-template-columns:minmax(0,1fr)}.shop.cmpOn .cabs{display:none}
+.cabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:24px;border:2px solid var(--line);background:linear-gradient(180deg,#fff,#fff4f8);position:relative}
+.cab .ci{height:clamp(96px,15vh,150px);width:100%;border-bottom:8px solid #f6dbe4;padding-bottom:6px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.cab .ci img,.cab .ci svg{height:clamp(90px,14vh,140px);width:auto;max-width:100%;object-fit:contain}
+.cab b{font-size:clamp(18px,1.6vw,22px)}.cab small{color:var(--soft);font-size:14px}
+.cab.seen small{color:var(--ok)}.cab.seen small::before{content:"✓ "}
+.cab.sel{border-color:var(--pink);box-shadow:0 0 0 4px rgba(240,112,143,.18)}
+.gd{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:18px 22px}
+.gd .pos{color:var(--pinkD);font-weight:700;margin:0}
+.gd h3{margin:0;font-size:clamp(26px,2.6vw,34px);font-weight:900}
+.gd p{margin:6px 0 0;font-size:19px;color:var(--soft)}
+.gh{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.gi{width:84px;height:84px;display:grid;place-items:center;background:#fff4f8;border-radius:20px;padding:8px}
+.gi img,.gi svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.gd dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:clamp(17px,1.45vw,20px)}
+.gd dt{font-weight:900;color:var(--pinkD);white-space:nowrap}.gd dd{margin:0}
+.cmp{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:8px;overflow-x:auto;margin-top:12px}
+.cmp table{width:100%;border-collapse:collapse;font-size:clamp(16px,1.35vw,19px)}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1.5px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead th{color:var(--pinkD);font-size:clamp(18px,1.5vw,21px)}
+.cmp tbody th{white-space:nowrap;color:var(--soft)}
+.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
+/* 衛生棉教室 */
+.desk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end;padding:26px 22px 18px;border-radius:30px;background:linear-gradient(180deg,#fff 0,#fff 62%,#f7e3d6 62%,#efd2c0 100%);border:2px solid var(--line)}
+.dk{text-align:center}.dk img,.dk .und{max-height:190px;width:auto;max-width:100%;display:block;margin:0 auto}.dk .und{width:80%}
+.dk p{margin:8px 0 0;font-weight:700;font-size:18px}
+.stp{display:grid;gap:10px}
+.sbar{display:flex;gap:8px;justify-content:center}
+.sb{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:900;font-size:19px}
+.sb.on{background:var(--pink);border-color:var(--pink);color:#fff}.sb.did{background:#e9f8f0;border-color:#9edcbc;color:var(--ok)}
+.sv{background:#fff;border:1.5px solid var(--line);border-radius:28px;padding:18px;min-height:300px;display:grid;place-items:center}
+.pic{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);width:100%}
+.pic .big{height:clamp(180px,32vh,300px);width:auto}
+.pic .und{width:auto;height:clamp(200px,36vh,330px);aspect-ratio:379/420}
+.pic .und .u{height:100%;width:100%}
+.arr{font-size:54px;color:var(--lav);font-weight:900}
+.peel{width:clamp(160px,22vw,260px);animation:peel 2.2s ease-in-out infinite}.peel img{width:100%}
+@keyframes peel{0%,20%{transform:translate(-30px,0) rotate(0)}70%,100%{transform:translate(10px,-24px) rotate(-14deg)}}
+.st2{text-align:center}.st2 b{font-size:clamp(24px,2.4vw,32px);font-weight:900}.st2 p{margin:4px 0 0;font-size:clamp(19px,1.7vw,23px)}
+.tch{display:grid;gap:12px}
+.tchh{text-align:center}.tchh h3{margin:6px 0 2px;font-size:clamp(30px,3.2vw,42px);font-weight:900}.tchh p{margin:0;font-size:clamp(18px,1.6vw,22px);color:var(--soft)}
+.tag{display:inline-block;padding:4px 16px;border-radius:999px;background:var(--lav);color:#fff;font-weight:900}
+.tg2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+.tbox{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:14px 16px}
+.tbox>b{font-size:20px}.tbox>b small{font-weight:500;color:var(--soft);font-size:15px}
+.mat{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:18px}
+.mat li{display:flex;align-items:center;gap:10px}.mat img{width:52px;height:52px;object-fit:contain}
+.chk{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.chk button{width:100%;display:grid;grid-template-columns:36px auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;font-weight:900;font-size:18px;cursor:default}
+.chk button span{width:32px;height:32px;border-radius:50%;background:var(--pinkL);color:var(--pinkD);display:grid;place-items:center}
+.chk button small{font-weight:500;color:var(--soft);font-size:15px}
+.chk.live button{cursor:pointer}
+.chk li.done button{background:#e9f8f0;border-color:#9edcbc}.chk li.done button span{background:var(--ok);color:#fff}
+.chk li.done button span{font-size:0}.chk li.done button span::after{content:"✓";font-size:18px}
+.tnote{background:var(--lavL);border-radius:16px;padding:8px 14px;font-size:16px}
+.tnote summary{cursor:pointer;font-weight:700;color:var(--lav)}.tnote ul{margin:6px 0 0;padding-left:20px}
+.btn.big{min-height:56px;font-size:19px;padding:6px 24px}
+.live-tag{color:var(--no);font-weight:900;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+/* 清潔與處理站 */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tb{min-height:46px;padding:4px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700}
+.tb.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.when{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wc{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:18px;text-align:center}
+.wc svg{width:clamp(70px,9vw,110px);height:auto}.wc b{display:block;font-size:clamp(22px,2vw,26px);margin-top:6px}.wc p{margin:4px 0 0;font-size:clamp(17px,1.5vw,20px);color:var(--soft)}
+.flow{display:flex;align-items:center;gap:8px}
+.fc{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:12px;text-align:center;position:relative}
+.fc img{height:clamp(90px,14vh,140px);width:auto;max-width:100%;object-fit:contain}
+.fc p{margin:6px 0 0;font-weight:700;font-size:clamp(16px,1.4vw,19px)}
+.fn{position:absolute;left:10px;top:10px;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;font-weight:900;display:grid;place-items:center}
+.fa{font-size:30px;color:var(--lav);font-weight:900}
+.nope{margin-top:14px;display:flex;align-items:center;gap:18px;padding:14px 22px;border-radius:24px;background:#fff0f2;border:3px solid var(--no)}
+.nope b{font-size:clamp(24px,2.4vw,32px);color:var(--no);font-weight:900}.nope p{margin:4px 0 0;font-size:clamp(17px,1.5vw,20px)}
+.nt{position:relative;width:clamp(80px,9vw,110px);flex:none}.nt img{width:100%}
+.nt .x{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(70px,8vw,100px);color:var(--no);font-weight:900;text-shadow:0 0 0 #fff,3px 3px 0 #fff,-3px -3px 0 #fff}
+.wash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.wsh{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:28px;padding:20px}
+.wsh .sink{width:100%;height:auto}.wsh .hands{position:absolute;width:46%;left:27%;top:14%;animation:scrub 1s ease-in-out infinite alternate}
+@keyframes scrub{to{transform:translateX(10px) rotate(4deg)}}
+.bb{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfe9fb);border:2px solid #9fd0f0;animation:rise 2.6s ease-in infinite}
+.b1{width:28px;height:28px;left:24%;top:30%}.b2{width:20px;height:20px;left:70%;top:24%;animation-delay:.8s}.b3{width:34px;height:34px;left:58%;top:40%;animation-delay:1.5s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-90px);opacity:0}}
+.wt{font-size:clamp(28px,3vw,38px);font-weight:900}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.slot{min-height:110px;border-radius:20px;border:3px dashed #d6c6f6;background:#fff;display:flex;flex-direction:column;align-items:center;padding:8px;gap:6px}
+.slot .sn{width:34px;height:34px;border-radius:50%;background:var(--lavL);color:var(--lav);font-weight:900;display:grid;place-items:center}
+.slot .sc{flex:1;width:100%;display:grid;place-items:center}
+.slot.hot{border-color:var(--lav);background:#f6f1ff}
+.slot.good{border:3px solid var(--ok);background:#effaf4}.slot.good .sn{background:var(--ok);color:#fff}
+.slot.bad{border:3px solid var(--no);background:#fff3f5}
+.pool{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;min-height:64px}
+.oc{min-height:60px;padding:6px 18px;border-radius:16px;border:2px solid #f3a7bd;background:#fff;font-weight:900;font-size:clamp(17px,1.5vw,20px);touch-action:none;user-select:none;box-shadow:0 8px 16px -12px rgba(192,80,126,.6)}
+.slot .oc{width:100%;padding:6px 8px}
+/* 小包包 */
+.bagz{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:center}
+.bagw{padding-top:70px}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.it{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 14px;border-radius:20px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:clamp(17px,1.5vw,20px);text-align:left}
+.ii{width:56px;height:56px;flex:none;display:grid;place-items:center}.ii img,.ii svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.it[aria-pressed=true]{border-color:var(--pink);background:var(--pinkL)}
+.it[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--pinkD);font-size:22px}
+.bagw{position:relative;text-align:center}
+.bagw>.art{width:100%;max-width:360px;height:auto;margin:0 auto}
+.bagw>.art.bump{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.05) rotate(-2deg)}}
+.bagin{position:absolute;left:14%;right:22%;top:-18%;height:44%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px;z-index:0}
+.bagw>.art{position:relative;z-index:1}
+.bi{width:28%;max-width:100px;margin:0 -3%;animation:drop .4s ease both}.bi img,.bi svg{width:100%;height:auto}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.dcard.list{text-align:left}.dcard.list h3{text-align:center}
+.dcard.list ul{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dcard.list li{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:6px 10px;font-weight:700}
+.li{width:40px;height:40px;display:grid;place-items:center}.li img,.li svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.help{background:var(--lavL);border-radius:14px;padding:10px 14px;font-size:18px;color:var(--ink)}
+.tfb.ans button{width:auto;min-width:96px;padding:0 18px;font-size:21px}
+.tfb.ans button.pick{background:var(--ok);color:#fff;border-color:var(--ok)}
+@media(max-width:860px){.hub,.shop,.tg2,.wash,.bagz{grid-template-columns:minmax(0,1fr)}.mis{grid-template-columns:72px minmax(0,1fr)}.mis .ms{grid-column:1/-1;text-align:right}.mi{width:72px;height:72px;padding:6px;border-radius:16px}
+ .desk{grid-template-columns:repeat(2,minmax(0,1fr))}.when{grid-template-columns:minmax(0,1fr)}.flow{flex-direction:column}.fa{transform:rotate(90deg)}.slots{grid-template-columns:minmax(0,1fr)}.slot{min-height:64px;flex-direction:row}.items{grid-template-columns:minmax(0,1fr)}.dcard.list ul{grid-template-columns:minmax(0,1fr)}.pic .und{height:200px}.pic .big{height:150px}}
+
+/* ===== (舒緩星樣式已移除) */
+/* ===== 迷霧星 ===== */
+.mi .art{width:auto;height:100%;max-width:100%}
+.scene{position:relative}
+.fog{position:absolute;inset:-20px -40px auto;height:220px;pointer-events:none;z-index:-1}
+.fog i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(201,183,240,.55),transparent);filter:blur(4px);animation:drift 14s ease-in-out infinite alternate}
+.fog i:nth-child(1){width:420px;height:160px;left:-40px;top:10px}.fog i:nth-child(2){width:360px;height:140px;right:0;top:40px;animation-delay:-5s}.fog i:nth-child(3){width:300px;height:120px;left:40%;top:-10px;animation-delay:-9s}
+@keyframes drift{to{transform:translateX(60px)}}
+.center{text-align:center}
+.wall{position:relative;min-height:clamp(220px,36vh,340px);border-radius:28px;background:linear-gradient(160deg,#f6f1ff,#ffeef4);border:2px dashed #cdb9f2;overflow:hidden}
+.wall .ph{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--soft);font-size:18px;text-align:center;padding:20px}
+.wd{position:absolute;left:var(--x);top:var(--y);transform:translate(-10%,-50%);background:#fff;border:2px solid #d9c6f6;border-radius:999px;padding:4px 16px;font-weight:900;color:var(--ink);box-shadow:0 8px 16px -12px rgba(120,70,140,.6);white-space:nowrap;animation:popin .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d)}
+.wd:nth-child(3n){background:#ffe1ea;border-color:#f6b5c8}.wd:nth-child(3n+1){background:#fff6d6;border-color:#f3d57a}
+@keyframes popin{from{transform:translate(-10%,-50%) scale(.3);opacity:0}}
+.wf{display:flex;gap:10px;margin-top:12px}
+.wf input{flex:1;min-height:56px;border-radius:16px;border:2px solid var(--line);padding:6px 16px;font:700 20px "Noto Sans TC",sans-serif;color:var(--ink);background:#fff}
+.wf input:focus{outline:3px solid var(--lav);outline-offset:1px}
+.bubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:10px}
+.bub2{position:relative;min-height:110px;border-radius:40px 40px 40px 10px;border:3px solid #cdb9f2;background:#fff;font-size:clamp(24px,2.6vw,34px);font-weight:900;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:popin .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d);transition:transform .2s}
+.bub2:nth-child(even){border-radius:40px 40px 10px 40px;border-color:#f6b5c8}
+.bub2:hover{transform:scale(1.03)}
+.bub2.pop{background:var(--lavL);animation:boing .5s ease}.bub2.pop small{font-size:16px;color:var(--lav)}
+@keyframes boing{30%{transform:scale(1.12)}60%{transform:scale(.96)}}
+.core{background:#fff;border:2px solid #cdb9f2;border-radius:24px;padding:16px 22px;font-size:clamp(21px,2vw,27px);font-weight:900;line-height:1.45;margin-bottom:14px}
+.whys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.whys.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.think{text-align:center;padding:26px 20px;border-radius:26px;background:#faf7ff;border:2px dashed #cdb9f2}.think p{margin:0 0 14px;font-size:clamp(20px,1.8vw,24px);font-weight:700;color:var(--soft)}
+.whys .why{animation:popin2 .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d,0s)}@keyframes popin2{from{transform:scale(.6);opacity:0}}
+.why{min-height:120px;border-radius:22px;border:2px solid var(--line);background:#fff;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:transform .2s}
+.why b{font-size:clamp(19px,1.7vw,23px)}.why small{color:var(--lav);font-weight:700}
+.why span{font-size:clamp(17px,1.5vw,20px);color:var(--soft);animation:fin .4s ease both}
+.why.open{border-color:#cdb9f2;background:#faf7ff}
+.truth{margin-top:14px;padding:14px 20px;border-radius:22px;background:linear-gradient(135deg,#8f6fd6,#c0507e);color:#fff;font-weight:900;font-size:clamp(20px,1.9vw,26px);text-align:center;animation:fin .5s ease both}
+.qnum{display:flex;align-items:center;gap:6px;margin-bottom:10px}.qnum i{width:28px;height:8px;border-radius:8px;background:#e7def8}.qnum i.did{background:var(--lav)}.qnum i.on{background:var(--pink)}
+.qnum span{margin-left:8px;color:var(--soft);font-weight:700}
+.mcard{position:relative;min-height:160px;display:grid;place-items:center;text-align:center;border-radius:30px;background:#fff;border:3px solid #cdb9f2;padding:20px}
+.mcard p{margin:0;font-size:clamp(28px,3.2vw,44px);font-weight:900;line-height:1.3}
+.mcard.ok{border-color:var(--ok);background:#f2fbf6}.mcard.ng{border-color:#f2b3bf;background:#fff7f8}
+.spark i{position:absolute;width:22px;height:22px;background:#ffd24d;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:sp 1s ease-out both}
+.spark i:nth-child(1){left:10%;top:20%}.spark i:nth-child(2){left:88%;top:16%;animation-delay:.1s}.spark i:nth-child(3){left:20%;top:78%;animation-delay:.2s}.spark i:nth-child(4){left:80%;top:76%;animation-delay:.15s}.spark i:nth-child(5){left:50%;top:6%;animation-delay:.05s}
+@keyframes sp{from{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1.5) rotate(90deg);opacity:1}to{transform:scale(1) rotate(180deg);opacity:.9}}
+.tm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.tmb{min-height:84px;border-radius:24px;border:3px solid;font-size:clamp(26px,2.8vw,36px);font-weight:900;background:#fff;transition:transform .15s}
+.tmb:not([disabled]):hover{transform:translateY(-3px)}
+.tmb.t{border-color:#9edcbc;color:var(--ok)}.tmb.m{border-color:#cdb9f2;color:var(--lav)}
+.tmb[disabled]{opacity:.45}.tmb.right{opacity:1;color:#fff;background:var(--ok);border-color:var(--ok)}.tmb.wrong{opacity:1;background:#fff0f2;border-color:var(--no);color:var(--no)}
+.expl{margin-top:14px;padding:12px 18px;border-radius:20px;font-size:clamp(18px,1.6vw,22px);animation:fin .4s ease both}
+.expl.ok{background:#effaf4}.expl.ng{background:#fff6e8}.expl b{display:block;margin-bottom:2px}
+.win,.wip{text-align:center;padding:30px 20px;background:#fff;border-radius:30px;border:2px solid #cdb9f2}
+.win .wst,.wip .wst{display:block;width:140px;margin:0 auto}.win b,.wip b{display:block;font-size:clamp(30px,3.4vw,44px);font-weight:900;margin-top:8px}.win p,.wip p{color:var(--soft);font-size:20px;margin:6px 0 0}
+.adw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.adbox{position:relative;max-width:440px;width:100%;justify-self:center}.adsvg{border-radius:24px;border:2px solid var(--line)}.adsvg{width:100%;height:auto;display:block}
+.clue{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;border:4px solid #fff;background:var(--lav);color:#fff;font-weight:900;font-size:24px;box-shadow:0 0 0 0 rgba(143,111,214,.6);animation:ping 1.8s infinite}
+.clue.got{background:var(--ok);animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 16px rgba(143,111,214,0)}}
+.clist{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:14px 16px;font-size:clamp(16px,1.4vw,19px)}
+.clist>b{font-size:20px}.clist p{margin:8px 0 0;color:#c9bfdc}.clist p.got{color:var(--ink);animation:fin .4s ease both}.clist p.got b{color:var(--lav)}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.idea{min-height:62px;border-radius:18px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:clamp(18px,1.6vw,22px);text-align:left;padding:8px 16px}
+.idea.on{border-color:var(--lav);background:var(--lavL)}.idea.on::before{content:"✓ ";color:var(--lav)}
+.idea.right{border-color:var(--ok);background:#effaf4}.idea.wrong{border-color:var(--no);background:#fff0f2;text-decoration:line-through}.idea.dim{opacity:.45}
+.decl{background:#fff;border:3px solid #cdb9f2;border-radius:28px;padding:22px;text-align:center}
+.decl p{margin:0;font-size:clamp(24px,2.6vw,34px);font-weight:900;line-height:1.8}
+.blank{display:inline-block;min-width:5em;margin:0 6px;border-bottom:4px dashed #cdb9f2;color:#c9bfdc}
+.blank.fill{color:var(--pinkD);border-bottom-style:solid;border-color:var(--pink)}
+.wsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.wsel>b{font-size:19px;min-width:5em}
+.wc2{min-height:52px;padding:4px 20px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:19px}
+.wc2.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.decard{position:relative;overflow:hidden;background:linear-gradient(160deg,#fff,#f6f1ff 60%,#ffeef4)}
+.decard .dt{display:inline-block;padding:4px 16px;border-radius:999px;background:var(--lav);color:#fff;font-weight:900;margin:0 0 10px}
+.decard .dq{font-size:clamp(26px,3vw,36px);font-weight:900;line-height:1.6;color:var(--ink);margin:0 0 8px}.decard .dq b{color:var(--pinkD)}
+.decard .ds{color:var(--lav);font-weight:700}
+.conf i{position:absolute;top:-10px;width:10px;height:16px;border-radius:3px;animation:fall 2.4s ease-in both}
+.conf i:nth-child(odd){background:#ffd24d}.conf i:nth-child(even){background:#f58aa6}.conf i:nth-child(3n){background:#b9a0ea}
+.conf i:nth-child(1){left:3%;animation-delay:0.00s}.conf i:nth-child(2){left:10%;animation-delay:0.12s}.conf i:nth-child(3){left:17%;animation-delay:0.24s}.conf i:nth-child(4){left:24%;animation-delay:0.36s}.conf i:nth-child(5){left:31%;animation-delay:0.48s}.conf i:nth-child(6){left:38%;animation-delay:0.60s}.conf i:nth-child(7){left:45%;animation-delay:0.72s}.conf i:nth-child(8){left:52%;animation-delay:0.00s}.conf i:nth-child(9){left:59%;animation-delay:0.12s}.conf i:nth-child(10){left:66%;animation-delay:0.24s}.conf i:nth-child(11){left:73%;animation-delay:0.36s}.conf i:nth-child(12){left:80%;animation-delay:0.48s}.conf i:nth-child(13){left:87%;animation-delay:0.60s}.conf i:nth-child(14){left:94%;animation-delay:0.72s}
+@keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:0}}
+@media(max-width:860px){.whys,.whys.three,.ideas,.adw,.bubs{grid-template-columns:minmax(0,1fr)}.tm{gap:10px}.wsel>b{width:100%}}
+
+.wx2{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px;align-items:start}
+.wmap{width:100%;height:auto;display:block;border-radius:24px;border:2px solid var(--line)}
+.pin{cursor:pointer}.pin .pr{fill:rgba(255,255,255,.6);stroke:#fff;stroke-width:2;animation:pinp 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pinp{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+.pin.seen .pr{animation:none;opacity:0}.pin:focus{outline:none}.pin:focus-visible path{stroke:#8f6fd6;stroke-width:5}
+.pt{font:900 22px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5px}
+.story{background:#fff;border:2px solid #cdb9f2;border-radius:24px;padding:14px 18px;animation:fin .4s ease both}
+.story.empty{display:grid;place-items:center;text-align:center;min-height:220px;border-style:dashed}.story.empty b{font-size:22px}.story.empty p{color:var(--soft);margin:4px 0 0}
+.sh{display:flex;align-items:center;gap:10px}.sh h3{margin:0;font-size:clamp(21px,2vw,27px);font-weight:900}.flag{width:16px;height:16px;border-radius:50%;flex:none}
+.story ul{margin:8px 0;padding-left:22px;font-size:clamp(16px,1.4vw,19px)}.story li{margin:3px 0}
+.snote{margin:0;padding:8px 12px;border-radius:14px;background:var(--lavL);font-size:clamp(15px,1.3vw,17px)}
+.sq{margin:12px 0 8px;font-weight:900;font-size:clamp(18px,1.6vw,22px)}
+.sopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.so{min-height:50px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:clamp(16px,1.4vw,19px);padding:4px 10px}
+.so.picked{border-color:var(--lav);background:var(--lavL)}.so.right{border-color:var(--ok);background:#effaf4;color:var(--ok);font-weight:900}
+.sfb{margin:8px 0 0;font-size:clamp(16px,1.4vw,19px)}.sfb b{color:var(--ok)}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:8px;font-size:15px;color:var(--soft);font-weight:700}.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}.legend .lm{background:#f58aa6;box-shadow:0 0 0 3px #ffd24d}.legend .lb{background:#fff;border:2px dashed #9b8bb8}
+.pin.main path{stroke:#ffd24d;stroke-width:4}.pin.bonus{opacity:.92}.pin.bonus .pr{animation:none;opacity:0}
+.kind{margin-left:auto;font-size:14px;font-weight:900;padding:2px 10px;border-radius:999px;background:#fff1c9;color:#b7791f;white-space:nowrap}.story.main .kind{background:#ffe1ea;color:var(--pinkD)}
+.bonusbar{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;border-radius:20px;background:#fff6e0;border:2px dashed #f2b84a;font-weight:700}
+.bonushead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.reflect{margin-top:12px;background:#fff;border:2px solid #9edcbc;border-radius:22px;padding:6px 18px 14px}
+.rlist{margin:4px 0 0;padding-left:22px;font-size:clamp(17px,1.5vw,20px);font-weight:700}.rlist li{animation:fin .4s ease both}
+.clear{position:relative;height:170px;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#2e2350,#6a4fa8 60%,#c9a8ef);margin-bottom:14px;display:grid;place-items:center}
+.clear>p{position:relative;z-index:3;margin:0;color:#fff;font-weight:900;font-size:clamp(24px,2.6vw,34px);text-shadow:0 2px 12px rgba(0,0,0,.3);animation:fin 1s 1.6s ease both}
+.cplanet{position:absolute;width:120px;height:120px;border-radius:50%;left:calc(50% - 60px);top:20px;background:radial-gradient(circle at 34% 30%,#fff 0,#e2d6fa 30%,#b9a0ea 70%);box-shadow:0 0 60px 20px rgba(255,240,200,.6);animation:shine 2.4s ease both}
+@keyframes shine{from{filter:brightness(.4) blur(4px)}to{filter:none}}
+.cfog i{position:absolute;z-index:2;width:60%;height:120%;top:-10%;border-radius:50%;background:radial-gradient(closest-side,rgba(230,220,250,.95),rgba(230,220,250,0));animation:part 2.4s ease-in both}
+.cfog i:nth-child(1){left:-10%;--dx:-80%}.cfog i:nth-child(2){left:20%;--dx:-120%}.cfog i:nth-child(3){left:40%;--dx:120%}.cfog i:nth-child(4){left:60%;--dx:80%}
+@keyframes part{to{transform:translateX(var(--dx));opacity:0}}
+.cstar{position:absolute;width:10px;height:10px;background:#fff7c2;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:tw 2s ease-in-out infinite,fin 1s 1.2s both}
+.cstar:nth-of-type(1){left:6%;top:10%;animation-delay:0.0s,1.2s}.cstar:nth-of-type(2){left:17%;top:33%;animation-delay:0.3s,1.2s}.cstar:nth-of-type(3){left:28%;top:56%;animation-delay:0.6s,1.2s}.cstar:nth-of-type(4){left:39%;top:79%;animation-delay:0.9s,1.2s}.cstar:nth-of-type(5){left:50%;top:22%;animation-delay:1.2s,1.2s}.cstar:nth-of-type(6){left:61%;top:45%;animation-delay:0.0s,1.2s}.cstar:nth-of-type(7){left:72%;top:68%;animation-delay:0.3s,1.2s}.cstar:nth-of-type(8){left:83%;top:11%;animation-delay:0.6s,1.2s}.cstar:nth-of-type(9){left:0%;top:34%;animation-delay:0.9s,1.2s}
+@keyframes tw{50%{transform:scale(1.6);opacity:.6}}
+@media(max-width:860px){.wx2,.sopts{grid-template-columns:minmax(0,1fr)}}
+
+@media(max-width:860px){body{overflow:auto}.app{height:auto;min-height:100%}.mid{grid-template-columns:minmax(0,1fr)}.guide{order:2;position:sticky;bottom:0;z-index:5;padding:8px;background:linear-gradient(180deg,transparent,var(--bg) 30%)}.guide .planet,.guide .ring,.guide .cat{display:none}.bub::after{display:none}.say{min-height:0}.two,.cyc,.match{grid-template-columns:minmax(0,1fr)}.st em{display:none}.ttl span{display:none}
+.drops,.pads{gap:8px}.drop{min-height:0;padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="home" data-home href="../index.html">← 回到宇宙</a>
+    <div class="ttl"><b>迷霧星</b><span>迷思與汙名</span></div>
+    <nav class="steps" id="steps" aria-label="探索站點"></nav>
+    <button class="arw" id="fs" aria-label="全螢幕" title="全螢幕">⛶</button>
+    <button class="arw" id="prev" aria-label="上一站">◀</button>
+    <button class="arw" id="nextSt" aria-label="下一站">▶</button>
+  </header>
+  <div class="mid">
+    <aside class="guide">
+      <div class="planet" id="planet" aria-hidden="true"></div><div class="ring" aria-hidden="true"></div>
+      <div class="bub" aria-live="polite" title="點畫面空白處也可以換下一句">
+        <div class="bh"><div class="ava" id="ava"><img id="avaImg" src="cat/expr_happy.webp" alt=""></div><div class="who" id="who"></div></div>
+        <p class="say" id="say"></p>
+        <button class="adv" id="adv">下一句 ▶</button>
+      </div>
+      <img class="cat" id="cat" src="cat/act_idle.webp" alt="">
+    </aside>
+    <main class="stage" id="stage"></main>
+  </div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const IMG = n => `cat/${n}.webp`;
+const CAT_NAME = '露娜';
+['act_idle','act_wave','act_point','act_read','act_cheer','act_think','talk1','talk2','talk4','expr_happy','expr_laugh','expr_surprised','expr_think','expr_wink','expr_serious','expr_confused','expr_touched','expr_cheer','an_full'].forEach(n => { const i = new Image(); i.src = IMG(n); });
+
+/* ===== 黑貓對話系統 ===== */
+const D = { q: [], i: 0, typing: false, timer: 0, mouth: 0, done: null };
+const cat = $('#cat');
+function pose(p) { cat.classList.remove('an'); const src = IMG(p === 'talk' ? 'talk1' : 'act_' + p); if (!cat.src.endsWith(src)) { cat.src = src; cat.classList.remove('pop'); void cat.offsetWidth; cat.classList.add('pop'); } }
+function show(line) {
+  const [who, text, p = 'talk', e = 'happy'] = line;
+  const an = who === 'an';
+  $('#who').textContent = an ? '小安' : CAT_NAME; $('#who').classList.toggle('an', an);
+  $('#ava').classList.toggle('an', an); $('#avaImg').src = an ? IMG('an_' + (line[3] || 'happy')) : IMG('expr_' + e);
+  if (!an) { cat.classList.remove('an'); pose(p); } else { cat.src = IMG('an_full'); cat.classList.add('an'); cat.classList.remove('pop'); void cat.offsetWidth; cat.classList.add('pop'); }
+  clearInterval(D.timer); clearInterval(D.mouth);
+  const el = $('#say'); el.textContent = ''; D.full = text; D.typing = true; let k = 0;
+  if (!an && p === 'talk') { let o = 0; D.mouth = setInterval(() => { o ^= 1; cat.src = IMG(o ? 'talk2' : 'talk1'); }, 150); }
+  D.timer = setInterval(() => { k += 1; el.textContent = text.slice(0, k); if (k >= text.length) finishType(); }, 42);
+}
+function finishType() { clearInterval(D.timer); clearInterval(D.mouth); $('#say').textContent = D.full; D.typing = false;
+  if (cat.src.includes('talk2')) cat.src = IMG('talk1'); updAdv(); }
+
+function say(lines, done) { D.q = lines; D.i = 0; D.done = done || null; show(D.q[0]); updAdv(); }
+function updAdv() { typeof placeBub === 'function' && requestAnimationFrame(placeBub); const more = D.i < D.q.length - 1; const b = $('#adv'); b.disabled = !D.typing && !more && !D.done; b.textContent = D.typing ? '略過 ▶▶' : '下一句 ▶'; }
+function advance() {
+  if (D.typing) return finishType();
+  if (D.i < D.q.length - 1) { D.i++; show(D.q[D.i]); }
+  else if (D.done) { const f = D.done; D.done = null; f(); }
+  updAdv();
+}
+$('#adv').onclick = advance;
+/* 說話泡泡放在星球圓圈上方，不擋住圓圈 */
+const placeBub = () => {
+  const g = $('.guide'), b = $('.bub'), p = $('#planet'), c = $('#cat'); if (!g || !b || !p || !c) return;
+  if (getComputedStyle(p).display === 'none') { b.style.marginBottom = ''; return; }
+  b.style.marginBottom = '22px';
+  const gr = g.getBoundingClientRect(), pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const want = cr.top - pr.top + 16, room = br.top - gr.top - 10 + 22;
+  b.style.marginBottom = Math.max(22, Math.min(want, room)) + 'px';
+};
+new ResizeObserver(placeBub).observe($('.guide')); cat.addEventListener('load', placeBub); addEventListener('resize', placeBub);
+
+
+/* ===== 迷霧星素材 ===== */
+const HOME = '../index.html';
+const OL = '#6b4a3e';
+const IT = n => `<img class="art" src="it/${n}.webp" alt="" draggable="false">`;
+const sv = (vb, body) => `<svg class="art" viewBox="${vb}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const SV = {
+  talk: sv('0 0 150 130', `<path d="M18 14h76a14 14 0 0 1 14 14v42a14 14 0 0 1-14 14H50l-22 20 5-20H18A14 14 0 0 1 4 70V28a14 14 0 0 1 14-14z" fill="#d9c6f6" stroke="${OL}" stroke-width="5"/><text x="56" y="70" text-anchor="middle" font-size="50" font-weight="900" fill="#fff" stroke="${OL}" stroke-width="3" paint-order="stroke" font-family="Arial">?</text><path d="M96 58h38a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12h-6l4 14-18-14H96a12 12 0 0 1-12-12V70a12 12 0 0 1 12-12z" fill="#ffc6d4" stroke="${OL}" stroke-width="5"/><circle cx="104" cy="82" r="4.5" fill="${OL}"/><circle cx="116" cy="82" r="4.5" fill="${OL}"/><circle cx="128" cy="82" r="4.5" fill="${OL}"/>`),
+  lens: sv('0 0 150 140', `<path d="M30 40c4-22 22-32 44-32s40 10 44 32z" fill="#8f7ad6" stroke="${OL}" stroke-width="5"/><path d="M18 40h112" stroke="${OL}" stroke-width="7"/><circle cx="64" cy="84" r="32" fill="#e3f2fb" stroke="${OL}" stroke-width="6"/><path d="M50 74q8-10 20-8" stroke="#fff" stroke-width="5" fill="none"/><path d="M88 108l26 26" stroke="${OL}" stroke-width="12"/><path d="M88 108l26 26" stroke="#f2b43a" stroke-width="6"/><text x="104" y="96" font-size="34" font-weight="900" fill="#f0708f" font-family="Arial">?</text>`),
+  poster: sv('0 0 130 150', `<rect x="14" y="10" width="102" height="130" rx="14" fill="#ffe1ea" stroke="${OL}" stroke-width="5"/><rect x="40" y="40" width="50" height="72" rx="24" fill="#fff" stroke="${OL}" stroke-width="5"/><rect x="52" y="54" width="26" height="44" rx="13" fill="none" stroke="#e9d9d2" stroke-width="4" stroke-dasharray="6 5"/><path d="M98 18l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd24d" stroke="${OL}" stroke-width="3.5"/><path d="M28 124h74" stroke="#f39bb3" stroke-width="6"/>`),
+  globe: sv('0 0 140 140', `<circle cx="70" cy="70" r="54" fill="#bfe4f6" stroke="${OL}" stroke-width="5"/><path d="M38 40c10 6 22 2 26 12s-8 16-2 24 18 4 18 16-10 18-16 22M88 22c-4 10 6 14 14 16s12 12 6 18" fill="#a8dcb8" stroke="${OL}" stroke-width="4"/><path d="M16 70h108M70 16c-20 30-20 78 0 108M70 16c20 30 20 78 0 108" fill="none" stroke="#7fb5d8" stroke-width="3" opacity=".7"/><path d="M108 14l4 8 8 2-6 6 2 8-8-4-8 4 2-8-6-6 8-2z" fill="#ffd24d" stroke="${OL}" stroke-width="3"/>`),
+  ad: () => `<img class="adsvg" src="it/ad.webp" alt="生理用品廣告示意圖" draggable="false">`,
+};
+
+/* ===== 站點 ===== */
+const S = [];
+const state = { cur: 0, done: new Set(), seen: false, words: [] };
+const MISSIONS = [
+  { i: 1, n: '為什麼不直接說？', ic: IT('my1') },
+  { i: 2, n: '迷思破解研究所', ic: IT('my2') },
+  { i: 3, n: '月經正名行動站', ic: IT('my3') },
+  { i: 4, n: '世界月經探索站', ic: IT('my4') },
+];
+S.push({ s: '主畫面', k: '迷霧星', render() {
+  const n = MISSIONS.filter(m => state.done.has(m.i)).length;
+  return `<div class="fog" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="eb">迷霧星・迷思與汙名</p><h2>撥開月經的迷霧</h2>
+  <p class="lead">認識真相，讓月經不再是不能說的秘密。</p>
+  <div class="hub">${MISSIONS.map(m => `<button class="mis${state.done.has(m.i) ? ' ok' : ''}" data-go="${m.i}">
+    <span class="mi">${m.ic}</span><span class="mt"><b>任務${'一二三四'[m.i - 1]}｜${m.n}</b></span>
+    <span class="ms">${state.done.has(m.i) ? '✓ 已完成' : '前往 ▶'}</span></button>`).join('')}</div>
+  <div class="go"><button class="next${n === 4 ? '' : ' soft'}" data-go="5">${n === 4 ? '四個任務都完成了！撥開迷霧 ▶' : `迷霧消散與檢核（已完成 ${n}／4 個任務）`}</button></div>`;
+}, enter() {
+  const n = MISSIONS.filter(m => state.done.has(m.i)).length;
+  if (!state.seen) { state.seen = true; say([['cat', '歡迎來到迷霧星！這裡藏著許多關於月經的秘密，一起來找出真相吧！', 'wave', 'happy']]); }
+  else say([n < 4 ? ['cat', '選一個任務吧！', 'point', 'wink'] : ['cat', '四個任務完成了！來撥開迷霧吧！', 'cheer', 'laugh']]);
+}});
+
+/* 任務一：為什麼不直接說？ */
+const NAMES = ['那個來了', '大姨媽來了', '親戚來了', '好朋友來了'];
+const WHY = [
+  ['覺得害羞、不好意思', '月經和身體有關，有些人說出口會覺得不好意思。'],
+  ['擔心被別人取笑', '有時候不是不知道怎麼說，而是擔心別人的眼光。'],
+  ['覺得月經是私密、不能公開談論的事', '有些人從小被告訴「這種事不要說」，久了就覺得不能談。'],
+  ['從小就習慣使用代稱', '身邊的大人都這樣說，自然就跟著用了。'],
+];
+S.push({ s: '任務一', k: '為什麼不直接說？', render() {
+  return `<p class="eb">任務一</p><h2>為什麼不直接說？</h2>
+  <div class="tabs" id="tabs1">${['你還聽過哪些稱呼？', '原來大家都這樣說', '為什麼不直接說？', '撥開語言的迷霧'].map((t, i) => `<button class="tb${i ? '' : ' on'}" data-t="${i}">${i + 1}. ${t}</button>`).join('')}</div>
+  <div id="m1"></div>
+  <div class="go hide" id="go1"><button class="next" data-go="0">完成任務，回到迷霧星 ▶</button></div>`;
+}, enter() {
+  let tab = 0, showWhy = false; const popped = new Set(), opened = new Set(); let ans = null;
+  const cloud = () => state.words.map((w, i) => { const sz = 18 + (i * 37 % 4) * 5, x = ((i * .618034 + .05) % 1) * 66 + 3, y = ((i * .381966 + .12) % 1) * 78 + 10; return `<span class="wd" style="font-size:${sz}px;--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--d:${i === state.words.length - 1 ? 0 : 0}s">${esc(w)}</span>`; }).join('');
+  const views = [
+    () => `<div class="wall" id="wall">${state.words.length ? cloud() : '<p class="ph">把你聽過的說法寫下來，會變成泡泡出現在這裡</p>'}</div>
+      <form class="wf" id="wf" autocomplete="off"><input id="wi" maxlength="12" placeholder="例如：那個來了" aria-label="輸入聽過的月經稱呼"><button class="next" type="submit">送出</button></form>
+      <div class="row2"><button class="btn" data-t1="1">看看大家常用的說法</button><button class="next soft" data-t1="1">下一步 ▶</button></div>`,
+    () => `<div class="bubs">${NAMES.map((n, i) => `<button class="bub2${popped.has(i) ? ' pop' : ''}" data-b="${i}" style="--d:${i * .1}s">${n}${popped.has(i) ? '<small>我也聽過！</small>' : ''}</button>`).join('')}</div>
+      <p class="lead center${popped.size ? '' : ' hide'}" id="many">原來大家有這麼多不同的說法！你是不是也聽過其中幾種呢？</p>
+      <div class="row2"><span></span><button class="next" data-t1="2">下一步 ▶</button></div>`,
+    () => `<div class="core">明明有「月經」這個名稱，為什麼有些人不直接說，而是用其他詞代替呢？</div>
+      ${showWhy ? `<div class="whys">${WHY.map(([h, t], i) => `<button class="why${opened.has(i) ? ' open' : ''}" data-w="${i}" style="--d:${i * .12}s"><b>${h}</b>${opened.has(i) ? `<span>${t}</span>` : '<small>點點看說明</small>'}</button>`).join('')}</div>`
+        : `<div class="think"><p>先想一想，和旁邊的同學討論看看。</p><button class="next" id="showWhy">想好了！點點看 ▶</button></div>`}
+      <p class="warn${opened.size === 4 ? '' : ' hide'}">使用代稱可能只是個人習慣，但有時候也和社會對月經的害羞、偏見和汙名有關。</p>
+      <div class="row2"><span></span><button class="next" data-t1="3">下一步 ▶</button></div>`,
+    () => `<div class="core">使用代稱就是錯的嗎？</div>
+      <div class="opts">${['是，應該完全不能使用代稱。', '不一定，重點是我們為什麼使用它。'].map((t, j) => `<button class="opt${ans === null ? '' : j === 1 ? ' right' : j === ans ? ' wrong picked' : ' wrong'}" data-o="${j}"><span class="k">${'AB'[j]}</span><span>${t}${ans !== null && j === 1 ? '<small>使用代稱不一定有問題，有些人只是習慣這樣說。但如果我們是因為覺得月經很髒、很丟臉，才不敢說出它的名字，就值得我們想一想了。</small>' : ''}</span></button>`).join('')}</div>
+      ${ans !== null ? '<div class="truth">月經是一種自然的生理現象，不需要因為說出這兩個字而感到羞恥。</div>' : ''}`,
+  ];
+  const draw = () => { $('#m1').innerHTML = views[tab](); $$('#tabs1 .tb').forEach((b, i) => b.classList.toggle('on', i === tab)); if (tab === 0) bindForm(); };
+  const bindForm = () => { $('#wf').onsubmit = e => { e.preventDefault(); const v = $('#wi').value.trim(); if (!v) return; if (state.words.length < 40) state.words.push(v); draw(); $('#wi').focus(); }; };
+  const setTab = t => { tab = t; draw();
+    if (t === 1) say([['cat', '點點看，你聽過哪些？', 'point', 'happy']]);
+    if (t === 2) say([['cat', '為什麼不直接說「月經」呢？', 'think', 'think']]);
+    if (t === 3) say([['cat', '最後一題！', 'point', 'serious']]); };
+  $('#tabs1').onclick = e => { const b = e.target.closest('.tb'); if (b) setTab(+b.dataset.t); };
+  $('#m1').addEventListener('click', e => {
+    const t = e.target.closest('[data-t1]'); if (t) { setTab(+t.dataset.t1); return; }
+    const b = e.target.closest('.bub2'); if (b) { popped.add(+b.dataset.b); draw(); return; }
+    if (e.target.id === 'showWhy') { showWhy = true; draw(); return; }
+    const w = e.target.closest('.why'); if (w) { opened.add(+w.dataset.w); draw(); return; }
+    const o = e.target.closest('.opt'); if (o && tab === 3 && ans === null) { ans = +o.dataset.o; draw(); say([['cat', ans === 1 ? '沒錯！' : '答案是 B 喔！', ans === 1 ? 'cheer' : 'talk', ans === 1 ? 'cheer' : 'serious']]); complete(1, '#go1'); }
+  });
+  draw();
+  say([['cat', '除了「月經」，你還聽過哪些稱呼呢？', 'think', 'happy']]);
+}});
+
+/* 任務二：迷思破解研究所 */
+const MYTH = [
+  ['月經期間不能洗頭。', 0, '月經期間可以正常洗頭與清潔，注意保暖及個人舒適即可。'],
+  ['月經期間不能運動。', 0, '身體狀況允許時，可以適度運動，不需要因為月經完全停止活動。'],
+  ['月經血是身體排出的髒血。', 0, '月經血是子宮內膜剝落後，與血液及組織液等混合排出的經血，不是髒血。'],
+  ['月經期間可以正常洗澡。', 1, '保持身體清潔是重要的日常照護，不需要因為月經而停止洗澡。'],
+  ['每個人的月經週期和經血量都一樣。', 0, '每個人的身體狀況不同，月經週期、經期長短與經血量都可能有所差異。'],
+  ['月經是一種自然的生理現象。', 1, '月經是許多女性及具有子宮者可能經歷的正常生理現象，不需要感到羞恥。'],
+];
+S.push({ s: '任務二', k: '迷思破解研究所', render() {
+  return `<p class="eb">任務二</p><h2>迷思破解研究所</h2><div id="m2"></div>
+  <div class="go hide" id="go2"><button class="next" data-go="0">完成任務，回到迷霧星 ▶</button></div>`;
+}, enter() {
+  let q = 0, pick = null, score = 0;
+  const draw = () => {
+    if (q >= MYTH.length) { $('#m2').innerHTML = `<div class="win"><span class="wst">${IT('my2')}</span><b>迷思破解成功！</b><p>六題中答對 ${score} 題，迷霧都撥開了！</p></div>`; return; }
+    const [t, a, why] = MYTH[q], done = pick !== null, ok = pick === a;
+    $('#m2').innerHTML = `<div class="qnum">${MYTH.map((_, i) => `<i class="${i < q ? 'did' : i === q ? 'on' : ''}"></i>`).join('')}<span>第 ${q + 1} 題／共 ${MYTH.length} 題</span></div>
+      <div class="mcard${done ? (ok ? ' ok' : ' ng') : ''}"><p>${t}</p>${done && ok ? '<span class="spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}</div>
+      <div class="tm"><button class="tmb t${done && a === 1 ? ' right' : ''}${done && pick === 1 && !ok ? ' wrong' : ''}" data-a="1" ${done ? 'disabled' : ''}>✓ 真相</button><button class="tmb m${done && a === 0 ? ' right' : ''}${done && pick === 0 && !ok ? ' wrong' : ''}" data-a="0" ${done ? 'disabled' : ''}>✕ 迷思</button></div>
+      ${done ? `<div class="expl ${ok ? 'ok' : 'ng'}"><b>${ok ? '答對了！' : '再想想看～'}這是「${a ? '真相' : '迷思'}」。</b>${why}</div><div class="row2"><span></span><button class="next" id="mNext">${q < MYTH.length - 1 ? '下一題 ▶' : '看結果 ▶'}</button></div>` : ''}`;
+  };
+  $('#m2').addEventListener('click', e => {
+    const b = e.target.closest('.tmb'); if (b && pick === null) { pick = +b.dataset.a; if (pick === MYTH[q][1]) score++; draw(); return; }
+    if (e.target.id === 'mNext') { q++; pick = null; draw(); if (q >= MYTH.length) { say([['cat', '迷思破解成功！', 'cheer', 'cheer']]); complete(2, '#go2'); } }
+  });
+  draw();
+  say([['cat', '是真相，還是迷思？', 'think', 'think']]);
+}});
+
+/* 任務三：月經正名行動站 */
+const CLUES = [
+  { k: 'blue', x: 69, y: 75, n: '藍色液體', t: '用藍色液體示範吸收效果。' },
+  { k: 'white', x: 36, y: 46, n: '白色衣服', t: '模特兒常常穿著白色衣服。' },
+  { k: 'color', x: 63, y: 42, n: '粉紅、白色的清新色調', t: '畫面多半是粉紅色、白色等清新的顏色。' },
+  { k: 'red', x: 56, y: 88, n: '看不到紅色', t: '廣告裡很少直接呈現經血的顏色。' },
+];
+const BLUE = ['藍色液體容易清楚呈現吸收效果。', '廣告希望畫面看起來乾淨、清爽。', '社會對經血仍有一些害羞或禁忌，廣告可能因此避免直接呈現。'];
+const IDEAS = [['月經是自然的生理現象。', 1], ['月經不是髒東西。', 1], ['月經是丟臉的事，要藏起來。', 0], ['不需要因為月經感到羞恥。', 1], ['男生也可以認識月經。', 1], ['只有女生需要知道月經。', 0], ['月經可以被自然地討論與呈現。', 1]];
+const W1 = ['自然的生理現象', '正常的身體變化'], W2 = ['感到羞恥', '刻意隱藏', '害怕被取笑'];
+S.push({ s: '任務三', k: '月經正名行動站', render() {
+  return `<p class="eb">任務三</p><h2>月經正名行動站</h2>
+  <div class="tabs" id="tabs3">${['廣告偵探', '為什麼是藍色？', '重新認識月經', '我的月經宣言'].map((t, i) => `<button class="tb${i ? '' : ' on'}" data-t="${i}">${i + 1}. ${t}</button>`).join('')}</div>
+  <div id="m3"></div>
+  <div class="go hide" id="go3"><button class="next" data-go="0">完成任務，回到迷霧星 ▶</button></div>`;
+}, enter() {
+  let tab = 0; const found = new Set(), seenB = new Set(), sel = new Set(); let checked = false, w1 = null, w2 = null;
+  const views = [
+    () => `<div class="adw"><div class="adbox">${SV.ad()}${CLUES.map(c => `<button class="clue${found.has(c.k) ? ' got' : ''}" data-c="${c.k}" style="left:${c.x}%;top:${c.y}%" aria-label="線索：${c.n}">${found.has(c.k) ? '✓' : '?'}</button>`).join('')}</div>
+      <div class="clist"><b>找到的線索 ${found.size}／4</b>${CLUES.map(c => `<p class="${found.has(c.k) ? 'got' : ''}">${found.has(c.k) ? `<b>${c.n}</b>：${c.t}` : '？？？'}</p>`).join('')}</div></div>
+      <p class="cnt small">示意圖，非真實品牌廣告。</p>
+      <div class="row2"><span></span><button class="next" data-t3="1">下一步 ▶</button></div>`,
+    () => `<div class="core">為什麼廣告不直接使用紅色液體，而常常使用藍色呢？</div>
+      <div class="whys three">${BLUE.map((t, i) => `<button class="why${seenB.has(i) ? ' open' : ''}" data-b="${i}"><b>可能原因 ${i + 1}</b>${seenB.has(i) ? `<span>${t}</span>` : '<small>點點看</small>'}</button>`).join('')}</div>
+      <div class="truth${seenB.size === 3 ? '' : ' hide'}">藍色液體是一種廣告呈現方式，不代表真正的經血是藍色的。</div>
+      <p class="cnt small${seenB.size === 3 ? '' : ' hide'}">不是每一則廣告都刻意隱藏月經；重點是觀察媒體的呈現方式，怎麼影響我們對月經的印象。</p>
+      <div class="row2"><span></span><button class="next" data-t3="2">下一步 ▶</button></div>`,
+    () => `<p class="lead">哪些說法是正確的？把它們都選起來。</p>
+      <div class="ideas">${IDEAS.map(([t, ok], i) => `<button class="idea${sel.has(i) ? ' on' : ''}${checked ? (ok ? ' right' : sel.has(i) ? ' wrong' : ' dim') : ''}" data-i="${i}">${t}</button>`).join('')}</div>
+      ${checked ? '<div class="truth">月經不是不能說、不能看，也不是需要隱藏的事情。</div>' : ''}
+      <div class="row2"><button class="btn" id="iReset">${checked ? '重新選擇' : '清除'}</button>${checked ? '<button class="next" data-t3="3">下一步 ▶</button>' : '<button class="next" id="iCheck">檢查答案</button>'}</div>`,
+    () => `<div class="decl"><p>我覺得月經是<span class="blank${w1 ? ' fill' : ''}">${w1 || '＿＿＿＿'}</span>，不需要<span class="blank${w2 ? ' fill' : ''}">${w2 || '＿＿＿＿'}</span>。</p></div>
+      <div class="wsel"><b>月經是…</b>${W1.map(w => `<button class="wc2${w1 === w ? ' on' : ''}" data-w1="${w}">${w}</button>`).join('')}</div>
+      <div class="wsel"><b>不需要…</b>${W2.map(w => `<button class="wc2${w2 === w ? ' on' : ''}" data-w2="${w}">${w}</button>`).join('')}</div>
+      <div class="row2"><span></span><button class="next" id="dMake" ${w1 && w2 ? '' : 'disabled'}>產生我的宣言卡 ▶</button></div>`,
+  ];
+  const draw = () => { $('#m3').innerHTML = views[tab](); $$('#tabs3 .tb').forEach((b, i) => b.classList.toggle('on', i === tab)); };
+  const setTab = t => { tab = t; draw();
+    say([[['cat', '你有沒有發現，生理用品廣告中常常用藍色液體來代替經血？', 'think', 'think'], ['cat', '為什麼是藍色呢？', 'think', 'confused'], ['cat', '哪些說法是對的？', 'point', 'happy'], ['cat', '寫下你的月經宣言！', 'cheer', 'happy']][t]]); };
+  $('#tabs3').onclick = e => { const b = e.target.closest('.tb'); if (b) setTab(+b.dataset.t); };
+  $('#m3').addEventListener('click', e => {
+    const t = e.target.closest('[data-t3]'); if (t) { setTab(+t.dataset.t3); return; }
+    const c = e.target.closest('.clue'); if (c) { found.add(c.dataset.c); draw(); if (found.size === 4) say([['cat', '四個線索都找到了！', 'cheer', 'laugh']]); return; }
+    const b = e.target.closest('.why'); if (b && tab === 1) { seenB.add(+b.dataset.b); draw(); return; }
+    const i = e.target.closest('.idea'); if (i && !checked) { const k = +i.dataset.i; sel.has(k) ? sel.delete(k) : sel.add(k); draw(); return; }
+    if (e.target.id === 'iCheck') { checked = true; draw(); const ok = IDEAS.every(([, r], k) => !!r === sel.has(k)); say([ok ? ['cat', '全部正確！', 'cheer', 'cheer'] : ['cat', '綠色的才是正確的說法喔。', 'talk', 'wink']]); return; }
+    if (e.target.id === 'iReset') { checked = false; sel.clear(); draw(); return; }
+    const a1 = e.target.closest('[data-w1]'); if (a1) { w1 = a1.dataset.w1; draw(); return; }
+    const a2 = e.target.closest('[data-w2]'); if (a2) { w2 = a2.dataset.w2; draw(); return; }
+    if (e.target.id === 'dMake') {
+      const o = document.createElement('div'); o.className = 'finish';
+      o.innerHTML = `<div class="dcard decard" role="dialog" aria-label="月經正名宣言卡"><span class="conf" aria-hidden="true">${'<i></i>'.repeat(14)}</span><p class="dt">月經正名宣言卡</p>
+        <p class="dq">我覺得月經是<b>${w1}</b>，<br>不需要<b>${w2}</b>。</p><p class="ds">★ 迷霧星・月經正名行動 ★</p>
+        <div class="row"><button class="btn" id="dEdit">再改一下</button><button class="next" id="dOk">完成任務 ▶</button></div></div>`;
+      document.body.appendChild(o);
+      $('#dEdit').onclick = () => o.remove();
+      $('#dOk').onclick = () => { o.remove(); complete(3); go(0); };
+      say([['cat', '好棒的宣言！', 'cheer', 'cheer']]);
+    }
+  });
+  draw();
+  say([['cat', '你有沒有發現，生理用品廣告中常常用藍色液體來代替經血？點點看畫面上的問號。', 'point', 'think']]);
+}});
+
+/* 任務四：世界月經探索站 */
+const WORLD = (pins) => `<svg viewBox="0 0 680 340" class="wmap" aria-label="世界地圖">
+  <image href="it/worldmap.webp" x="0" y="0" width="680" height="340" preserveAspectRatio="none"/>
+  ${pins.map(p => { const x = (p.px * 680 / 1774).toFixed(1), y = (p.py * 340 / 887).toFixed(1); return `<g class="pin${p.seen ? ' seen' : ''}${p.main ? ' main' : ' bonus'}" data-c="${p.k}" transform="translate(${x} ${y}) scale(1.25)" tabindex="0" role="button" aria-label="${p.n}"><circle r="20" class="pr"/><path d="M0 8c-10-12-14-18-14-24a14 14 0 0 1 28 0c0 6-4 12-14 24z" fill="${p.c}" stroke="${OL}" stroke-width="3" transform="translate(0 -6)"/><circle cy="-22" r="5" fill="#fff"/><text x="${p.lx || 0}" y="${p.ly || 22}" text-anchor="${p.lx ? 'start' : 'middle'}" class="pt">${p.n}</text></g>`; }).join('')}
+  </svg>`;
+const CASES = [
+  { k: 'nepal', n: '尼泊爾', px: 1212, py: 350, ly: -36, c: '#f58aa6', title: '月經期間被迫離家',
+    pts: ['部分地區曾有 Chhaupadi 習俗：女性在月經期間被要求離開家中。', '可能被安排住在簡陋的小屋或棚子。', '有些人甚至不能進入廚房、接觸家人或參與日常活動。', '可能面臨寒冷、野生動物、疾病與其他安全風險。'],
+    note: '這種習俗已被尼泊爾法律禁止，但部分地區仍有延續的情形。',
+    q: '如果月經來了，卻不能住在自己的家裡，可能會遇到什麼困難？', o: ['無法安全地休息。', '生活與衛生條件受到影響。', '可能無法正常參與家庭生活。', '以上皆可能。'] },
+  { k: 'india', n: '印度', px: 1226, py: 445, c: '#b9a0ea', title: '月經禁忌與上學困難',
+    pts: ['部分社群存在月經期間不能進入特定場所或參與某些活動的限制。', '有些女孩因缺乏生理用品、乾淨的廁所或衛生設施，而面臨上學困難。', '有些女孩也可能因為月經汙名或錯誤觀念受到限制。'],
+    note: '這只代表部分社群的情況，不是整個印度都一樣。',
+    q: '如果女孩因為月經而不能上學，可能會失去什麼？', o: ['學習機會。', '與同學相處的機會。', '參與學校活動的機會。', '以上皆可能。'] },
+];
+const BONUS = [
+  { k: 'na', n: '北美洲', px: 330, py: 280, c: '#7fcf9f', title: '北美原住民族｜月亮時間與成年儀式',
+    pts: ['在部分原住民族社群，例如 Anishinaabe 的文化傳統中，月經有時被稱為 Moontime（月亮時間）。月經與月亮週期、身體及自我照顧的文化觀念有所連結。',
+      '部分歐及布威族（Ojibwe）社群有「莓果禁食」（Berry Fast）：女孩初經後的一年不吃莓果，跟著女性長輩學習。這段時間被視為成長的機會，不是懲罰。',
+      '阿帕契族（Apache）的「日出儀式」和胡帕族（Hupa）的「花之舞」，都是社群一起唱歌跳舞，慶祝女孩邁向成年的儀式。'],
+    note: '這些是不同民族各自的傳統，不是所有北美原住民族都一樣。' },
+  { k: 'assam', n: '印度阿薩姆', px: 1302, py: 356, lx: 10, ly: 26, c: '#f6b45f', title: '印度阿薩姆邦｜女神的月經節',
+    pts: ['在阿薩姆邦的卡馬加神廟（Kamakhya Temple），信徒相信女神每年雨季會來月經。', '這段期間神廟會關閉幾天讓女神休息，重新開放時，數十萬信徒前來參加 Ambubachi Mela 節慶。', '在這裡，月經被視為孕育生命的神聖象徵。'],
+    note: '同一個國家裡，不同地方對月經的看法也可能很不一樣。' },
+  { k: 'japan', n: '日本', px: 1548, py: 282, lx: 16, ly: 2, c: '#f58aa6', title: '日本｜用紅豆飯慶祝',
+    pts: ['在日本的部分地方，女孩第一次來月經時，家人會煮紅豆飯（赤飯）一起吃，表示祝福。', '紅豆飯的紅色代表喜慶。'],
+    note: '不是每個日本家庭都這樣做，各家習慣不同。' },
+  { k: 'bolivia', n: '玻利維亞', px: 440, py: 605, c: '#9ecbf2', title: '玻利維亞｜對經血的誤解',
+    pts: ['聯合國兒童基金會（UNICEF）2013 年在玻利維亞農村學校的研究發現：有些女孩擔心，把用過的衛生棉丟進垃圾桶會讓人生病，甚至得癌症。', '所以許多女孩會把用過的衛生棉用塑膠袋包好，帶回家才處理。'],
+    note: '這是錯誤觀念！用過的衛生棉包好丟進垃圾桶，並不會讓人得癌症。' },
+];
+S.push({ s: '任務四', k: '世界月經探索站', render() {
+  return `<p class="eb">任務四</p><h2>世界月經探索站</h2><div id="m4"></div>
+  <div class="go hide" id="go4"><button class="next" data-go="0">完成任務，回到迷霧星 ▶</button></div>`;
+}, enter() {
+  const ALL = [...CASES.map(c => ({ ...c, main: 1 })), ...BONUS];
+  const seen = new Set(), ans = {}; let cur = null, bq = false;
+  const caseView = c => `<div class="story${c.main ? ' main' : ''}"><div class="sh"><span class="flag" style="background:${c.c}"></span><h3>${c.n}｜${c.title}</h3><span class="kind">${c.main ? '主要任務' : '加碼探索'}</span></div>
+      <ul>${c.pts.map(p => `<li>${p}</li>`).join('')}</ul><p class="snote">${c.note}</p>
+      ${c.q ? `<p class="sq">${c.q}</p><div class="sopts">${c.o.map((t, j) => `<button class="so${ans[c.k] !== undefined ? (j === 3 ? ' right' : j === ans[c.k] ? ' picked' : '') : ''}" data-o="${j}">${t}</button>`).join('')}</div>
+      ${ans[c.k] !== undefined ? `<p class="sfb">${ans[c.k] === 3 ? '沒錯！' : '你選的也有可能！'}這些困難<b>都可能發生</b>，所以答案是「以上皆可能」。</p>` : ''}` : ''}
+      ${c.k === 'na' ? `<p class="sq">原來不同文化可能用不同方式理解月經，你覺得認識這些文化有什麼意義？</p>${bq ? `<ul class="rlist"><li>不同文化對月經可能有不同的理解。</li><li>月經文化不只有禁忌，也可能包含尊重、照顧與文化傳承。</li><li>不同民族與社群的傳統並不相同。</li></ul>` : '<button class="btn on" id="bqGo">想一想，再點我看看</button>'}` : ''}</div>`;
+  const draw = () => {
+    const c = ALL.find(x => x.k === cur), both = CASES.every(x => ans[x.k] !== undefined);
+    $('#m4').innerHTML = `<div class="wx2"><div class="mapw">${WORLD(ALL.map(x => ({ ...x, seen: seen.has(x.k) })))}
+        <div class="legend"><span><i class="lm"></i>主要任務：尼泊爾、印度（必看）</span><span><i class="lb"></i>加碼探索：其他圖釘（有時間再看）</span></div></div>
+      <div>${c ? caseView(c) : '<div class="story empty"><b>點選地圖上的圖釘</b><p>先看尼泊爾和印度的故事，有時間再看看其他地方。</p></div>'}</div></div>
+      ${both ? `<div class="truth">月經不應該成為一個人失去受教育機會的原因。</div><p class="cnt small">這些案例只代表部分地區或社群的現象，不代表整個國家的人都這樣。</p>` : ''}`;
+  };
+  $('#m4').addEventListener('click', e => {
+    if (e.target.id === 'bqGo') { bq = true; draw(); return; }
+    const p = e.target.closest('.pin'); if (p) { cur = p.dataset.c; seen.add(cur); draw(); return; }
+    const o = e.target.closest('.so'); if (o && cur && CASES.some(x => x.k === cur) && ans[cur] === undefined) { ans[cur] = +o.dataset.o; draw();
+      if (CASES.every(x => ans[x.k] !== undefined)) { say([['cat', '月經不應該讓人失去上學的機會。有時間的話，點點看其他圖釘！', 'read', 'serious']]); complete(4, '#go4'); } }
+  });
+  $('#m4').addEventListener('keydown', e => { const p = e.target.closest('.pin'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+  draw();
+  say([['cat', '世界各地的人，怎麼看待月經呢？', 'point', 'think']]);
+}});
+
+/* 迷霧消散＋檢核 */
+const QZ = [
+  ['使用「大姨媽」或「那個來了」等代稱一定是錯的嗎？', ['一定是錯的', '不一定，重點是使用的原因與背後的觀念'], 1, '代稱本身不一定有問題，重點是背後的想法。'],
+  ['月經血是身體排出的髒血嗎？', ['是', '不是'], 1, '經血是子宮內膜剝落後和血液一起排出，不是髒血。'],
+  ['有些地方的月經禁忌，可能造成女性生活或受教上的限制嗎？', ['是', '不是'], 0, '所以我們更需要撥開迷霧、認識真相。'],
+];
+S.push({ s: '檢核', k: '迷霧消散', render() {
+  return `<div class="clear" id="clearAnim"><div class="cfog"><i></i><i></i><i></i><i></i></div><div class="cplanet"></div>${'<b class="cstar"></b>'.repeat(9)}<p>迷霧消散了！</p></div>
+  <p class="eb">完成檢核</p><h2>迷霧星快速檢核</h2>
+  <div class="tf" id="qz">${QZ.map(([q, a], i) => `<div class="tfc" data-i="${i}"><p>${i + 1}. ${q}</p><div class="tfb ans">${a.map((t, j) => `<button data-a="${j}">${t}</button>`).join('')}</div><p class="fb hide"></p></div>`).join('')}</div>`;
+}, enter() {
+  say([['cat', '迷霧散開了！最後三題，答對就能拿到徽章！', 'cheer', 'surprised']]);
+  const got = new Set();
+  $('#qz').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const c = b.closest('.tfc'), i = +c.dataset.i; if (got.has(i)) return;
+    const [, a, r, why] = QZ[i], ok = +b.dataset.a === r, fb = c.querySelector('.fb');
+    fb.classList.remove('hide'); c.classList.remove('ok', 'ng'); c.classList.add(ok ? 'ok' : 'ng');
+    if (ok) { got.add(i); [...c.querySelectorAll('button')].forEach(x => x.disabled = true); b.classList.add('pick'); fb.innerHTML = `<b>答對了！</b>${why}`; }
+    else fb.innerHTML = `<b>再想想！</b>換另一個答案試試看。`;
+    if (got.size === 3) { complete(5); setTimeout(finish, 700); }
+  });
+}});
+const BADGE = `<svg viewBox="0 0 200 200"><defs><radialGradient id="bg1" cx="35%" cy="30%"><stop offset="0" stop-color="#f8f3ff"/><stop offset=".5" stop-color="#cbb6f2"/><stop offset="1" stop-color="#8f6fd6"/></radialGradient></defs>
+ <path d="M100 6l20 22 29-6 6 29 27 13-12 27 12 27-27 13-6 29-29-6-20 22-20-22-29 6-6-29-27-13 12-27-12-27 27-13 6-29 29 6z" fill="#ffd56b"/>
+ <circle cx="100" cy="100" r="62" fill="url(#bg1)" stroke="#fff" stroke-width="6"/>
+ <circle cx="92" cy="92" r="24" fill="none" stroke="#fff" stroke-width="9"/><path d="M110 110l20 20" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+ <path d="M140 64l4 8 8 2-6 6 2 8-8-4-8 4 2-8-6-6 8-2z" fill="#fff"/></svg>`;
+function finish() {
+  const o = document.createElement('div'); o.className = 'finish';
+  o.innerHTML = `<div class="dcard" role="dialog" aria-label="完成徽章">${BADGE}<h3>迷霧星真相探索家</h3><p>恭喜完成迷霧星的所有任務！</p>
+   <div class="row"><button class="btn" id="again">回到迷霧星</button><a class="next" data-home href="${HOME}" style="display:inline-flex;align-items:center">回到星球地圖 ▶</a></div></div>`;
+  document.body.appendChild(o);
+  $('#again').onclick = () => { o.remove(); go(0); };
+  say([['cat', '恭喜你撥開迷霧！月經不需要被隱藏，每個人都值得被理解與尊重！', 'cheer', 'cheer']]);
+}
+
+/* ===== 導覽 ===== */
+function complete(i, sel) { state.done.add(i); renderSteps(); const g = $(sel); if (g) g.classList.remove('hide'); }
+function renderSteps() {
+  $('#steps').innerHTML = S.map((st, i) => `<button class="st${state.done.has(i) ? ' done' : ''}" data-i="${i}" ${i === state.cur ? 'aria-current="step"' : ''} title="${st.k}"><i>${state.done.has(i) ? '✓' : i === 0 ? '⌂' : i < 5 ? i : '★'}</i><em>${st.s}</em></button>`).join('');
+  $('#prev').disabled = state.cur === 0; $('#nextSt').disabled = state.cur === S.length - 1;
+}
+
+function go(i) {
+  if (i < 0 || i >= S.length) return;
+  const old = S[state.cur]; old && old.leave && old.leave();
+  state.cur = i; clearInterval(D.timer); clearInterval(D.mouth);
+  $('#stage').innerHTML = `<section class="scene">${S[i].render()}</section>`; $('#stage').scrollTop = 0;
+  setTimeout(() => $('#planet').classList.add('lit'), 150);
+  renderSteps(); S[i].enter();
+}
+/* 讓每一站剛好塞進一個畫面，不需要捲動 */
+const fitMQ = matchMedia('(min-width: 861px)');
+let fitRaf = 0;
+function fit() {
+  const st = $('#stage'), sc = st.querySelector('.scene'); if (!sc) return;
+  document.body.classList.toggle('fitmode', fitMQ.matches);
+  sc.style.transform = ''; sc.style.width = ''; sc.style.maxWidth = ''; sc.style.marginLeft = ''; sc.style.marginTop = '';
+  if (!fitMQ.matches) return;
+  const cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const wOf = k => k >= 1 ? Math.min(960, W / k) : Math.min(1100 / k, W / k);
+  const fits = k => { sc.style.width = wOf(k) + 'px'; sc.style.maxWidth = 'none'; return sc.scrollHeight * k <= H * .985; };
+  const MAXK = Math.max(1, Math.min(1.5, W / 960, H / 600));
+  let lo = .4, hi = MAXK;
+  if (fits(MAXK)) lo = MAXK; else for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; fits(m) ? lo = m : hi = m; }
+  let k = lo;
+  const w = wOf(k); sc.style.width = w + 'px';
+  sc.style.marginLeft = Math.max(0, (W - w * k) / 2) + 'px';
+  sc.style.transform = k !== 1 ? `scale(${k.toFixed(4)})` : '';
+  sc.style.marginTop = Math.max(0, (H - sc.scrollHeight * k) * .4) + 'px';
+  st.scrollTop = 0; state.k = k;
+}
+const refit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fit); };
+new ResizeObserver(refit).observe($('#stage'));
+new MutationObserver(ms => { if (ms.some(m => m.type === 'childList' || !(m.target.closest && m.target.closest('.dg')))) refit(); }).observe($('#stage'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+fitMQ.addEventListener && fitMQ.addEventListener('change', refit);
+document.fonts && document.fonts.ready.then(refit);
+$('#steps').onclick = e => { const b = e.target.closest('.st'); if (b) go(+b.dataset.i); };
+const inFrame = window.parent !== window;
+if (inFrame) try { parent.postMessage({ t: 'menu-ready', planet: 'myth' }, '*'); } catch (e) {}
+document.addEventListener('click', e => { const a = e.target.closest('a[data-home]'); if (a && inFrame) { e.preventDefault(); parent.postMessage({ t: 'menu-close', planet: 'myth', done: state.done.has(5) }, '*'); } }, true);
+$('#prev').onclick = () => go(state.cur - 1); $('#nextSt').onclick = () => go(state.cur + 1);
+$('#stage').addEventListener('click', e => { if (e.target.closest('[data-next]')) go(state.cur + 1); const g = e.target.closest('[data-go]'); if (g) go(+g.dataset.go); });
+const INTERACTIVE = 'button,a,input,textarea,form,summary,details,.finish,.steps,.top,.hub,.tabs,.wall,.wf,.bubs,.whys,.think,.opts,.tm,.adw,.ideas,.wsel,.mapw,.story,.tf';
+document.addEventListener('click', e => { if (e.target.closest(INTERACTIVE) || state.dragging) return; if (getSelection && String(getSelection()).length) return; advance(); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight' && e.altKey === false && !e.target.closest('.dg')) { if (e.shiftKey || !D.q.length) go(state.cur + 1); else advance(); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { go(state.cur - 1); e.preventDefault(); }
+  if (e.key === ' ' && !e.target.closest('button,.dg')) { advance(); e.preventDefault(); }
+});
+const fsBtn = $('#fs'), fsEl = document.documentElement;
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+fsBtn.onclick = async () => {
+  try { if (fsOn()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else await (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); }
+  catch (e) { fsBtn.title = '這個瀏覽器不允許全螢幕，可以按 F11'; fsBtn.classList.add('shake'); setTimeout(() => fsBtn.classList.remove('shake'), 450); }
+};
+const fsSync = () => { fsBtn.textContent = fsOn() ? '✕' : '⛶'; fsBtn.setAttribute('aria-label', fsOn() ? '離開全螢幕' : '全螢幕'); };
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+if (!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen)) fsBtn.hidden = true;
+go(0);
+window.__bs = { go, advance, state, D };
+}
+</script>
+</body>
+</html>
