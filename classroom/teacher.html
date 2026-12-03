@@ -47,6 +47,34 @@
 .tbar .sp{margin-left:auto}
 .teach iframe{flex:1;width:100%;border:0;background:#FFF8FB}
 .tstart{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;border-radius:18px;background:#f4fbf7;border:2px solid #9edcbc}
+.qbtn{position:relative}.qbtn .n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--pink);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.teach .body{flex:1;display:flex;min-height:0}
+.qp{width:min(440px,42vw);border-left:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;min-height:0}
+.qp.hide{display:none}
+.qtabs{display:flex;gap:6px;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+.qtabs button{flex:1;min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:900}.qtabs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.qbody{flex:1;overflow:auto;padding:12px}
+.qlist{display:grid;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.qi p{margin:0;font-weight:700;font-size:15px;line-height:1.45}.qi small{color:var(--soft);font-size:13px}
+.qi.done{opacity:.6}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.qhead h3{font-size:16px}
+.live{border:2px solid #f6b5c8;border-radius:18px;padding:12px;margin-bottom:14px;background:#fffafc}
+.live .lq{font-weight:900;font-size:17px;line-height:1.45;margin:4px 0 8px}
+.bar{position:relative;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;margin:5px 0;overflow:hidden;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--lavL);z-index:0;transition:width .4s}.bar span{position:relative;z-index:1}.bar .c{margin-left:auto;font-weight:900}
+.bar.ok{border-color:var(--ok)}.bar.ok i{background:#d8f3e6}
+.cnt2{display:flex;gap:8px;margin:6px 0}.cnt2 b{font-size:22px;color:var(--lav)}
+.who{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.who span{padding:2px 10px;border-radius:999px;background:#fff0f2;color:var(--no);font-size:13px;font-weight:700}
+.tm{font:900 22px ui-monospace,monospace;color:var(--pinkD)}
+.gst{display:grid;gap:4px;margin-top:8px}.gst div{display:flex;justify-content:space-between;font-size:14px;font-weight:700;border-radius:10px;padding:4px 10px;background:#faf7ff}
+.expl{background:#effaf4;border-radius:12px;padding:8px 10px;font-size:14px;margin-top:6px}
+.lb{display:grid;gap:6px}.lbr{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:6px 10px}
+.lbr .rk{font-weight:900;color:var(--lav);text-align:center}.lbr .nm{font-weight:900}.lbr .sc{font:900 20px ui-monospace,monospace;color:var(--pinkD)}
+.lbr .adj{display:flex;gap:4px}.lbr .adj button{min-width:36px;min-height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:900}
+.lbr.g1{background:#fff8e6;border-color:#f2c76b}
+.set{display:grid;grid-template-columns:auto 80px;gap:6px 10px;align-items:center;font-weight:700;font-size:15px;margin:8px 0}.set input[type=number]{min-height:38px;border-radius:10px;border:1.5px solid var(--line);padding:2px 8px;width:80px;font-weight:900}
+.tsel{min-height:36px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;background:#fff;padding:0 6px}
 .tstart p{margin:0;flex:1;min-width:200px;color:var(--soft);font-weight:700}
 @media(max-width:900px){.dash,.room{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -127,15 +155,18 @@
     <div class="tnav"><button class="btn sm" id="tPrev">◀ 上一站</button><select id="tSt" aria-label="站點"></select><button class="btn sm" id="tNext">下一站 ▶</button></div>
     <div class="tnav" id="tPgNav"><button class="btn sm" id="tPgPrev">‹ 上一頁</button><span id="tPg"></span><button class="btn sm" id="tPgNext">下一頁 ›</button></div>
     <label class="free"><input type="checkbox" id="tFree"> 開放自由探索</label>
-    <span class="sp"></span><span class="chip" id="tOn">0 人在線</span>
+    <span class="sp"></span><button class="btn sm qbtn" id="tQ">📝 發題<span class="n hide" id="tQn"></span></button><span class="chip" id="tOn">0 人在線</span>
     <button class="btn sm danger" id="tStop">暫停上課</button>
   </div>
-  <iframe id="tFrame" title="教材畫面" allow="fullscreen"></iframe>
+  <div class="body"><iframe id="tFrame" title="教材畫面" allow="fullscreen"></iframe>
+    <aside class="qp hide" id="qp"><div class="qtabs"><button class="on" data-qt="q">題目與作答</button><button data-qt="b">排行榜</button><button data-qt="x" title="關閉">✕</button></div>
+      <div class="qbody" id="qBody"></div></aside></div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="config.js"></script>
+<script src="questions.js"></script>
 <script src="mu.js"></script>
 <script>
 (async () => {
@@ -276,12 +307,15 @@ function subscribe() {
   chan = sb.channel('room-' + id, { config: { presence: { key: 'teacher' } } })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'participants', filter: 'classroom_id=eq.' + id }, refresh)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'groups', filter: 'classroom_id=eq.' + id }, refresh)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'activities', filter: 'classroom_id=eq.' + id }, refreshQ)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'responses', filter: 'classroom_id=eq.' + id }, refreshQ)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'score_events', filter: 'classroom_id=eq.' + id }, () => { if (qTab === 'b' && !$('#qp').classList.contains('hide')) loadBoard(); })
     .on('presence', { event: 'sync' }, () => {
       const st = chan.presenceState(); online = new Set();
       Object.values(st).flat().forEach(m => m && m.pid && online.add(m.pid)); drawPeople(); })
     .subscribe(s => { if (s === 'SUBSCRIBED') chan.track({ role: 'teacher' }); });
 }
-async function leaveRoom() { clearInterval(poll); $('#tFrame').src = 'about:blank'; cs = null; if (chan) { try { await sb.removeChannel(chan); } catch (e) {} chan = null; } room = null; online = new Set(); }
+async function leaveRoom() { clearInterval(poll); $('#tFrame').src = 'about:blank'; cs = null; act = null; resp = []; lb = null; $('#qp').classList.add('hide'); if (chan) { try { await sb.removeChannel(chan); } catch (e) {} chan = null; } room = null; online = new Set(); }
 
 /* ---------- 上課畫面：老師換到哪，學生跟到哪 ---------- */
 const PLANETS = [['home', '🌌 宇宙'], ['body', '身體星'], ['supply', '補給星'], ['relief', '舒緩星'], ['myth', '迷霧星'], ['equity', '平權星'], ['action', '行動星']];
@@ -309,6 +343,7 @@ function drawTeach() {
   const nt = tmeta.tabs.length; $('#tPgNav').classList.toggle('hide', !nt || cs.planet === 'home');
   $('#tPg').textContent = nt ? `第 ${cs.page + 1}／${nt} 頁` : ''; $('#tPgPrev').disabled = cs.page <= 0; $('#tPgNext').disabled = cs.page >= nt - 1;
   $('#tFree').checked = !!cs.free_explore;
+  drawTeachBadge(); drawQ();
 }
 $('#bTeach').onclick = async () => {
   await loadState(); show('vTeach');
@@ -333,6 +368,107 @@ addEventListener('message', e => {
   if (d.t === 'pos') { tmeta.stations = d.stations || tmeta.stations; tmeta.tabs = d.tabs || [];
     if (d.station !== cs.station || d.tab !== cs.page) writeState({ station: d.station, page: d.tab }); drawTeach(); }
 });
+
+/* ---------- 發題、作答統計、排行榜 ---------- */
+const BANK = window.MU_BANK || [];
+let qTab = 'q', act = null, resp = [], keys = {}, allQ = false, tmr = 0, qRefT = 0, lb = null, usedQ = new Set(), qDur = '';
+const qOf = k => BANK.find(q => q.key === k);
+const stationQs = () => BANK.filter(q => q.planet === cs.planet && (allQ || q.station === cs.station));
+const activeP = () => parts.filter(p => !p.removed);
+async function loadKeys() { if (Object.keys(keys).length) return; const { data } = await sb.from('answer_keys').select('*'); (data || []).forEach(k => keys[k.qkey] = k); }
+async function loadAct() {
+  const { data } = await sb.from('activities').select('*').eq('classroom_id', room.id).order('opened_at', { ascending: false }).limit(30);
+  const list = data || []; usedQ = new Set(list.map(a => a.qkey));
+  act = list.find(a => a.status !== 'hidden') || null;
+  if (act) { const r = await sb.from('responses').select('*').eq('activity_id', act.id); resp = r.data || []; } else resp = [];
+}
+const refreshQ = () => { clearTimeout(qRefT); qRefT = setTimeout(async () => { if (!room) return; await loadAct(); drawQ(); drawTeachBadge(); }, 250); };
+function drawTeachBadge() { if (!cs) return; const n = BANK.filter(q => q.planet === cs.planet && q.station === cs.station).length; $('#tQn').textContent = n; $('#tQn').classList.toggle('hide', !n); }
+function liveCard() {
+  if (!act) return '';
+  const q = qOf(act.qkey) || { q: act.qkey, o: Array.from({ length: act.n_options }, (_, i) => '選項 ' + (i + 1)) };
+  const k = keys[act.qkey], ok = k ? k.correct : [];
+  const shared = room.answer_mode === 'shared' && room.group_mode === 'group';
+  const ap = activeP(), byP = new Set(resp.map(r => r.participant_id)), byG = new Set(resp.map(r => r.group_id).filter(Boolean));
+  const need = shared ? groups.filter(g => ap.some(p => p.group_id === g.id)).length : ap.length;
+  const done = shared ? byG.size : resp.length;
+  const missing = shared ? groups.filter(g => ap.some(p => p.group_id === g.id) && !byG.has(g.id)).map(g => g.icon + ' ' + g.name) : ap.filter(p => !byP.has(p.id)).map(p => p.nickname);
+  const cnt = q.o.map((_, i) => resp.filter(r => (r.answer || []).includes(i)).length), tot = Math.max(1, resp.length);
+  const left = act.duration_sec ? Math.max(0, Math.ceil((new Date(act.opened_at).getTime() + act.duration_sec * 1000 - Date.now()) / 1000)) : null;
+  const st = { open: '作答中', closed: '已截止（尚未公布）', revealed: '已公布答案' }[act.status];
+  let gs = '';
+  if (room.group_mode === 'group' && act.status !== 'open') gs = '<div class="gst">' + groups.map(g => { const rs = resp.filter(r => r.group_id === g.id); return `<div><span>${esc(g.icon)} ${esc(g.name)}</span><span>作答 ${rs.length}・答對 ${rs.filter(r => r.is_correct).length}</span></div>`; }).join('') + '</div>';
+  return `<div class="live"><div class="row"><span class="chip">${st}</span>${left !== null && act.status === 'open' ? `<span class="tm" id="qTm">${left}</span><small>秒</small>` : ''}</div>
+    <p class="lq">${esc(q.q)}${act.multi ? '<small>（複選）</small>' : ''}</p>
+    ${q.o.map((t, i) => `<div class="bar${ok.includes(i) ? ' ok' : ''}"><i style="width:${Math.round(cnt[i] / tot * 100)}%"></i><span>${ok.includes(i) ? '✓ ' : ''}${esc(t)}</span><span class="c">${cnt[i]} 人・${Math.round(cnt[i] / tot * 100)}%</span></div>`).join('')}
+    <div class="cnt2"><span>已作答 <b>${done}</b> / ${need}</span></div>
+    ${missing.length && act.status === 'open' ? `<small>還沒作答：</small><div class="who">${missing.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+    ${gs}${act.status === 'revealed' && k ? `<div class="expl"><b>解析：</b>${esc(k.explain)}</div>` : ''}
+    <div class="row" style="margin-top:10px">${act.status === 'open' ? '<button class="next" data-qa="close">截止作答</button>'
+      : act.status === 'closed' ? '<button class="next lav" data-qa="reveal">公布答案</button><small style="color:var(--soft)">可以先讓大家討論，再公布</small>'
+      : '<button class="next" data-qa="next">下一題 ▶</button>'}<button class="btn sm" data-qa="hide">收起作答卡</button></div></div>`;
+}
+function drawQ() {
+  if (!$('#qp') || $('#qp').classList.contains('hide') || !cs) return;
+  $$('#qp .qtabs button').forEach(b => b.classList.toggle('on', b.dataset.qt === qTab));
+  if (qTab === 'b') return drawBoard();
+  const list = stationQs(), pn = (PLANETS.find(p => p[0] === cs.planet) || [, ''])[1];
+  $('#qBody').innerHTML = liveCard() + `<div class="qhead"><h3>${allQ ? esc(pn) + '的全部題目' : '這一站的題目'}</h3><label style="font-size:14px;font-weight:700"><input type="checkbox" id="qAll" ${allQ ? 'checked' : ''}> 顯示整顆星球</label>
+    <select class="tsel" id="qDur" aria-label="作答時間"><option value="">不限時</option>${[20, 30, 45, 60, 90].map(v => `<option value="${v}" ${qDur == v ? 'selected' : ''}>限時 ${v} 秒</option>`).join('')}</select></div>
+    <div class="qlist">${list.length ? list.map(q => `<div class="qi${usedQ.has(q.key) ? ' done' : ''}"><div><p>${esc(q.q)}</p><small>${q.multi ? '複選・' : ''}${q.o.length} 個選項${usedQ.has(q.key) ? '・已發過' : ''}</small></div><button class="btn sm" data-open-q="${esc(q.key)}">發題</button></div>`).join('')
+      : `<div class="empty">${cs.planet === 'home' ? '先選一顆星球' : '這一站沒有可以發的題目。<br>勾選「顯示整顆星球」可以看其他題目。'}</div>`}</div>`;
+}
+async function openQ(key) {
+  const q = qOf(key); if (!q) return;
+  const { error } = await sb.rpc('open_activity', { p_room: room.id, p_qkey: key, p_n: q.o.length, p_multi: !!q.multi, p_duration: qDur ? +qDur : null });
+  if (error) return toast(msg(error)); toast('已發題！學生平板會出現作答卡'); refreshQ();
+}
+async function qAction(a) {
+  if (!act) return; let r;
+  if (a === 'close') r = await sb.rpc('close_activity', { p_act: act.id });
+  if (a === 'reveal') r = await sb.rpc('reveal_activity', { p_act: act.id });
+  if (a === 'hide') r = await sb.rpc('hide_activity', { p_act: act.id });
+  if (a === 'next') { const list = stationQs(), i = list.findIndex(q => q.key === act.qkey), nx = list.slice(i + 1).find(q => !usedQ.has(q.key)) || list.find(q => !usedQ.has(q.key));
+    if (nx) return openQ(nx.key); r = await sb.rpc('hide_activity', { p_act: act.id }); toast('這一站的題目都發完了'); }
+  if (r && r.error) toast(msg(r.error)); refreshQ(); if (a !== 'hide') loadBoard();
+}
+/* 排行榜與計分設定 */
+async function loadBoard() { const { data, error } = await sb.rpc('leaderboard', { p_room: room.id }); if (!error) lb = data; if (qTab === 'b') drawBoard(); }
+function drawBoard() {
+  const s = room.settings || {}, g = room.group_mode === 'group';
+  const rows = (arr, kind) => arr.slice().sort((a, b) => b.score - a.score).map((x, i) => `<div class="lbr${i === 0 && x.score > 0 ? ' g1' : ''}"><span class="rk">${i + 1}</span><span class="nm">${kind === 'g' ? esc(x.icon) + ' ' + esc(x.name) : esc(x.nickname)}</span><span class="sc">${x.score}</span><span class="adj"><button data-adj="${kind}:${esc(x.id)}:-1">−1</button><button data-adj="${kind}:${esc(x.id)}:1">+1</button><button data-adj="${kind}:${esc(x.id)}:5">+5</button></span></div>`).join('') || '<div class="empty">還沒有資料</div>';
+  $('#qBody').innerHTML = (g ? `<h3>小組排行榜</h3><div class="lb">${rows((lb && lb.groups) || [], 'g')}</div>` : '') +
+    `<h3 style="margin-top:12px">${room.answer_mode === 'shared' ? '平板' : '個人'}排行榜</h3><div class="lb">${rows((lb && lb.people) || [], 'p')}</div>
+    <h3 style="margin-top:16px">計分設定</h3><div class="set">
+      <span>答對加分</span><input type="number" data-set="points_correct" value="${s.points_correct ?? 10}" min="0" max="100">
+      <span>搶答獎勵（前一半答對）</span><input type="number" data-set="points_fast" value="${s.points_fast ?? 2}" min="0" max="100">
+      ${g ? `<span>每位答對替小組加分</span><input type="number" data-set="group_points" value="${s.group_points ?? 10}" min="0" max="100">` : ''}
+      <span>學生可以看排行榜</span><input type="checkbox" data-set="show_board" ${s.show_board === false ? '' : 'checked'} style="width:22px;height:22px"></div>
+    <button class="btn sm danger" id="bReset">重設本次分數</button>`;
+}
+$('#tQ').onclick = async () => { $('#qp').classList.toggle('hide'); if (!$('#qp').classList.contains('hide')) { await loadKeys(); await loadAct(); await loadBoard(); drawQ(); } };
+$('#qp').addEventListener('click', async e => {
+  const t = e.target.closest('[data-qt]'); if (t) { if (t.dataset.qt === 'x') { $('#qp').classList.add('hide'); return; } qTab = t.dataset.qt; if (qTab === 'b') await loadBoard(); drawQ(); return; }
+  const o = e.target.closest('[data-open-q]'); if (o) { if (act && act.status === 'open' && !confirm('目前還有一題在作答中，要直接截止並發下一題嗎？')) return; return openQ(o.dataset.openQ); }
+  const a = e.target.closest('[data-qa]'); if (a) return qAction(a.dataset.qa);
+  const j = e.target.closest('[data-adj]'); if (j) { const [kind, id, d] = j.dataset.adj.split(':');
+    const { error } = await sb.rpc('adjust_score', { p_room: room.id, p_participant: kind === 'p' ? id : null, p_group: kind === 'g' ? id : null, p_delta: +d }); if (error) toast(msg(error)); return loadBoard(); }
+  if (e.target.id === 'bReset') { if (!confirm('確定要把這間教室的分數全部歸零嗎？')) return; const { error } = await sb.rpc('reset_scores', { p_room: room.id }); if (error) toast(msg(error)); else toast('分數已重設'); return loadBoard(); }
+});
+$('#qp').addEventListener('change', async e => {
+  if (e.target.id === 'qAll') { allQ = e.target.checked; return drawQ(); }
+  if (e.target.id === 'qDur') { qDur = e.target.value; return; }
+  const k = e.target.dataset.set; if (!k) return;
+  const settings = Object.assign({}, room.settings || {}, { [k]: e.target.type === 'checkbox' ? e.target.checked : Math.max(0, Math.min(100, +e.target.value || 0)) });
+  const { data, error } = await sb.from('classrooms').update({ settings }).eq('id', room.id).select().single(); if (error) return toast(msg(error)); room = data; toast('計分設定已儲存');
+});
+/* 倒數：時間到自動截止 */
+setInterval(() => {
+  if (!act || act.status !== 'open' || !act.duration_sec) return;
+  const left = Math.ceil((new Date(act.opened_at).getTime() + act.duration_sec * 1000 - Date.now()) / 1000);
+  const el = $('#qTm'); if (el) el.textContent = Math.max(0, left);
+  if (left <= 0 && !act._closing) { act._closing = true; qAction('close'); }
+}, 500);
 
 await boot();
 const rid = new URLSearchParams(location.search).get('room'); if (rid && me) openRoom(rid);

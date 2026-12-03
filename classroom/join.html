@@ -27,6 +27,22 @@
 .status.off{background:#fff0f2;color:var(--no)}.status.off i{background:var(--no);animation:none}
 .cls{font-size:clamp(24px,4vw,32px);font-weight:900}
 .small{font-size:15px;color:var(--soft)}
+.qcard{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:14px;background:rgba(62,47,85,.35);backdrop-filter:blur(3px)}
+.qbox{width:min(720px,100%);max-height:100%;overflow:auto;background:#FFF8FB;border-radius:28px;padding:clamp(16px,3vw,28px);box-shadow:0 30px 60px -20px rgba(62,47,85,.6);animation:qin .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes qin{from{transform:scale(.9);opacity:0}}
+.qtop{display:flex;gap:8px;align-items:center}.qtm{margin-left:auto;font:900 24px ui-monospace,monospace;color:var(--pinkD)}
+.qq{font-size:clamp(22px,3.4vw,30px);font-weight:900;line-height:1.4;margin:12px 0 14px}
+.qos{display:grid;gap:10px}
+.qo{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;text-align:left;min-height:68px;padding:10px 14px;border-radius:20px;border:2.5px solid var(--line);background:#fff;font-size:clamp(18px,2.4vw,22px);font-weight:700;line-height:1.4}
+.qo .k{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--pinkL);color:var(--pinkD);font-size:24px;font-weight:900}
+.qo.sel{border-color:var(--lav);background:var(--lavL)}.qo.sel .k{background:var(--lav);color:#fff}
+.qo.right{border-color:var(--ok);background:#effaf4}.qo.right .k{background:var(--ok);color:#fff}
+.qo.wrong{border-color:var(--no);background:#fff0f2}.qo.dim{opacity:.55}
+.qbox .next{width:100%;margin-top:14px}
+.qmsg{margin-top:14px;padding:12px 16px;border-radius:18px;background:var(--lavL);color:var(--lav);font-weight:900;font-size:20px;text-align:center}
+.qmsg.ok{background:#e6f7ee;color:var(--ok)}.qmsg.ng{background:#fff6e8;color:#b7791f}
+.qexp{margin-top:10px;padding:10px 14px;border-radius:16px;background:#fff;border:1.5px solid var(--line);font-size:18px}
+.qsc{margin-top:10px;text-align:center;font-weight:700;color:var(--soft)}.qsc b{font-size:24px;color:var(--pinkD)}
 .cls-view{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg)}
 .cbar{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#fff;border-bottom:1.5px solid var(--line);font-weight:900;font-size:15px;flex-wrap:wrap}
 .cbar .who{display:flex;align-items:center;gap:6px}.cbar .sp{margin-left:auto}
@@ -82,8 +98,11 @@
   <div class="picker hide" id="cPick"><div><h2 style="text-align:center;margin-bottom:12px">自由探索：選一顆星球</h2><div class="pg" id="cPickG"></div></div></div>
 </section>
 
+<section id="qCard" class="qcard hide" aria-live="polite"><div class="qbox" id="qInner"></div></section>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="questions.js"></script>
 <script src="mu.js"></script>
 <script>
 (async () => {
@@ -171,6 +190,7 @@ function subscribe() {
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'classrooms', filter: 'id=eq.' + cid }, p => {
       if (p.new && p.new.status === 'ended') ended('課程已結束', '謝謝你的參與！'); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'class_state', filter: 'classroom_id=eq.' + cid }, p => { if (p.new) applyState(p.new); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'activities', filter: 'classroom_id=eq.' + cid }, p => { if (p.new && p.new.id && (!qa || p.new.id === qa.id || new Date(p.new.opened_at) >= new Date(qa.opened_at))) applyAct(p.new); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'participants', filter: 'id=eq.' + me.participant_id }, p => {
       if (p.new && p.new.removed) ended('你已被移出教室', '如果是不小心的，請舉手告訴老師。'); else drawGroup(); })
     .subscribe(s => {
@@ -179,7 +199,7 @@ function subscribe() {
     });
 }
 const unsub = () => { if (chan) { try { sb.removeChannel(chan); } catch (e) {} chan = null; } };
-function ended(t, p) { clearInterval(spoll); hideClass(); unsub(); save(null); $('#endT').textContent = t; $('#endP').textContent = p; show('vEnd'); }
+function ended(t, p) { clearInterval(spoll); hideClass(); $('#qCard').classList.add('hide'); qa = null; unsub(); save(null); $('#endT').textContent = t; $('#endP').textContent = p; show('vEnd'); }
 $('#bLeave').onclick = () => { if (!confirm('確定要離開這個教室嗎？')) return; clearInterval(spoll); unsub(); save(null); me = null; grp = null; setCode(''); show('vCode'); };
 $('#bAgain').onclick = () => { me = null; grp = null; setCode(''); show('vCode'); };
 
@@ -187,7 +207,7 @@ $('#bAgain').onclick = () => { me = null; grp = null; setCode(''); show('vCode')
 const PLANETS = [['body', '身體星'], ['supply', '補給星'], ['relief', '舒緩星'], ['myth', '迷霧星'], ['equity', '平權星'], ['action', '行動星']];
 let spoll = 0, cs = null, framePlanet = null;
 async function fetchState() {
-  if (!me) return;
+  if (!me) return; fetchAct();
   const { data } = await sb.from('class_state').select('*').eq('classroom_id', me.classroom_id).maybeSingle();
   if (data) applyState(data);
 }
@@ -215,6 +235,63 @@ addEventListener('message', e => {
   if (d.t === 'menu-close' && cs && cs.free_explore) { $('#cPickG').innerHTML = PLANETS.map(([k, n]) => `<button data-pl="${k}">${n}</button>`).join(''); $('#cPick').classList.remove('hide'); }
 });
 $('#cPickG').onclick = e => { const b = e.target.closest('[data-pl]'); if (b) loadPlanet(b.dataset.pl); };
+
+/* ---------- 作答卡 ---------- */
+const BANK = window.MU_BANK || [];
+let qa = null, qsel = new Set(), qres = null, qTimer = 0, qBusy = false;
+async function fetchAct() {
+  if (!me) return;
+  const { data } = await sb.from('activities').select('*').eq('classroom_id', me.classroom_id).order('opened_at', { ascending: false }).limit(1);
+  applyAct((data || [])[0] || null);
+}
+async function applyAct(a) {
+  if (a && a.classroom_id !== me.classroom_id) return;
+  const changed = !qa || !a || qa.id !== a.id;
+  if (changed) { qsel = new Set(); qres = null; }
+  const prevStatus = qa && qa.status; qa = a;
+  if (!a || a.status === 'hidden') { $('#qCard').classList.add('hide'); return; }
+  if (changed || prevStatus !== a.status || !qres) { const { data } = await sb.rpc('my_result', { p_act: a.id }); qres = data; }
+  drawCard(); if (changed && a.status === 'open') { try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
+}
+function drawCard() {
+  const a = qa, q = BANK.find(x => x.key === a.qkey); if (!q) { $('#qCard').classList.add('hide'); return; }
+  $('#qCard').classList.remove('hide');
+  const answered = qres && qres.answered, mine = new Set((qres && qres.answer) || []), corr = new Set(a.correct || []);
+  const open = a.status === 'open' && !answered && !(qres && qres.group_done), rev = a.status === 'revealed';
+  const left = a.duration_sec ? Math.max(0, Math.ceil((new Date(a.opened_at).getTime() + a.duration_sec * 1000 - Date.now()) / 1000)) : null;
+  let foot = '';
+  if (open) foot = `<button class="next" id="qSend" ${qsel.size ? '' : 'disabled'}>送出答案 ▶</button>`;
+  else if (!rev && answered) foot = '<div class="qmsg ok">✓ 已成功送出，請等待老師公布答案。</div>';
+  else if (!rev && qres && qres.group_done) foot = '<div class="qmsg">你們組已經有平板送出答案了，請等待老師公布答案。</div>';
+  else if (!rev) foot = '<div class="qmsg">作答時間結束，請等待老師公布答案。</div>';
+  else {
+    const ok = qres && qres.is_correct;
+    foot = `<div class="qmsg ${ok ? 'ok' : answered ? 'ng' : ''}">${ok ? `🎉 答對了！${qres.gained ? '+' + qres.gained + ' 分' : ''}` : answered ? '沒關係，看看正確答案和解析！' : '這題你沒有作答，看看正確答案吧！'}</div>
+      ${a.explain ? `<div class="qexp"><b>解析：</b>${esc(a.explain)}</div>` : ''}
+      ${qres ? `<div class="qsc">我的分數 <b>${qres.score}</b>${me.group_id ? `　小組分數 <b>${qres.group_score}</b>` : ''}</div>` : ''}`;
+  }
+  $('#qInner').innerHTML = `<div class="qtop"><span class="chip">${open ? '請作答' : rev ? '公布答案' : '等待公布'}</span>${q.multi ? '<span class="chip" style="background:#fff1c9;color:#b7791f">複選</span>' : ''}${left !== null && a.status === 'open' && !answered ? `<span class="qtm" id="qTm">${left} 秒</span>` : ''}</div>
+    <p class="qq">${esc(q.q)}</p>
+    <div class="qos">${q.o.map((t, i) => { const c = rev ? (corr.has(i) ? ' right' : mine.has(i) ? ' wrong' : ' dim') : (open ? (qsel.has(i) ? ' sel' : '') : (mine.has(i) ? ' sel' : ' dim'));
+      return `<button class="qo${c}" data-qo="${i}" ${open ? '' : 'disabled'}><span class="k">${'ABCDEFGHIJ'[i]}</span><span>${esc(t)}</span></button>`; }).join('')}</div>${foot}`;
+}
+$('#qInner').addEventListener('click', async e => {
+  const o = e.target.closest('[data-qo]');
+  if (o && qa && qa.status === 'open') { const i = +o.dataset.qo; const q = BANK.find(x => x.key === qa.qkey);
+    if (q.multi) qsel.has(i) ? qsel.delete(i) : qsel.add(i); else { qsel.clear(); qsel.add(i); } drawCard(); return; }
+  if (e.target.id === 'qSend' && !qBusy && qsel.size) {
+    qBusy = true; e.target.disabled = true;
+    const { data, error } = await sb.rpc('submit_answer', { p_act: qa.id, p_answer: [...qsel] });
+    qBusy = false;
+    if (error) { toast(msg(error)); const r = await sb.rpc('my_result', { p_act: qa.id }); qres = r.data; drawCard(); return; }
+    if (data.status === 'group_done') qres = Object.assign({}, qres, { group_done: true });
+    else qres = Object.assign({}, qres, { answered: true, answer: data.answer });
+    drawCard();
+  }
+});
+setInterval(() => { if (!qa || qa.status !== 'open' || !qa.duration_sec) return; const el = $('#qTm'); if (!el) return;
+  const left = Math.max(0, Math.ceil((new Date(qa.opened_at).getTime() + qa.duration_sec * 1000 - Date.now()) / 1000)); el.textContent = left + ' 秒';
+  if (left <= 0 && !(qres && qres.answered)) { qa = Object.assign({}, qa, { status: 'closed' }); drawCard(); } }, 500);
 
 /* 斷線或重新整理：自動回到原本的教室 */
 async function rejoin(s) {
