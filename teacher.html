@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智慧教室控制中心・月經平權宇宙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cls.css">
+<style>
+.login{max-width:460px;margin:6vh auto}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.rooms{display:grid;gap:10px;margin-top:10px}
+.rm{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:18px;padding:10px 14px;background:#fff}
+.rm .code{font:900 22px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:var(--lav)}
+.rm .nm{font-weight:900}.rm small{color:var(--soft);display:block;font-size:14px}
+.rm .btn{margin-left:auto}
+.gedit{display:grid;gap:8px;margin-top:8px}
+.gr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.gr .inp{min-height:44px;font-size:17px}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0}
+.ic{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;padding:0}
+.room{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.4fr);gap:20px;align-items:start}
+.join{text-align:center}
+.bigcode{font:900 clamp(48px,6vw,72px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:var(--ink);margin:6px 0 4px}
+.qr{width:min(260px,70%);margin:8px auto;background:#fff;padding:10px;border-radius:18px;border:1.5px solid var(--line)}.qr svg,.qr img{width:100%;height:auto;display:block}
+.url{font-size:14px;color:var(--soft);word-break:break-all}
+.stat{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.stat div{background:var(--lavL);border-radius:16px;padding:8px 16px;font-weight:900}.stat b{font-size:26px;display:block;line-height:1.1;color:var(--lav)}
+.st-open{color:var(--ok)}.st-locked{color:var(--gold)}.st-ended{color:var(--no)}
+.plist{display:grid;gap:8px;margin-top:10px}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:8px 12px;background:#fff}
+.pr .nm{font-weight:900;font-size:19px}.pr select{min-height:40px;border-radius:12px;border:1.5px solid var(--line);padding:2px 8px;background:#fff;font-weight:700}
+.pr.rmv{opacity:.55}
+.gbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.gbadge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-weight:900;color:#3E2F55;border:2px solid}
+.empty{text-align:center;color:var(--soft);padding:30px 10px;border:2px dashed var(--line);border-radius:18px}
+.next3{margin-top:16px;padding:14px 18px;border-radius:18px;background:#fff8e6;border:2px dashed #f2c76b;color:#9a6a12;font-weight:700}
+.teach{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg)}
+.tbar{order:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px;background:#fff;border-top:1.5px solid var(--line);box-shadow:0 -6px 16px -14px rgba(62,47,85,.6)}
+.planets{display:flex;gap:6px;flex-wrap:wrap}
+.pl{min-height:40px;padding:2px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:900;font-size:15px}
+.pl.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.tnav{display:flex;align-items:center;gap:6px}.tnav select{min-height:40px;border-radius:12px;border:1.5px solid var(--line);padding:2px 8px;font-weight:700;max-width:220px;background:#fff}
+.tnav span{font-weight:900;min-width:5em;text-align:center;font-size:15px}
+.free{display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px;padding:4px 10px;border-radius:12px;background:var(--lavL)}.free input{width:20px;height:20px}
+.tbar .sp{margin-left:auto}
+.tbar{gap:6px 8px;padding:6px 10px}.tbar .btn.sm{padding:4px 10px;font-size:14px;min-height:38px}.tbar .pl{padding:2px 10px;font-size:14px;min-height:38px}.tbar .planets{gap:4px}.tbar .tnav{gap:4px}.tbar .tnav select{max-width:160px;min-height:38px}.tbar .free{font-size:14px;padding:4px 8px}.tbar .chip{font-size:14px}
+.teach iframe{flex:1;width:100%;border:0;background:#FFF8FB}
+.tstart{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;border-radius:18px;background:#f4fbf7;border:2px solid #9edcbc}
+.qbtn{position:relative}.qbtn .n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--pink);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.teach .body{flex:1;display:flex;min-height:0}
+.qp{width:min(440px,42vw);border-left:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;min-height:0}
+.qp.hide{display:none}
+.qtabs{display:flex;gap:6px;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+.qtabs button{flex:1;min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:900}.qtabs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.qbody{flex:1;overflow:auto;padding:12px}
+.qlist{display:grid;gap:8px}
+.qi{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.qi p{margin:0;font-weight:700;font-size:15px;line-height:1.45}.qi small{color:var(--soft);font-size:13px}
+.qi.done{opacity:.6}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.qhead h3{font-size:16px}
+.live{border:2px solid #f6b5c8;border-radius:18px;padding:12px;margin-bottom:14px;background:#fffafc}
+.live .lq{font-weight:900;font-size:17px;line-height:1.45;margin:4px 0 8px}
+.bar{position:relative;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;margin:5px 0;overflow:hidden;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--lavL);z-index:0;transition:width .4s}.bar span{position:relative;z-index:1}.bar .c{margin-left:auto;font-weight:900}
+.bar.ok{border-color:var(--ok)}.bar.ok i{background:#d8f3e6}
+.cnt2{display:flex;gap:8px;margin:6px 0}.cnt2 b{font-size:22px;color:var(--lav)}
+.who{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.who span{padding:2px 10px;border-radius:999px;background:#fff0f2;color:var(--no);font-size:13px;font-weight:700}
+.tm{font:900 22px ui-monospace,monospace;color:var(--pinkD)}
+.gst{display:grid;gap:4px;margin-top:8px}.gst div{display:flex;justify-content:space-between;font-size:14px;font-weight:700;border-radius:10px;padding:4px 10px;background:#faf7ff}
+.expl{background:#effaf4;border-radius:12px;padding:8px 10px;font-size:14px;margin-top:6px}
+.lb{display:grid;gap:6px}.lbr{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:6px 10px}
+.lbr .rk{font-weight:900;color:var(--lav);text-align:center}.lbr .nm{font-weight:900}.lbr .sc{font:900 20px ui-monospace,monospace;color:var(--pinkD)}
+.lbr .adj{display:flex;gap:4px}.lbr .adj button{min-width:36px;min-height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:900}
+.lbr.g1{background:#fff8e6;border-color:#f2c76b}
+.set{display:grid;grid-template-columns:auto 80px;gap:6px 10px;align-items:center;font-weight:700;font-size:15px;margin:8px 0}.set input[type=number]{min-height:38px;border-radius:10px;border:1.5px solid var(--line);padding:2px 8px;width:80px;font-weight:900}
+.tsel{min-height:36px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;background:#fff;padding:0 6px}
+.tstart p{margin:0;flex:1;min-width:200px;color:var(--soft);font-weight:700}
+@media(max-width:900px){.dash,.room{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="../index.html">← 回到宇宙</a><div><b>智慧教室控制中心</b> <span>老師專用</span></div><span class="sp"></span><button class="btn sm hide" id="logout">登出</button></header>
+
+<main class="wrap">
+  <section id="vLoading" class="card" style="text-align:center;margin-top:10vh"><div class="spin"></div><p class="lead">連線中…</p></section>
+
+  <section id="vLogin" class="card login hide">
+    <p class="eb">老師登入</p><h2>智慧教室控制中心</h2>
+    <p class="lead">請用你在 Supabase 建立的老師帳號登入。</p>
+    <form id="fLogin" autocomplete="on">
+      <label class="field"><span>Email</span><input class="inp" id="em" type="email" autocomplete="username" required></label>
+      <label class="field"><span>密碼</span><input class="inp" id="pw" type="password" autocomplete="current-password" required></label>
+      <button class="next" style="width:100%">登入</button>
+      <p class="err" id="eLogin"></p>
+    </form>
+  </section>
+
+  <section id="vDash" class="hide">
+    <div class="dash">
+      <div class="card">
+        <p class="eb">我的教室</p><h2>進行中的教室</h2>
+        <div class="rooms" id="rooms"></div>
+      </div>
+      <form class="card" id="fNew">
+        <p class="eb">建立教室</p><h2>開一間新教室</h2>
+        <label class="field" style="margin-top:12px"><span>教室名稱</span><input class="inp" id="nName" maxlength="30" value="六年甲班" required></label>
+        <div class="field"><span>分組方式</span><div class="seg" id="gMode">
+          <button type="button" class="opt on" data-v="individual"><b>個人模式</b><small>每位學生獨立參與，計個人積分</small></button>
+          <button type="button" class="opt" data-v="group"><b>分組模式</b><small>建立小組，顯示各組積分</small></button></div></div>
+        <div class="field"><span>作答方式</span><div class="seg" id="aMode">
+          <button type="button" class="opt on" data-v="individual"><b>個別作答</b><small>每人用自己的平板作答</small></button>
+          <button type="button" class="opt" data-v="shared"><b>共用平板</b><small>一組（或幾個人）共用一台平板</small></button></div></div>
+        <div class="field hide" id="gWrap"><span>小組設定</span><div class="gedit" id="gEdit"></div>
+          <div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="gAdd">＋ 新增一組</button></div></div>
+        <label class="field"><span>代碼有效時間</span><select class="inp" id="nHours"><option value="2">2 小時</option><option value="4" selected>4 小時</option><option value="6">6 小時</option><option value="12">12 小時</option></select></label>
+        <button class="next" style="width:100%">建立教室 ▶</button>
+        <p class="err" id="eNew"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="vRoom" class="hide">
+    <div class="row" style="margin-bottom:14px"><button class="btn sm" id="toDash">← 我的教室</button><h1 id="rName" style="margin-left:6px"></h1><span class="chip" id="rModes"></span></div>
+    <div class="room">
+      <div class="card join">
+        <p class="eb">學生加入方式</p>
+        <p style="margin:0;font-weight:900">打開網站 →「全班一起」→ 輸入代碼</p>
+        <div class="bigcode" id="rCode"></div>
+        <div class="qr" id="rQR"></div>
+        <p class="url" id="rURL"></p>
+        <p style="margin:8px 0 0">狀態：<b id="rStatus"></b>　<small id="rExp" style="color:var(--soft)"></small></p>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <button class="btn" id="bLock">暫停加入</button>
+          <button class="btn" id="bExt">延長 1 小時</button>
+          <button class="btn danger" id="bEnd">結束課程</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 id="pTitle">學生名單</h2><span class="sp" style="margin-left:auto"></span></div>
+        <div class="stat"><div><b id="cAll">0</b>已加入</div><div><b id="cOn">0</b>在線上</div><div id="cRmWrap"><b id="cRm">0</b>已移除</div></div>
+        <div id="gArea" class="hide"><h3 style="margin-top:6px">小組</h3><div class="gbar" id="gBar"></div><div class="gedit hide" id="gEdit2"></div>
+          <div class="row" style="margin-top:8px"><button class="btn sm" id="gEditBtn">編輯小組</button></div></div>
+        <div class="plist" id="pList"></div>
+        <div class="tstart"><p id="tHint">按下開始上課後，所有學生的平板會跟著你的教材畫面切換。</p><button class="next" id="bTeach">開始上課 ▶</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section id="vTeach" class="teach hide">
+  <div class="tbar">
+    <button class="btn sm" id="tBack" title="回教室管理（學生畫面不會中斷）">← 管理</button>
+    <div class="planets" id="tPlanets"></div>
+    <div class="tnav"><button class="btn sm" id="tPrev" title="上一站" aria-label="上一站">◀</button><select id="tSt" aria-label="站點"></select><button class="btn sm" id="tNext" title="下一站" aria-label="下一站">▶</button></div>
+    <div class="tnav" id="tPgNav"><button class="btn sm" id="tPgPrev">‹ 上一頁</button><span id="tPg"></span><button class="btn sm" id="tPgNext">下一頁 ›</button></div>
+    <label class="free" title="不勾：學生平板只顯示老師發的題目"><input type="checkbox" id="tSync"> 學生同步看教材</label>
+    <label class="free hide" id="tFreeL"><input type="checkbox" id="tFree"> 開放自由探索</label>
+    <span class="sp"></span><button class="btn sm qbtn" id="tQ">📝 發題<span class="n hide" id="tQn"></span></button><span class="chip" id="tOn" title="在線人數">👥 0</span>
+    <button class="btn sm" id="tFs" title="全螢幕（控制列和發題面板會留著）" aria-label="全螢幕">⛶</button>
+    <button class="btn sm danger" id="tStop">暫停上課</button>
+  </div>
+  <div class="body"><iframe id="tFrame" title="教材畫面" allow="fullscreen"></iframe>
+    <aside class="qp hide" id="qp"><div class="qtabs"><button class="on" data-qt="q">題目與作答</button><button data-qt="b">排行榜</button><button data-qt="x" title="關閉">✕</button></div>
+      <div class="qbody" id="qBody"></div></aside></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script src="mu.js"></script>
+<script>
+(async () => {
+const { $, $$, esc, toast, msg, joinURL } = MU;
+const COLORS = ['#f58aa6', '#b9a0ea', '#7fcf9f', '#f6b45f', '#9ecbf2', '#f2a7d8', '#c7b26b', '#8fd3d0'];
+const ICONS = ['⭐', '🌙', '🌸', '🍀', '🪐', '🌈', '🐱', '💗'];
+const sb = MU.client('mu-teacher');
+const show = id => ['vLoading', 'vLogin', 'vDash', 'vRoom', 'vTeach'].forEach(v => $('#' + v).classList.toggle('hide', v !== id));
+if (!sb) { $('#vLoading').innerHTML = '<p class="err">無法載入連線工具，請確認網路後重新整理。</p>'; return; }
+
+let me = null, room = null, groups = [], parts = [], online = new Set(), chan = null, poll = 0;
+
+/* ---------- 登入 ---------- */
+const isTeacher = s => s && s.user && !s.user.is_anonymous;
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (isTeacher(data.session)) { me = data.session.user; $('#logout').classList.remove('hide'); await openDash(); }
+  else { if (data.session) await sb.auth.signOut(); show('vLogin'); }
+}
+$('#fLogin').onsubmit = async e => {
+  e.preventDefault(); $('#eLogin').textContent = '';
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
+  if (error) { $('#eLogin').textContent = msg(error); return; }
+  me = data.user; $('#logout').classList.remove('hide'); $('#pw').value = ''; await openDash();
+};
+$('#logout').onclick = async () => { await leaveRoom(); await sb.auth.signOut(); me = null; $('#logout').classList.add('hide'); show('vLogin'); };
+
+/* ---------- 我的教室 ---------- */
+async function openDash() {
+  await leaveRoom(); show('vDash'); history.replaceState(null, '', location.pathname);
+  const { data, error } = await sb.from('classrooms').select('*').eq('teacher_id', me.id).neq('status', 'ended').order('created_at', { ascending: false });
+  const list = (data || []).filter(r => new Date(r.expires_at) > new Date());
+  $('#rooms').innerHTML = error ? `<p class="err">${esc(msg(error))}</p>` : list.length ? list.map(r => `<div class="rm"><span class="code">${esc(r.code)}</span><span><span class="nm">${esc(r.name)}</span><small>${r.group_mode === 'group' ? '分組' : '個人'}・${r.answer_mode === 'shared' ? '共用平板' : '個別作答'}・${r.status === 'locked' ? '暫停加入' : '開放加入'}</small></span><button class="btn sm" data-open="${esc(r.id)}">進入 ▶</button></div>`).join('')
+    : '<div class="empty">目前沒有進行中的教室。<br>從右邊建立一間吧！</div>';
+}
+$('#rooms').onclick = e => { const b = e.target.closest('[data-open]'); if (b) openRoom(b.dataset.open); };
+
+/* 建立教室表單 */
+let gMode = 'individual', aMode = 'individual', draft = [];
+const segPick = (box, set) => { $(box).onclick = e => { const b = e.target.closest('.opt'); if (!b) return; $$(box + ' .opt').forEach(x => x.classList.toggle('on', x === b)); set(b.dataset.v); }; };
+segPick('#gMode', v => { gMode = v; $('#gWrap').classList.toggle('hide', v !== 'group'); if (v === 'group' && !draft.length) { draft = [0, 1, 2, 3].map(i => ({ name: `第${'一二三四五六七八'[i]}組`, color: COLORS[i], icon: ICONS[i] })); drawDraft(); } });
+segPick('#aMode', v => aMode = v);
+const gRow = (g, i, tag) => `<div class="gr"><button type="button" class="sw" style="background:${esc(g.color)}" data-${tag}c="${i}" title="換顏色"></button><button type="button" class="ic" data-${tag}i="${i}" title="換圖示">${esc(g.icon)}</button><input class="inp" maxlength="12" value="${esc(g.name)}" data-${tag}n="${i}" aria-label="組名"><button type="button" class="btn sm danger" data-${tag}x="${i}">刪除</button></div>`;
+const drawDraft = () => { $('#gEdit').innerHTML = draft.map((g, i) => gRow(g, i, 'd')).join(''); };
+const cycle = (arr, v) => arr[(arr.indexOf(v) + 1) % arr.length];
+$('#gEdit').onclick = e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  if (d.dc !== undefined) draft[+d.dc].color = cycle(COLORS, draft[+d.dc].color);
+  if (d.di !== undefined) draft[+d.di].icon = cycle(ICONS, draft[+d.di].icon);
+  if (d.dx !== undefined) draft.splice(+d.dx, 1); drawDraft(); };
+$('#gEdit').oninput = e => { const i = e.target.dataset.dn; if (i !== undefined) draft[+i].name = e.target.value; };
+$('#gAdd').onclick = () => { if (draft.length >= 12) return toast('最多 12 組'); const i = draft.length; draft.push({ name: `第${i + 1}組`, color: COLORS[i % 8], icon: ICONS[i % 8] }); drawDraft(); };
+$('#fNew').onsubmit = async e => {
+  e.preventDefault(); $('#eNew').textContent = '';
+  const gs = gMode === 'group' ? draft.map(g => ({ ...g, name: g.name.trim() })).filter(g => g.name) : [];
+  if (gMode === 'group' && gs.length < 2) { $('#eNew').textContent = '分組模式至少需要 2 組'; return; }
+  const btn = e.submitter; btn && (btn.disabled = true);
+  const { data, error } = await sb.rpc('create_classroom', { p_name: $('#nName').value.trim(), p_group_mode: gMode, p_answer_mode: aMode, p_groups: gs, p_hours: +$('#nHours').value });
+  btn && (btn.disabled = false);
+  if (error) { $('#eNew').textContent = msg(error); return; }
+  toast('教室建立好了！代碼 ' + data.code); openRoom(data.id);
+};
+
+/* ---------- 教室畫面 ---------- */
+async function openRoom(id) {
+  await leaveRoom();
+  const { data: r, error } = await sb.from('classrooms').select('*').eq('id', id).single();
+  if (error || !r) { toast(msg(error) || '找不到這間教室'); return openDash(); }
+  room = r; show('vRoom'); history.replaceState(null, '', location.pathname + '?room=' + r.id);
+  $('#rName').textContent = r.name;
+  $('#rModes').textContent = `${r.group_mode === 'group' ? '分組模式' : '個人模式'}・${r.answer_mode === 'shared' ? '共用平板' : '個別作答'}`;
+  $('#pTitle').textContent = r.answer_mode === 'shared' ? '已加入的平板' : '學生名單';
+  $('#rCode').textContent = r.code;
+  const url = joinURL(r.code); $('#rURL').textContent = url;
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#rQR').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+  catch (e) { $('#rQR').innerHTML = '<p class="err">QR Code 載入失敗，請讓學生輸入代碼</p>'; }
+  drawRoomHead(); await refresh(); await loadState(); subscribe();
+  poll = setInterval(refresh, 20000);
+}
+function drawRoomHead() {
+  const st = room.status, exp = new Date(room.expires_at);
+  $('#rStatus').textContent = { open: '開放加入', locked: '暫停加入', ended: '已結束' }[st]; $('#rStatus').className = 'st-' + st;
+  $('#rExp').textContent = st === 'ended' ? '' : `代碼有效到 ${exp.getHours()}:${String(exp.getMinutes()).padStart(2, '0')}`;
+  $('#bLock').textContent = st === 'locked' ? '重新開放加入' : '暫停加入';
+  ['#bLock', '#bExt', '#bEnd'].forEach(s => $(s).disabled = st === 'ended');
+}
+async function refresh() {
+  if (!room) return;
+  const [g, p, r] = await Promise.all([
+    sb.from('groups').select('*').eq('classroom_id', room.id).order('sort'),
+    sb.from('participants').select('*').eq('classroom_id', room.id).order('joined_at'),
+    sb.from('classrooms').select('*').eq('id', room.id).single()]);
+  if (g.data) groups = g.data; if (p.data) parts = p.data; if (r.data) { room = r.data; drawRoomHead(); }
+  drawPeople();
+}
+function drawPeople() {
+  const act = parts.filter(p => !p.removed), rmv = parts.filter(p => p.removed);
+  $('#cAll').textContent = act.length; $('#cOn').textContent = act.filter(p => online.has(p.id)).length; $('#tOn').textContent = '👥 ' + act.filter(p => online.has(p.id)).length; $('#cRm').textContent = rmv.length;
+  $('#cRmWrap').classList.toggle('hide', !rmv.length);
+  const isG = room.group_mode === 'group' || groups.length;
+  $('#gArea').classList.toggle('hide', !isG);
+  $('#gBar').innerHTML = groups.map(g => `<span class="gbadge" style="border-color:${esc(g.color)};background:${esc(g.color)}22">${esc(g.icon)} ${esc(g.name)}・${act.filter(p => p.group_id === g.id).length}</span>`).join('');
+  const gsel = p => isG ? `<select data-g="${esc(p.id)}" aria-label="組別"><option value="">未分組</option>${groups.map(g => `<option value="${esc(g.id)}" ${p.group_id === g.id ? 'selected' : ''}>${esc(g.icon)} ${esc(g.name)}</option>`).join('')}</select>` : '<span></span>';
+  const row = p => `<div class="pr${p.removed ? ' rmv' : ''}"><span class="dot${online.has(p.id) && !p.removed ? ' on' : ''}" title="${online.has(p.id) ? '在線上' : '離線'}"></span><span class="nm">${esc(p.nickname)}</span>${p.removed ? '<span></span>' : gsel(p)}${p.removed ? `<button class="btn sm" data-back="${esc(p.id)}">恢復</button>` : `<button class="btn sm danger" data-rm="${esc(p.id)}">移除</button>`}</div>`;
+  $('#pList').innerHTML = act.length || rmv.length ? act.map(row).join('') + rmv.map(row).join('') : `<div class="empty">還沒有人加入。<br>請學生輸入代碼 <b>${esc(room.code)}</b></div>`;
+}
+$('#pList').onchange = async e => { const s = e.target.closest('[data-g]'); if (!s) return;
+  const { error } = await sb.from('participants').update({ group_id: s.value || null }).eq('id', s.dataset.g); if (error) toast(msg(error)); await refresh(); };
+$('#pList').onclick = async e => {
+  const r = e.target.closest('[data-rm]'), b = e.target.closest('[data-back]');
+  if (r) { const p = parts.find(x => x.id === r.dataset.rm); if (!confirm(`確定要把「${p ? p.nickname : ''}」移出教室嗎？`)) return;
+    const { error } = await sb.from('participants').update({ removed: true }).eq('id', r.dataset.rm); if (error) toast(msg(error)); await refresh(); }
+  if (b) { const { error } = await sb.from('participants').update({ removed: false }).eq('id', b.dataset.back); if (error) toast(msg(error)); await refresh(); }
+};
+/* 編輯小組 */
+let gEditing = false;
+$('#gEditBtn').onclick = async () => {
+  if (!gEditing) { gEditing = true; $('#gEditBtn').textContent = '完成編輯'; drawG2(); $('#gEdit2').classList.remove('hide'); return; }
+  gEditing = false; $('#gEditBtn').textContent = '編輯小組'; $('#gEdit2').classList.add('hide'); await refresh();
+};
+const drawG2 = () => { $('#gEdit2').innerHTML = groups.map((g, i) => gRow(g, i, 'e').replace('>刪除<', '>刪除<')).join('') + '<div class="row"><button type="button" class="btn sm" id="g2Add">＋ 新增一組</button></div>'; };
+const saveG = async (g, patch) => { const { error } = await sb.from('groups').update(patch).eq('id', g.id); if (error) toast(msg(error)); Object.assign(g, patch); drawG2(); drawPeople(); };
+$('#gEdit2').onclick = async e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  if (t.id === 'g2Add') { const i = groups.length; const { error } = await sb.from('groups').insert({ classroom_id: room.id, name: `第${i + 1}組`, color: COLORS[i % 8], icon: ICONS[i % 8], sort: i }); if (error) toast(msg(error)); await refresh(); drawG2(); return; }
+  if (d.ec !== undefined) return saveG(groups[+d.ec], { color: cycle(COLORS, groups[+d.ec].color) });
+  if (d.ei !== undefined) return saveG(groups[+d.ei], { icon: cycle(ICONS, groups[+d.ei].icon) });
+  if (d.ex !== undefined) { const g = groups[+d.ex]; if (!confirm(`刪除「${g.name}」？這組的學生會變成未分組。`)) return; const { error } = await sb.from('groups').delete().eq('id', g.id); if (error) toast(msg(error)); await refresh(); drawG2(); } };
+$('#gEdit2').onchange = e => { const i = e.target.dataset.en; if (i === undefined) return; const v = e.target.value.trim(); if (v) saveG(groups[+i], { name: v }); };
+/* 教室狀態 */
+const setRoom = async patch => { const { data, error } = await sb.from('classrooms').update(patch).eq('id', room.id).select().single(); if (error) return toast(msg(error)); room = data; drawRoomHead(); };
+$('#bLock').onclick = () => setRoom({ status: room.status === 'locked' ? 'open' : 'locked' });
+$('#bExt').onclick = () => setRoom({ expires_at: new Date(Math.max(Date.now(), new Date(room.expires_at)) + 3600e3).toISOString() });
+$('#bEnd').onclick = async () => { if (!confirm('確定要結束這堂課嗎？結束後學生會看到「課程已結束」，代碼也會失效。')) return; await setRoom({ status: 'ended' }); toast('課程已結束'); };
+$('#toDash').onclick = () => openDash();
+
+/* ---------- 即時同步 ---------- */
+function subscribe() {
+  const id = room.id;
+  chan = sb.channel('room-' + id, { config: { presence: { key: 'teacher' } } })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'participants', filter: 'classroom_id=eq.' + id }, refresh)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'groups', filter: 'classroom_id=eq.' + id }, refresh)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'activities', filter: 'classroom_id=eq.' + id }, refreshQ)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'responses', filter: 'classroom_id=eq.' + id }, refreshQ)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'score_events', filter: 'classroom_id=eq.' + id }, () => { if (qTab === 'b' && !$('#qp').classList.contains('hide')) loadBoard(); })
+    .on('presence', { event: 'sync' }, () => {
+      const st = chan.presenceState(); online = new Set();
+      Object.values(st).flat().forEach(m => m && m.pid && online.add(m.pid)); drawPeople(); })
+    .subscribe(s => { if (s === 'SUBSCRIBED') chan.track({ role: 'teacher' }); });
+}
+async function leaveRoom() { clearInterval(poll); $('#tFrame').src = 'about:blank'; cs = null; acts = []; resp = []; lb = null; $('#qp').classList.add('hide'); if (chan) { try { await sb.removeChannel(chan); } catch (e) {} chan = null; } room = null; online = new Set(); }
+
+/* ---------- 上課畫面：老師換到哪，學生跟到哪 ---------- */
+const PLANETS = [['home', '🌌 宇宙'], ['body', '身體星'], ['supply', '補給星'], ['relief', '舒緩星'], ['myth', '迷霧星'], ['equity', '平權星'], ['action', '行動星']];
+let cs = null, tmeta = { stations: [], tabs: [] }, wTimer = 0;
+async function loadState() {
+  const { data, error } = await sb.from('class_state').select('*').eq('classroom_id', room.id).maybeSingle();
+  if (error) toast(msg(error)); cs = data || { planet: 'home', station: 0, page: -1, started: false, free_explore: false };
+  $('#bTeach').textContent = cs.started ? '回到上課畫面 ▶' : '開始上課 ▶';
+  $('#tHint').textContent = cs.started ? '上課進行中：學生正跟著你的教材畫面。' : '按下開始上課後，所有學生的平板會跟著你的教材畫面切換。';
+}
+const writeState = patch => {
+  Object.assign(cs, patch); clearTimeout(wTimer);
+  wTimer = setTimeout(async () => {
+    const { error } = await sb.from('class_state').update({ planet: cs.planet, station: cs.station, page: cs.page, started: cs.started, free_explore: cs.free_explore, updated_at: new Date().toISOString() }).eq('classroom_id', room.id);
+    if (error) toast(msg(error));
+  }, 150);
+};
+const toFrame = m => { const w = $('#tFrame').contentWindow; if (w) w.postMessage(Object.assign({ src: 'mu-cls' }, m), '*'); };
+function loadFrame() { tmeta = { stations: [], tabs: [] }; $('#tFrame').src = cs.planet === 'home' ? '../index.html?cls=teacher' : `../${cs.planet}/index.html?cls=teacher`; drawTeach(); }
+function drawTeach() {
+  $('#tPlanets').innerHTML = PLANETS.map(([k, n]) => `<button class="pl${cs.planet === k ? ' on' : ''}" data-pl="${k}">${n}</button>`).join('');
+  $('#tSt').innerHTML = tmeta.stations.map((n, i) => `<option value="${i}" ${cs.station === i ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  $('#tPrev').disabled = cs.station <= 0; $('#tNext').disabled = !tmeta.stations.length || cs.station >= tmeta.stations.length - 1;
+  $$('#vTeach .tnav')[0].classList.toggle('hide', cs.planet === 'home');
+  const nt = tmeta.tabs.length; $('#tPgNav').classList.toggle('hide', !nt || cs.planet === 'home');
+  $('#tPg').textContent = nt ? `第 ${cs.page + 1}／${nt} 頁` : ''; $('#tPgPrev').disabled = cs.page <= 0; $('#tPgNext').disabled = cs.page >= nt - 1;
+  $('#tFree').checked = !!cs.free_explore;
+  const sync = (room.settings || {}).student_view === 'sync'; $('#tSync').checked = sync; $('#tFreeL').classList.toggle('hide', !sync);
+  drawTeachBadge(); drawQ();
+}
+$('#bTeach').onclick = async () => {
+  await loadState(); show('vTeach');
+  const first = !cs.started;
+  writeState({ started: true }); loadFrame(); if (first) toast('開始上課！學生的畫面會跟著你切換');
+};
+$('#tBack').onclick = async () => { show('vRoom'); $('#tFrame').src = 'about:blank'; await loadState(); };
+$('#tStop').onclick = async () => { if (!confirm('暫停上課？學生的畫面會回到等待畫面。')) return; writeState({ started: false }); $('#tFrame').src = 'about:blank'; show('vRoom'); setTimeout(loadState, 400); };
+$('#tPlanets').onclick = e => { const b = e.target.closest('[data-pl]'); if (!b || b.dataset.pl === cs.planet) return; writeState({ planet: b.dataset.pl, station: 0, page: -1 }); loadFrame(); };
+$('#tSt').onchange = e => toFrame({ t: 'goto', station: +e.target.value, tab: -1 });
+$('#tPrev').onclick = () => toFrame({ t: 'goto', station: Math.max(0, cs.station - 1), tab: -1 });
+$('#tNext').onclick = () => toFrame({ t: 'goto', station: cs.station + 1, tab: -1 });
+$('#tPgPrev').onclick = () => toFrame({ t: 'goto', station: cs.station, tab: Math.max(0, cs.page - 1) });
+$('#tPgNext').onclick = () => toFrame({ t: 'goto', station: cs.station, tab: cs.page + 1 });
+$('#tSync').onchange = async e => {
+  const settings = Object.assign({}, room.settings || {}, { student_view: e.target.checked ? 'sync' : 'quiz' });
+  const { data, error } = await sb.from('classrooms').update({ settings }).eq('id', room.id).select().single(); if (error) { toast(msg(error)); e.target.checked = !e.target.checked; return; }
+  room = data; drawTeach(); toast(e.target.checked ? '學生平板會跟著你的教材畫面' : '學生平板只顯示你發的題目');
+};
+$('#tFree').onchange = e => { writeState({ free_explore: e.target.checked }); toast(e.target.checked ? '已開放學生自由探索' : '學生已回到跟著老師的模式'); };
+
+/* 全螢幕：放大整個老師畫面，不只放大星球那一塊 */
+const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsToggle = () => {
+  const d = document, el = d.documentElement;
+  try {
+    if (fsOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => toast('這台裝置不支援全螢幕')); }
+  } catch (e) { toast('這台裝置不支援全螢幕'); }
+};
+const fsLabel = () => { const b = $('#tFs'), on = !!fsOn(); b.textContent = on ? '✕⛶' : '⛶'; b.title = on ? '離開全螢幕' : '全螢幕（控制列和發題面板會留著）'; };
+$('#tFs').onclick = fsToggle;
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, fsLabel));
+/* 攔下星球畫面裡自己的全螢幕按鈕，改成放大整個老師畫面 */
+$('#tFrame').addEventListener('load', () => {
+  let doc; try { doc = $('#tFrame').contentDocument; } catch (e) { return; }
+  if (!doc) return;
+  doc.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#fs'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation(); fsToggle();
+  }, true);
+});
+addEventListener('message', e => {
+  const d = e.data; if (!d || !cs || e.source !== $('#tFrame').contentWindow) return;
+  if (d.t === 'menu-close') { writeState({ planet: 'home', station: 0, page: -1 }); loadFrame(); return; }
+  if (d.src !== 'mu-bridge') return;
+  if (d.t === 'pick') { if (d.planet && d.planet !== cs.planet) { writeState({ planet: d.planet, station: 0, page: -1 }); loadFrame(); } return; }
+  if (d.t === 'ready') { tmeta.stations = d.stations || []; toFrame({ t: 'goto', station: cs.station, tab: cs.page }); drawTeach(); }
+  if (d.t === 'pos') { tmeta.stations = d.stations || tmeta.stations; tmeta.tabs = d.tabs || [];
+    if (d.station !== cs.station || d.tab !== cs.page) writeState({ station: d.station, page: d.tab }); drawTeach(); }
+});
+
+/* ---------- 發題、作答統計、排行榜 ---------- */
+const BANK = window.MU_BANK || [];
+let qTab = 'q', acts = [], resp = [], keys = {}, allQ = false, qRefT = 0, lb = null, usedQ = new Set(), qDur = '';
+const qOf = k => BANK.find(q => q.key === k);
+const stationQs = () => BANK.filter(q => q.planet === cs.planet && (allQ || q.station === cs.station));
+const activeP = () => parts.filter(p => !p.removed);
+const curStatus = () => (acts[0] || {}).status;
+async function loadKeys() { if (Object.keys(keys).length) return; const { data } = await sb.from('answer_keys').select('*'); (data || []).forEach(k => keys[k.qkey] = k); }
+async function loadAct() {
+  const { data } = await sb.from('activities').select('*').eq('classroom_id', room.id).order('opened_at', { ascending: false }).limit(60);
+  const list = data || []; usedQ = new Set(list.map(a => a.qkey)); const top = list[0];
+  acts = !top || top.status === 'hidden' ? [] : (top.batch ? list.filter(a => a.batch === top.batch) : [top]).sort((a, b) => (a.opened_at < b.opened_at ? -1 : 1));
+  if (acts.length) { const r = await sb.from('responses').select('*').in('activity_id', acts.map(a => a.id)); resp = r.data || []; } else resp = [];
+}
+const refreshQ = () => { clearTimeout(qRefT); qRefT = setTimeout(async () => { if (!room) return; await loadAct(); drawQ(); drawTeachBadge(); }, 250); };
+function drawTeachBadge() { if (!cs) return; const n = BANK.filter(q => q.planet === cs.planet && q.station === cs.station).length; $('#tQn').textContent = n; $('#tQn').classList.toggle('hide', !n); }
+let peekAns = false;
+function actBlock(a, idx) {
+  const show = a.status === 'revealed' || peekAns;
+  const q = qOf(a.qkey) || { q: a.qkey, o: [], kind: 'choice' }, k = keys[a.qkey] || { correct: [] }, rs = resp.filter(r => r.activity_id === a.id), tot = Math.max(1, rs.length);
+  const head = `<p class="lq">${acts.length > 1 ? `<span class="chip">${idx + 1}</span> ` : ''}${esc(q.q)}${a.multi ? '<small>（複選）</small>' : ''}</p>`;
+  if (q.kind === 'choice') {
+    const cnt = q.o.map((_, i) => rs.filter(r => (r.answer || []).includes(i)).length);
+    return head + q.o.map((t, i) => `<div class="bar${show && k.correct.includes(i) ? ' ok' : ''}"><i style="width:${Math.round(cnt[i] / tot * 100)}%"></i><span>${show && k.correct.includes(i) ? '✓ ' : ''}${esc(t)}</span><span class="c">${cnt[i]} 人・${Math.round(cnt[i] / tot * 100)}%</span></div>`).join('');
+  }
+  const okN = rs.filter(r => r.is_correct).length, ans = q.kind === 'order' ? k.correct.map(i => q.o[i]).join(' → ') : k.correct.map((i, s) => `${s + 1}.${q.o[i]}`).join('　');
+  return head + (show ? `<div class="bar ok"><span>✓ ${esc(ans)}</span></div>` : '') + `<div class="bar"><i style="width:${a.status === 'open' ? 0 : Math.round(okN / tot * 100)}%"></i><span>${a.status === 'open' ? `已作答 ${rs.length} 人（截止後顯示全對人數）` : `全對 ${okN} 人`}</span><span class="c">${a.status === 'open' ? '' : Math.round(okN / tot * 100) + '%'}</span></div>`;
+}
+function liveCard() {
+  if (!acts.length) return '';
+  const a0 = acts[0], st = curStatus();
+  const shared = room.answer_mode === 'shared' && room.group_mode === 'group', ap = activeP();
+  const doneP = p => acts.every(a => resp.some(r => r.activity_id === a.id && r.participant_id === p.id));
+  const doneG = g => acts.every(a => resp.some(r => r.activity_id === a.id && r.group_id === g.id));
+  const gs0 = groups.filter(g => ap.some(p => p.group_id === g.id));
+  const need = shared ? gs0.length : ap.length, done = shared ? gs0.filter(doneG).length : ap.filter(doneP).length;
+  const missing = shared ? gs0.filter(g => !doneG(g)).map(g => g.icon + ' ' + g.name) : ap.filter(p => !doneP(p)).map(p => p.nickname);
+  const left = a0.duration_sec ? Math.max(0, Math.ceil((new Date(a0.opened_at).getTime() + a0.duration_sec * 1000 - Date.now()) / 1000)) : null;
+  const stt = { open: '作答中', closed: '已截止（尚未公布）', revealed: '已公布答案' }[st];
+  let gs = '';
+  if (room.group_mode === 'group' && st !== 'open') gs = '<div class="gst">' + groups.map(g => { const rs = resp.filter(r => r.group_id === g.id); return `<div><span>${esc(g.icon)} ${esc(g.name)}</span><span>作答 ${rs.length}・答對 ${rs.filter(r => r.is_correct).length}</span></div>`; }).join('') + '</div>';
+  const ex = st === 'revealed' ? acts.map((a, i) => keys[a.qkey] && keys[a.qkey].explain ? `<div class="expl"><b>${acts.length > 1 ? i + 1 + '. ' : ''}解析：</b>${esc(keys[a.qkey].explain)}</div>` : '').join('') : '';
+  return `<div class="live"><div class="row"><span class="chip">${stt}</span>${acts.length > 1 ? `<span class="chip">題組・${acts.length} 題</span>` : ''}${left !== null && st === 'open' ? `<span class="tm" id="qTm">${left}</span><small>秒</small>` : ''}</div>
+    ${acts.map(actBlock).join('<hr style="border:0;border-top:1.5px dashed var(--line);margin:10px 0">')}
+    <div class="cnt2"><span>${acts.length > 1 ? '全部作答完' : '已作答'} <b>${done}</b> / ${need}</span></div>
+    ${missing.length && st === 'open' ? `<small>還沒作答：</small><div class="who">${missing.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+    ${gs}${ex}
+    <div class="row" style="margin-top:10px">${st === 'open' ? '<button class="next" data-qa="close">截止作答</button>'
+      : st === 'closed' ? '<button class="next lav" data-qa="reveal">公布答案</button><small style="color:var(--soft)">可以先讓大家討論，再公布</small>'
+      : (acts.length === 1 ? '<button class="next" data-qa="next">下一題 ▶</button>' : '')}<button class="btn sm" data-qa="hide">收起作答卡</button>${st !== 'revealed' ? `<button class="btn sm" data-qa="peek" title="只在老師這台顯示，學生看不到">${peekAns ? '🙈 藏起答案' : '👁 老師偷看答案'}</button>` : ''}</div></div>`;
+}
+function drawQ() {
+  if (!$('#qp') || $('#qp').classList.contains('hide') || !cs) return;
+  $$('#qp .qtabs button').forEach(b => b.classList.toggle('on', b.dataset.qt === qTab));
+  if (qTab === 'b') return drawBoard();
+  const list = stationQs(), pn = (PLANETS.find(p => p[0] === cs.planet) || [, ''])[1];
+  const st = BANK.filter(q => q.planet === cs.planet && q.station === cs.station);
+  const kindTag = q => q.kind === 'order' ? '排序題・' : q.kind === 'match' ? '看圖配對・' : q.multi ? '複選・' : '';
+  $('#qBody').innerHTML = liveCard() + `<div class="qhead"><h3>${allQ ? esc(pn) + '的全部題目' : '這一站的題目'}</h3><label style="font-size:14px;font-weight:700"><input type="checkbox" id="qAll" ${allQ ? 'checked' : ''}> 顯示整顆星球</label>
+    <select class="tsel" id="qDur" aria-label="作答時間"><option value="">不限時</option>${[20, 30, 45, 60, 90, 120].map(v => `<option value="${v}" ${qDur == v ? 'selected' : ''}>限時 ${v} 秒</option>`).join('')}</select></div>
+    ${st.length > 1 ? `<button class="next" style="width:100%;margin-bottom:10px" data-batch="1">📦 這一站 ${st.length} 題一起發</button>` : ''}
+    <div class="qlist">${list.length ? list.map(q => `<div class="qi${usedQ.has(q.key) ? ' done' : ''}"><div><p>${esc(q.q)}</p><small>${kindTag(q)}${q.o.length} 個選項${usedQ.has(q.key) ? '・已發過' : ''}</small></div><button class="btn sm" data-open-q="${esc(q.key)}">發題</button></div>`).join('')
+      : `<div class="empty">${cs.planet === 'home' ? '先選一顆星球' : '這一站沒有可以發的題目。<br>勾選「顯示整顆星球」可以看其他題目。'}</div>`}</div>`;
+}
+async function openQ(list) { peekAns = false;
+  const items = list.map(qOf).filter(Boolean).map(q => ({ qkey: q.key, n: q.o.length, multi: !!q.multi }));
+  if (!items.length) return;
+  const { error } = await sb.rpc('open_batch', { p_room: room.id, p_items: items, p_duration: qDur ? +qDur : null });
+  if (error) return toast(msg(error)); toast(items.length > 1 ? `已發出 ${items.length} 題！` : '已發題！學生平板會出現作答卡'); refreshQ();
+}
+async function qAction(a) {
+  if (!acts.length) return; const a0 = acts[0]; let r;
+  const act = x => a0.batch ? sb.rpc('batch_action', { p_batch: a0.batch, p_action: x }) : sb.rpc(x + '_activity', { p_act: a0.id });
+  if (a === 'close' || a === 'reveal' || a === 'hide') r = await act(a);
+  if (a === 'next') { const list = stationQs(), i = list.findIndex(q => q.key === a0.qkey), nx = list.slice(i + 1).find(q => !usedQ.has(q.key)) || list.find(q => !usedQ.has(q.key));
+    if (nx) return openQ([nx.key]); r = await act('hide'); toast('這一站的題目都發完了'); }
+  if (r && r.error) toast(msg(r.error)); refreshQ(); if (a !== 'hide') loadBoard();
+}
+/* 排行榜與計分設定 */
+async function loadBoard() { const { data, error } = await sb.rpc('leaderboard', { p_room: room.id }); if (!error) lb = data; if (qTab === 'b') drawBoard(); }
+function drawBoard() {
+  const s = room.settings || {}, g = room.group_mode === 'group';
+  const rows = (arr, kind) => arr.slice().sort((a, b) => b.score - a.score).map((x, i) => `<div class="lbr${i === 0 && x.score > 0 ? ' g1' : ''}"><span class="rk">${i + 1}</span><span class="nm">${kind === 'g' ? esc(x.icon) + ' ' + esc(x.name) : esc(x.nickname)}</span><span class="sc">${x.score}</span><span class="adj"><button data-adj="${kind}:${esc(x.id)}:-1">−1</button><button data-adj="${kind}:${esc(x.id)}:1">+1</button><button data-adj="${kind}:${esc(x.id)}:5">+5</button></span></div>`).join('') || '<div class="empty">還沒有資料</div>';
+  $('#qBody').innerHTML = (g ? `<h3>小組排行榜</h3><div class="lb">${rows((lb && lb.groups) || [], 'g')}</div>` : '') +
+    `<h3 style="margin-top:12px">${room.answer_mode === 'shared' ? '平板' : '個人'}排行榜</h3><div class="lb">${rows((lb && lb.people) || [], 'p')}</div>
+    <h3 style="margin-top:16px">計分設定</h3><div class="set">
+      <span>答對加分</span><input type="number" data-set="points_correct" value="${s.points_correct ?? 10}" min="0" max="100">
+      <span>搶答獎勵（前一半答對）</span><input type="number" data-set="points_fast" value="${s.points_fast ?? 2}" min="0" max="100">
+      ${g ? `<span>每位答對替小組加分</span><input type="number" data-set="group_points" value="${s.group_points ?? 10}" min="0" max="100">` : ''}
+      <span>學生可以看排行榜</span><input type="checkbox" data-set="show_board" ${s.show_board === false ? '' : 'checked'} style="width:22px;height:22px"></div>
+    <button class="btn sm danger" id="bReset">重設本次分數</button>`;
+}
+$('#tQ').onclick = async () => { $('#qp').classList.toggle('hide'); if (!$('#qp').classList.contains('hide')) { await loadKeys(); await loadAct(); await loadBoard(); drawQ(); } };
+$('#qp').addEventListener('click', async e => {
+  const t = e.target.closest('[data-qt]'); if (t) { if (t.dataset.qt === 'x') { $('#qp').classList.add('hide'); return; } qTab = t.dataset.qt; if (qTab === 'b') await loadBoard(); drawQ(); return; }
+  const o = e.target.closest('[data-open-q]'), bt = e.target.closest('[data-batch]');
+  if (o || bt) { if (curStatus() === 'open' && !confirm('目前還有題目在作答中，要直接截止並發新的題目嗎？')) return;
+    return openQ(o ? [o.dataset.openQ] : BANK.filter(q => q.planet === cs.planet && q.station === cs.station).map(q => q.key)); }
+  const a = e.target.closest('[data-qa]'); if (a) { if (a.dataset.qa === 'peek') { peekAns = !peekAns; drawQ(); return; } return qAction(a.dataset.qa); }
+  const j = e.target.closest('[data-adj]'); if (j) { const [kind, id, d] = j.dataset.adj.split(':');
+    const { error } = await sb.rpc('adjust_score', { p_room: room.id, p_participant: kind === 'p' ? id : null, p_group: kind === 'g' ? id : null, p_delta: +d }); if (error) toast(msg(error)); return loadBoard(); }
+  if (e.target.id === 'bReset') { if (!confirm('確定要把這間教室的分數全部歸零嗎？')) return; const { error } = await sb.rpc('reset_scores', { p_room: room.id }); if (error) toast(msg(error)); else toast('分數已重設'); return loadBoard(); }
+});
+$('#qp').addEventListener('change', async e => {
+  if (e.target.id === 'qAll') { allQ = e.target.checked; return drawQ(); }
+  if (e.target.id === 'qDur') { qDur = e.target.value; return; }
+  const k = e.target.dataset.set; if (!k) return;
+  const settings = Object.assign({}, room.settings || {}, { [k]: e.target.type === 'checkbox' ? e.target.checked : Math.max(0, Math.min(100, +e.target.value || 0)) });
+  const { data, error } = await sb.from('classrooms').update({ settings }).eq('id', room.id).select().single(); if (error) return toast(msg(error)); room = data; toast('計分設定已儲存');
+});
+/* 倒數：時間到自動截止 */
+setInterval(() => {
+  const a = acts[0]; if (!a || a.status !== 'open' || !a.duration_sec) return;
+  const left = Math.ceil((new Date(a.opened_at).getTime() + a.duration_sec * 1000 - Date.now()) / 1000);
+  const el = $('#qTm'); if (el) el.textContent = Math.max(0, left);
+  if (left <= 0 && !a._closing) { a._closing = true; qAction('close'); }
+}, 500);
+
+await boot();
+const rid = new URLSearchParams(location.search).get('room'); if (rid && me) openRoom(rid);
+})();
+</script>
+</body>
+</html>
