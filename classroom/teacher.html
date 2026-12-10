@@ -416,15 +416,17 @@ async function loadAct() {
 }
 const refreshQ = () => { clearTimeout(qRefT); qRefT = setTimeout(async () => { if (!room) return; await loadAct(); drawQ(); drawTeachBadge(); }, 250); };
 function drawTeachBadge() { if (!cs) return; const n = BANK.filter(q => q.planet === cs.planet && q.station === cs.station).length; $('#tQn').textContent = n; $('#tQn').classList.toggle('hide', !n); }
+let peekAns = false;
 function actBlock(a, idx) {
+  const show = a.status === 'revealed' || peekAns;
   const q = qOf(a.qkey) || { q: a.qkey, o: [], kind: 'choice' }, k = keys[a.qkey] || { correct: [] }, rs = resp.filter(r => r.activity_id === a.id), tot = Math.max(1, rs.length);
   const head = `<p class="lq">${acts.length > 1 ? `<span class="chip">${idx + 1}</span> ` : ''}${esc(q.q)}${a.multi ? '<small>（複選）</small>' : ''}</p>`;
   if (q.kind === 'choice') {
     const cnt = q.o.map((_, i) => rs.filter(r => (r.answer || []).includes(i)).length);
-    return head + q.o.map((t, i) => `<div class="bar${k.correct.includes(i) ? ' ok' : ''}"><i style="width:${Math.round(cnt[i] / tot * 100)}%"></i><span>${k.correct.includes(i) ? '✓ ' : ''}${esc(t)}</span><span class="c">${cnt[i]} 人・${Math.round(cnt[i] / tot * 100)}%</span></div>`).join('');
+    return head + q.o.map((t, i) => `<div class="bar${show && k.correct.includes(i) ? ' ok' : ''}"><i style="width:${Math.round(cnt[i] / tot * 100)}%"></i><span>${show && k.correct.includes(i) ? '✓ ' : ''}${esc(t)}</span><span class="c">${cnt[i]} 人・${Math.round(cnt[i] / tot * 100)}%</span></div>`).join('');
   }
   const okN = rs.filter(r => r.is_correct).length, ans = q.kind === 'order' ? k.correct.map(i => q.o[i]).join(' → ') : k.correct.map((i, s) => `${s + 1}.${q.o[i]}`).join('　');
-  return head + `<div class="bar ok"><span>✓ ${esc(ans)}</span></div><div class="bar"><i style="width:${a.status === 'open' ? 0 : Math.round(okN / tot * 100)}%"></i><span>${a.status === 'open' ? `已作答 ${rs.length} 人（截止後顯示全對人數）` : `全對 ${okN} 人`}</span><span class="c">${a.status === 'open' ? '' : Math.round(okN / tot * 100) + '%'}</span></div>`;
+  return head + (show ? `<div class="bar ok"><span>✓ ${esc(ans)}</span></div>` : '') + `<div class="bar"><i style="width:${a.status === 'open' ? 0 : Math.round(okN / tot * 100)}%"></i><span>${a.status === 'open' ? `已作答 ${rs.length} 人（截止後顯示全對人數）` : `全對 ${okN} 人`}</span><span class="c">${a.status === 'open' ? '' : Math.round(okN / tot * 100) + '%'}</span></div>`;
 }
 function liveCard() {
   if (!acts.length) return '';
@@ -447,7 +449,7 @@ function liveCard() {
     ${gs}${ex}
     <div class="row" style="margin-top:10px">${st === 'open' ? '<button class="next" data-qa="close">截止作答</button>'
       : st === 'closed' ? '<button class="next lav" data-qa="reveal">公布答案</button><small style="color:var(--soft)">可以先讓大家討論，再公布</small>'
-      : (acts.length === 1 ? '<button class="next" data-qa="next">下一題 ▶</button>' : '')}<button class="btn sm" data-qa="hide">收起作答卡</button></div></div>`;
+      : (acts.length === 1 ? '<button class="next" data-qa="next">下一題 ▶</button>' : '')}<button class="btn sm" data-qa="hide">收起作答卡</button>${st !== 'revealed' ? `<button class="btn sm" data-qa="peek" title="只在老師這台顯示，學生看不到">${peekAns ? '🙈 藏起答案' : '👁 老師偷看答案'}</button>` : ''}</div></div>`;
 }
 function drawQ() {
   if (!$('#qp') || $('#qp').classList.contains('hide') || !cs) return;
@@ -462,7 +464,7 @@ function drawQ() {
     <div class="qlist">${list.length ? list.map(q => `<div class="qi${usedQ.has(q.key) ? ' done' : ''}"><div><p>${esc(q.q)}</p><small>${kindTag(q)}${q.o.length} 個選項${usedQ.has(q.key) ? '・已發過' : ''}</small></div><button class="btn sm" data-open-q="${esc(q.key)}">發題</button></div>`).join('')
       : `<div class="empty">${cs.planet === 'home' ? '先選一顆星球' : '這一站沒有可以發的題目。<br>勾選「顯示整顆星球」可以看其他題目。'}</div>`}</div>`;
 }
-async function openQ(list) {
+async function openQ(list) { peekAns = false;
   const items = list.map(qOf).filter(Boolean).map(q => ({ qkey: q.key, n: q.o.length, multi: !!q.multi }));
   if (!items.length) return;
   const { error } = await sb.rpc('open_batch', { p_room: room.id, p_items: items, p_duration: qDur ? +qDur : null });
@@ -496,7 +498,7 @@ $('#qp').addEventListener('click', async e => {
   const o = e.target.closest('[data-open-q]'), bt = e.target.closest('[data-batch]');
   if (o || bt) { if (curStatus() === 'open' && !confirm('目前還有題目在作答中，要直接截止並發新的題目嗎？')) return;
     return openQ(o ? [o.dataset.openQ] : BANK.filter(q => q.planet === cs.planet && q.station === cs.station).map(q => q.key)); }
-  const a = e.target.closest('[data-qa]'); if (a) return qAction(a.dataset.qa);
+  const a = e.target.closest('[data-qa]'); if (a) { if (a.dataset.qa === 'peek') { peekAns = !peekAns; drawQ(); return; } return qAction(a.dataset.qa); }
   const j = e.target.closest('[data-adj]'); if (j) { const [kind, id, d] = j.dataset.adj.split(':');
     const { error } = await sb.rpc('adjust_score', { p_room: room.id, p_participant: kind === 'p' ? id : null, p_group: kind === 'g' ? id : null, p_delta: +d }); if (error) toast(msg(error)); return loadBoard(); }
   if (e.target.id === 'bReset') { if (!confirm('確定要把這間教室的分數全部歸零嗎？')) return; const { error } = await sb.rpc('reset_scores', { p_room: room.id }); if (error) toast(msg(error)); else toast('分數已重設'); return loadBoard(); }
